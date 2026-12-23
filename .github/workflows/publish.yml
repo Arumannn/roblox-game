@@ -1,0 +1,42 @@
+name: Kirim ke Roblox
+
+# Hanya jalan kalau tombol "Run workflow" ditekan; tidak pernah otomatis saat push.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-roblox
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      ROJO_VERSION: 7.8.1
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/cache@v6
+        id: rojo
+        with:
+          path: ~/.cargo/bin/rojo
+          key: rojo-${{ runner.os }}-${{ env.ROJO_VERSION }}
+
+      - name: Pasang Rojo
+        if: steps.rojo.outputs.cache-hit != 'true'
+        run: cargo install rojo --version "$ROJO_VERSION" --locked
+
+      - name: Susun file game
+        run: |
+          printf 'return "%s"\n' "${GITHUB_SHA::7}" > src/shared/Build.luau
+          rojo build -o game.rbxl
+
+      - name: Publish ke Roblox
+        env:
+          ROBLOX_API_KEY: ${{ secrets.ROBLOX_API_KEY }}
+          ROBLOX_UNIVERSE_ID: ${{ secrets.ROBLOX_UNIVERSE_ID || vars.ROBLOX_UNIVERSE_ID }}
+          ROBLOX_PLACE_ID: ${{ secrets.ROBLOX_PLACE_ID || vars.ROBLOX_PLACE_ID }}
+        run: ./scripts/publish.sh game.rbxl
