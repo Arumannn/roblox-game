@@ -1,0 +1,3574 @@
+{
+ "versi": 1,
+ "catatan": "Rancangan di atas kertas, 25 Des 2026. Semua angka adalah titik awal dan belum diuji di Roblox. Kunci = jumlah bit elemen.",
+ "elemen": [
+  {
+   "id": "angin",
+   "nama": "Angin",
+   "bit": 1,
+   "watak": "Lincah. Membawa, melempar, memperpanjang jangkauan.",
+   "warna": "#DCEFE6",
+   "warna_nama": "putih perak",
+   "tanda": "garis lengkung tipis",
+   "siang": "debu dan daun ikut terbawa, garisnya putih padat",
+   "malam": "garisnya berpendar perak",
+   "rumah": "Pulau langit",
+   "mengalahkan": "alam"
+  },
+  {
+   "id": "alam",
+   "nama": "Alam",
+   "bit": 2,
+   "watak": "Sabar. Menjerat, menyembuhkan, tumbuh.",
+   "warna": "#6FCB5A",
+   "warna_nama": "hijau daun",
+   "tanda": "sulur berduri dan daun lancip",
+   "siang": "kayu dan daun biasa, tanpa cahaya",
+   "malam": "urat daunnya menyala hijau",
+   "rumah": "Hutan bercahaya",
+   "mengalahkan": "tanah"
+  },
+  {
+   "id": "es",
+   "nama": "Es",
+   "bit": 4,
+   "watak": "Tenang. Memperlambat, membekukan, mengunci.",
+   "warna": "#8FE4FF",
+   "warna_nama": "biru muda",
+   "tanda": "kristal lancip bersegi",
+   "siang": "bening, memantulkan matahari",
+   "malam": "bagian dalamnya menyala biru",
+   "rumah": "Negeri es",
+   "mengalahkan": "angin"
+  },
+  {
+   "id": "air",
+   "nama": "Air",
+   "bit": 8,
+   "watak": "Luwes. Membasahi, mendorong, menyiapkan combo.",
+   "warna": "#2F7FD6",
+   "warna_nama": "biru tua",
+   "tanda": "pita tebal bergelombang",
+   "siang": "air jernih dengan buih putih",
+   "malam": "buihnya berpendar toska",
+   "rumah": "Laut dalam",
+   "mengalahkan": "api"
+  },
+  {
+   "id": "api",
+   "nama": "Api",
+   "bit": 16,
+   "watak": "Galak. Membakar terus dan menjalar.",
+   "warna": "#FF7A2E",
+   "warna_nama": "oranye",
+   "tanda": "lidah api runcing",
+   "siang": "api oranye pekat dengan asap gelap",
+   "malam": "menyala penuh dan menerangi sekitar",
+   "rumah": "Gurun jam pasir",
+   "mengalahkan": "es"
+  },
+  {
+   "id": "tanah",
+   "nama": "Tanah",
+   "bit": 32,
+   "watak": "Kokoh. Berat, melindungi, mengubah medan.",
+   "warna": "#C58A3E",
+   "warna_nama": "cokelat emas",
+   "tanda": "balok dan prisma batu",
+   "siang": "batu biasa dan debu",
+   "malam": "retakannya menyala emas",
+   "rumah": "Gurun jam pasir",
+   "mengalahkan": "petir"
+  },
+  {
+   "id": "petir",
+   "nama": "Petir",
+   "bit": 64,
+   "watak": "Kilat. Meloncat antar musuh dan memutus cast.",
+   "warna": "#FFE14A",
+   "warna_nama": "kuning",
+   "tanda": "garis patah zigzag",
+   "siang": "garis kuning bertepi gelap",
+   "malam": "kilat putih kuning, langit ikut berkedip",
+   "rumah": "Awan badai di pulau langit",
+   "mengalahkan": "air"
+  }
+ ],
+ "bentuk": [
+  {
+   "id": "slash",
+   "nama": "Slash",
+   "bergerak": true,
+   "arti": "sabit tipis yang melesat lurus dan menembus musuh"
+  },
+  {
+   "id": "bola",
+   "nama": "Bola",
+   "bergerak": true,
+   "arti": "satu peluru yang pecah saat kena"
+  },
+  {
+   "id": "tornado",
+   "nama": "Tornado",
+   "bergerak": true,
+   "arti": "pusaran yang berjalan pelan dan menyeret musuh"
+  },
+  {
+   "id": "terjang",
+   "nama": "Terjang",
+   "bergerak": true,
+   "arti": "kamu sendiri yang melesat membawa elemennya"
+  },
+  {
+   "id": "tembok",
+   "nama": "Tembok",
+   "bergerak": false,
+   "arti": "dinding yang diam di tempat"
+  },
+  {
+   "id": "lantai",
+   "nama": "Lantai",
+   "bergerak": false,
+   "arti": "lingkaran di tanah yang diam di tempat"
+  }
+ ],
+ "aturan_bentuk": "Dua elemen: skill bergerak yang pertama menentukan bentuk; kalau semua diam, skill pertama. Tiga elemen ke atas: satu resep satu jurus, bentuknya tetap.",
+ "skill_dasar": [
+  {
+   "elemen": "angin",
+   "peran": "serang",
+   "nama": "Slash Angin",
+   "bentuk": "slash",
+   "fungsi": "Tebasan jarak jauh, menembus beberapa musuh."
+  },
+  {
+   "elemen": "angin",
+   "peran": "tahan",
+   "nama": "Pelindung Angin",
+   "bentuk": "tembok",
+   "fungsi": "Membelokkan peluru lawan."
+  },
+  {
+   "elemen": "angin",
+   "peran": "area",
+   "nama": "Tornado",
+   "bentuk": "tornado",
+   "fungsi": "Berjalan pelan dan menyeret musuh ke tengah."
+  },
+  {
+   "elemen": "angin",
+   "peran": "gerak",
+   "nama": "Terbang",
+   "bentuk": "terjang",
+   "fungsi": "Terbang bebas selama 4 detik."
+  },
+  {
+   "elemen": "alam",
+   "peran": "serang",
+   "nama": "Cambuk Sulur",
+   "bentuk": "slash",
+   "fungsi": "Sabetan lebar yang menarik musuh sedikit mendekat."
+  },
+  {
+   "elemen": "alam",
+   "peran": "tahan",
+   "nama": "Pagar Akar",
+   "bentuk": "tembok",
+   "fungsi": "Pagar berduri, tumbuh lagi kalau tidak dipukul."
+  },
+  {
+   "elemen": "alam",
+   "peran": "area",
+   "nama": "Lingkar Akar",
+   "bentuk": "lantai",
+   "fungsi": "Menjerat kaki musuh sebentar."
+  },
+  {
+   "elemen": "alam",
+   "peran": "gerak",
+   "nama": "Ayun Sulur",
+   "bentuk": "terjang",
+   "fungsi": "Mengait pohon atau tebing, lalu berayun."
+  },
+  {
+   "elemen": "es",
+   "peran": "serang",
+   "nama": "Tombak Es",
+   "bentuk": "bola",
+   "fungsi": "Lurus dan cepat, membuat lambat."
+  },
+  {
+   "elemen": "es",
+   "peran": "tahan",
+   "nama": "Dinding Es",
+   "bentuk": "tembok",
+   "fungsi": "Dinding bening, pecah jadi serpihan."
+  },
+  {
+   "elemen": "es",
+   "peran": "area",
+   "nama": "Duri Es",
+   "bentuk": "lantai",
+   "fungsi": "Duri muncul dari tanah setelah tanda sesaat."
+  },
+  {
+   "elemen": "es",
+   "peran": "gerak",
+   "nama": "Seluncur Es",
+   "bentuk": "terjang",
+   "fungsi": "Meluncur di jalur es buatanmu."
+  },
+  {
+   "elemen": "air",
+   "peran": "serang",
+   "nama": "Sabit Air",
+   "bentuk": "slash",
+   "fungsi": "Mendorong musuh dan membuatnya basah."
+  },
+  {
+   "elemen": "air",
+   "peran": "tahan",
+   "nama": "Tirai Air",
+   "bentuk": "tembok",
+   "fungsi": "Air terjun kecil yang melemahkan serangan lewat."
+  },
+  {
+   "elemen": "air",
+   "peran": "area",
+   "nama": "Genangan",
+   "bentuk": "lantai",
+   "fungsi": "Semua yang menginjaknya basah dan lambat."
+  },
+  {
+   "elemen": "air",
+   "peran": "gerak",
+   "nama": "Selancar Ombak",
+   "bentuk": "terjang",
+   "fungsi": "Menunggang ombak kecil, juga di atas danau."
+  },
+  {
+   "elemen": "api",
+   "peran": "serang",
+   "nama": "Bola Api",
+   "bentuk": "bola",
+   "fungsi": "Meledak kecil dan membakar."
+  },
+  {
+   "elemen": "api",
+   "peran": "tahan",
+   "nama": "Tembok Api",
+   "bentuk": "tembok",
+   "fungsi": "Membakar siapa pun yang menembusnya."
+  },
+  {
+   "elemen": "api",
+   "peran": "area",
+   "nama": "Hujan Api",
+   "bentuk": "lantai",
+   "fungsi": "Bara berjatuhan di lingkaran yang kamu tandai."
+  },
+  {
+   "elemen": "api",
+   "peran": "gerak",
+   "nama": "Lompatan Api",
+   "bentuk": "terjang",
+   "fungsi": "Ledakan di kaki melemparmu ke depan."
+  },
+  {
+   "elemen": "tanah",
+   "peran": "serang",
+   "nama": "Bola Batu",
+   "bentuk": "bola",
+   "fungsi": "Lambat tapi berat, melempar musuh."
+  },
+  {
+   "elemen": "tanah",
+   "peran": "tahan",
+   "nama": "Tembok Tanah",
+   "bentuk": "tembok",
+   "fungsi": "Dinding paling kuat, bisa dipanjat."
+  },
+  {
+   "elemen": "tanah",
+   "peran": "area",
+   "nama": "Hentakan Tanah",
+   "bentuk": "lantai",
+   "fungsi": "Getaran yang mengangkat musuh sebentar."
+  },
+  {
+   "elemen": "tanah",
+   "peran": "gerak",
+   "nama": "Pilar Naik",
+   "bentuk": "terjang",
+   "fungsi": "Pilar batu mendorongmu ke atas."
+  },
+  {
+   "elemen": "petir",
+   "peran": "serang",
+   "nama": "Tombak Petir",
+   "bentuk": "bola",
+   "fungsi": "Paling cepat, meloncat ke satu musuh lagi."
+  },
+  {
+   "elemen": "petir",
+   "peran": "tahan",
+   "nama": "Pagar Petir",
+   "bentuk": "tembok",
+   "fungsi": "Memutus cast siapa pun yang menyentuhnya."
+  },
+  {
+   "elemen": "petir",
+   "peran": "area",
+   "nama": "Sambaran",
+   "bentuk": "lantai",
+   "fungsi": "Kilat jatuh di titik yang kamu tandai."
+  },
+  {
+   "elemen": "petir",
+   "peran": "gerak",
+   "nama": "Kedip Kilat",
+   "bentuk": "terjang",
+   "fungsi": "Pindah sekejap ke depan."
+  }
+ ],
+ "status": {
+  "Terbakar": "Luka sedikit demi sedikit",
+  "Basah": "Belum luka, tapi es dan petir jadi lebih kuat",
+  "Beku": "Tidak bisa bergerak sebentar",
+  "Lambat": "Jalan lebih pelan",
+  "Licin": "Terpeleset saat berbelok",
+  "Terjerat": "Tidak bisa jalan, masih bisa memakai skill",
+  "Tersetrum": "Cast yang sedang jalan putus",
+  "Terangkat": "Melayang sebentar",
+  "Tertarik": "Terseret ke satu titik",
+  "Terpental": "Terlempar menjauh",
+  "Retak": "Pelindung melemah, serangan berikutnya lebih sakit",
+  "Kabur": "Pandangan pendek, monster kehilangan target",
+  "Tidur": "Diam sampai kena pukul",
+  "Pulih": "Darah teman naik",
+  "Perisai": "Menahan sejumlah luka",
+  "Gesit": "Lari lebih cepat"
+ },
+ "kerangka": {
+  "medan": "area di tanah",
+  "badan": "menempel di badanmu",
+  "bangunan": "benda besar yang berdiri",
+  "badai": "awan atau pusaran yang berjalan",
+  "jatuh": "turun dari langit",
+  "makhluk": "makhluk sihir",
+  "sinar": "garis lurus",
+  "gelombang": "menyapu ke depan",
+  "kubah": "kubah pelindung atau kurungan",
+  "peluru": "satu peluru besar"
+ },
+ "resep": [
+  {
+   "kunci": 24,
+   "elemen": [
+    "air",
+    "api"
+   ],
+   "jumlah": 2,
+   "nama": "Kabut Uap",
+   "asal": "tangan",
+   "bentuk_utama": "lantai",
+   "contoh_racikan": [
+    "Hujan Api",
+    "Genangan"
+   ],
+   "wujud": "Kabut putih tebal yang mengepul dari tanah, dasarnya oranye.",
+   "efek": "Musuh di dalamnya kehilangan targetmu dan luka pelan.",
+   "status": [
+    "Kabur",
+    "Terbakar"
+   ],
+   "dunia": "Mengangkat balon udara dan membuka pintu uap tua.",
+   "varian": [
+    {
+     "bentuk": "slash",
+     "nama": "Slash Uap"
+    },
+    {
+     "bentuk": "bola",
+     "nama": "Bola Uap"
+    },
+    {
+     "bentuk": "terjang",
+     "nama": "Terjang Uap"
+    },
+    {
+     "bentuk": "tembok",
+     "nama": "Tembok Uap"
+    },
+    {
+     "bentuk": "lantai",
+     "nama": "Kabut Uap"
+    }
+   ],
+   "dikalahkan_oleh": [
+    "petir"
+   ]
+  },
+  {
+   "kunci": 17,
+   "elemen": [
+    "angin",
+    "api"
+   ],
+   "jumlah": 2,
+   "nama": "Slash Api",
+   "asal": "tangan",
+   "bentuk_utama": "slash",
+   "contoh_racikan": [
+    "Tembok Api",
+    "Slash Angin"
+   ],
+   "wujud": "Tembok api tersapu jadi satu sabit api yang lebar.",
+   "efek": "Melesat hampir dua kali lebih jauh dan meninggalkan garis api.",
+   "status": [
+    "Terbakar"
+   ],
+   "dunia": "Menyalakan sederet lentera sekali tebas.",
+   "varian": [
+    {
+     "bentuk": "slash",
+     "nama": "Slash Api"
+    },
+    {
+     "bentuk": "bola",
+     "nama": "Bola Kobar"
+    },
+    {
+     "bentuk": "tornado",
+     "nama": "Tornado Kobar"
+    },
+    {
+     "bentuk": "terjang",
+     "nama": "Terjang Kobar"
+    },
+    {
+     "bentuk": "tembok",
+     "nama": "Tembok Kobar"
+    },
+    {
+     "bentuk": "lantai",
+     "nama": "Lantai Kobar"
+    }
+   ],
+   "dikalahkan_oleh": [
+    "es",
+    "air"
+   ]
+  },
+  {
+   "kunci": 20,
+   "elemen": [
+    "es",
+    "api"
+   ],
+   "jumlah": 2,
+   "nama": "Retak Suhu",
+   "asal": "tangan",
+   "bentuk_utama": "bola",
+   "contoh_racikan": [
+    "Bola Api",
+    "Dinding Es"
+   ],
+   "wujud": "Bola yang separuhnya bara dan separuhnya es.",
+   "efek": "Memecah pelindung, jadi serangan berikutnya lebih sakit.",
+   "status": [
+    "Retak"
+   ],
+   "dunia": "Memecahkan batu, segel, dan logam tua.",
+   "varian": [
+    {
+     "bentuk": "bola",
+     "nama": "Retak Suhu"
+    },
+    {
+     "bentuk": "terjang",
+     "nama": "Terjang Retak"
+    },
+    {
+     "bentuk": "tembok",
+     "nama": "Tembok Retak"
+    },
+    {
+     "bentuk": "lantai",
+     "nama": "Lantai Retak"
+    }
+   ],
+   "dikalahkan_oleh": [
+    "air"
+   ]
+  },
+  {
+   "kunci": 48,
+   "elemen": [
+    "api",
+    "tanah"
+   ],
+   "jumlah": 2,
+   "nama": "Kolam Lava",
+   "asal": "tangan",
+   "bentuk_utama": "lantai",
+   "contoh_racikan": [
+    "Hujan Api",
+    "Hentakan Tanah"
+   ],
+   "wujud": "Tanah meleleh jadi lava, lalu mengeras jadi batu hitam.",
+   "efek": "Melukai siapa pun di atasnya, lalu bekasnya jadi pijakan.",
+   "status": [
+    "Terbakar",
+    "Lambat"
+   ],
+   "dunia": "Membuat jalan batu di atas air.",
+   "varian": [
+    {
+     "bentuk": "bola",
+     "nama": "Bola Lava"
+    },
+    {
+     "bentuk": "terjang",
+     "nama": "Terjang Lava"
+    },
+    {
+     "bentuk": "tembok",
+     "nama": "Tembok Lava"
+    },
+    {
+     "bentuk": "lantai",
+     "nama": "Kolam Lava"
+    }
+   ],
+   "dikalahkan_oleh": [
+    "alam",
+    "air"
+   ]
+  },
+  {
+   "kunci": 18,
+   "elemen": [
+    "alam",
+    "api"
+   ],
+   "jumlah": 2,
+   "nama": "Hutan Terbakar",
+   "asal": "tangan",
+   "bentuk_utama": "lantai",
+   "contoh_racikan": [
+    "Lingkar Akar",
+    "Hujan Api"
+   ],
+   "wujud": "Akar menjalar di tanah sambil terbakar.",
+   "efek": "Apinya pindah sendiri dari satu musuh ke musuh terdekat.",
+   "status": [
+    "Terbakar",
+    "Terjerat"
+   ],
+   "dunia": "Membersihkan semak duri yang menutup jalan.",
+   "varian": [
+    {
+     "bentuk": "slash",
+     "nama": "Slash Rambat"
+    },
+    {
+     "bentuk": "bola",
+     "nama": "Bola Rambat"
+    },
+    {
+     "bentuk": "terjang",
+     "nama": "Terjang Rambat"
+    },
+    {
+     "bentuk": "tembok",
+     "nama": "Tembok Rambat"
+    },
+    {
+     "bentuk": "lantai",
+     "nama": "Hutan Terbakar"
+    }
+   ],
+   "dikalahkan_oleh": [
+    "angin",
+    "air"
+   ]
+  },
+  {
+   "kunci": 80,
+   "elemen": [
+    "api",
+    "petir"
+   ],
+   "jumlah": 2,
+   "nama": "Kembang Ledak",
+   "asal": "tangan",
+   "bentuk_utama": "bola",
+   "contoh_racikan": [
+    "Bola Api",
+    "Tombak Petir"
+   ],
+   "wujud": "Bola pijar yang pecah jadi puluhan percikan menempel.",
+   "efek": "Percikan di tubuh musuh meledak satu per satu setelah 1 detik.",
+   "status": [
+    "Terbakar",
+    "Tersetrum"
+   ],
+   "dunia": "Kembang api di langit untuk memanggil teman.",
+   "varian": [
+    {
+     "bentuk": "bola",
+     "nama": "Kembang Ledak"
+    },
+    {
+     "bentuk": "terjang",
+     "nama": "Terjang Ledak"
+    },
+    {
+     "bentuk": "tembok",
+     "nama": "Tembok Ledak"
+    },
+    {
+     "bentuk": "lantai",
+     "nama": "Lantai Ledak"
+    }
+   ],
+   "dikalahkan_oleh": [
+    "air",
+    "tanah"
+   ]
+  },
+  {
+   "kunci": 9,
+   "elemen": [
+    "angin",
+    "air"
+   ],
+   "jumlah": 2,
+   "nama": "Badai Hujan",
+   "asal": "tangan",
+   "bentuk_utama": "tornado",
+   "contoh_racikan": [
+    "Tornado",
+    "Genangan"
+   ],
+   "wujud": "Tornado air yang menjatuhkan hujan di sekelilingnya.",
+   "efek": "Semua musuh di area luas jadi basah dan terseret.",
+   "status": [
+    "Basah",
+    "Tertarik"
+   ],
+   "dunia": "Menyiram tanah layu dan mengisi kolam kering.",
+   "varian": [
+    {
+     "bentuk": "slash",
+     "nama": "Slash Hujan"
+    },
+    {
+     "bentuk": "tornado",
+     "nama": "Badai Hujan"
+    },
+    {
+     "bentuk": "terjang",
+     "nama": "Terjang Hujan"
+    },
+    {
+     "bentuk": "tembok",
+     "nama": "Tembok Hujan"
+    },
+    {
+     "bentuk": "lantai",
+     "nama": "Lantai Hujan"
+    }
+   ],
+   "dikalahkan_oleh": [
+    "es",
+    "petir"
+   ]
+  },
+  {
+   "kunci": 12,
+   "elemen": [
+    "es",
+    "air"
+   ],
+   "jumlah": 2,
+   "nama": "Lantai Licin",
+   "asal": "tangan",
+   "bentuk_utama": "lantai",
+   "contoh_racikan": [
+    "Genangan",
+    "Duri Es"
+   ],
+   "wujud": "Genangan membeku jadi lantai es mengilap.",
+   "efek": "Musuh terpeleset, kamu dan teman malah meluncur cepat.",
+   "status": [
+    "Licin",
+    "Gesit"
+   ],
+   "dunia": "Jembatan es di atas sungai.",
+   "varian": [
+    {
+     "bentuk": "slash",
+     "nama": "Slash Licin"
+    },
+    {
+     "bentuk": "bola",
+     "nama": "Bola Licin"
+    },
+    {
+     "bentuk": "terjang",
+     "nama": "Terjang Licin"
+    },
+    {
+     "bentuk": "tembok",
+     "nama": "Tembok Licin"
+    },
+    {
+     "bentuk": "lantai",
+     "nama": "Lantai Licin"
+    }
+   ],
+   "dikalahkan_oleh": [
+    "api",
+    "petir"
+   ]
+  },
+  {
+   "kunci": 40,
+   "elemen": [
+    "air",
+    "tanah"
+   ],
+   "jumlah": 2,
+   "nama": "Lumpur Hisap",
+   "asal": "tangan",
+   "bentuk_utama": "lantai",
+   "contoh_racikan": [
+    "Genangan",
+    "Hentakan Tanah"
+   ],
+   "wujud": "Tanah berubah jadi lumpur cokelat yang berputar pelan.",
+   "efek": "Kaki musuh makin lama makin dalam, monster besar ikut tertahan.",
+   "status": [
+    "Lambat",
+    "Terjerat"
+   ],
+   "dunia": "Sumber tanah liat untuk membuat alat dan kendi.",
+   "varian": [
+    {
+     "bentuk": "slash",
+     "nama": "Slash Lumpur"
+    },
+    {
+     "bentuk": "bola",
+     "nama": "Bola Lumpur"
+    },
+    {
+     "bentuk": "terjang",
+     "nama": "Terjang Lumpur"
+    },
+    {
+     "bentuk": "tembok",
+     "nama": "Tembok Lumpur"
+    },
+    {
+     "bentuk": "lantai",
+     "nama": "Lumpur Hisap"
+    }
+   ],
+   "dikalahkan_oleh": [
+    "alam",
+    "petir"
+   ]
+  },
+  {
+   "kunci": 10,
+   "elemen": [
+    "alam",
+    "air"
+   ],
+   "jumlah": 2,
+   "nama": "Kebun Pulih",
+   "asal": "tangan",
+   "bentuk_utama": "lantai",
+   "contoh_racikan": [
+    "Genangan",
+    "Lingkar Akar"
+   ],
+   "wujud": "Pakis dan lumut segar tumbuh melingkar dengan embun.",
+   "efek": "Menyembuhkan semua teman yang berdiri di dalamnya.",
+   "status": [
+    "Pulih"
+   ],
+   "dunia": "Menghidupkan tanaman layu.",
+   "varian": [
+    {
+     "bentuk": "slash",
+     "nama": "Slash Pulih"
+    },
+    {
+     "bentuk": "terjang",
+     "nama": "Terjang Pulih"
+    },
+    {
+     "bentuk": "tembok",
+     "nama": "Tembok Pulih"
+    },
+    {
+     "bentuk": "lantai",
+     "nama": "Kebun Pulih"
+    }
+   ],
+   "dikalahkan_oleh": [
+    "angin",
+    "petir"
+   ]
+  },
+  {
+   "kunci": 72,
+   "elemen": [
+    "air",
+    "petir"
+   ],
+   "jumlah": 2,
+   "nama": "Slash Setrum",
+   "asal": "tangan",
+   "bentuk_utama": "slash",
+   "contoh_racikan": [
+    "Sabit Air",
+    "Pagar Petir"
+   ],
+   "wujud": "Sabit air dengan urat petir di dalamnya.",
+   "efek": "Setrumnya meloncat ke semua musuh yang sedang basah.",
+   "status": [
+    "Basah",
+    "Tersetrum"
+   ],
+   "dunia": "Mengalirkan tenaga ke mesin rune lewat parit air.",
+   "varian": [
+    {
+     "bentuk": "slash",
+     "nama": "Slash Setrum"
+    },
+    {
+     "bentuk": "bola",
+     "nama": "Bola Setrum"
+    },
+    {
+     "bentuk": "terjang",
+     "nama": "Terjang Setrum"
+    },
+    {
+     "bentuk": "tembok",
+     "nama": "Tembok Setrum"
+    },
+    {
+     "bentuk": "lantai",
+     "nama": "Lantai Setrum"
+    }
+   ],
+   "dikalahkan_oleh": [
+    "tanah"
+   ]
+  },
+  {
+   "kunci": 5,
+   "elemen": [
+    "angin",
+    "es"
+   ],
+   "jumlah": 2,
+   "nama": "Tornado Beku",
+   "asal": "tangan",
+   "bentuk_utama": "tornado",
+   "contoh_racikan": [
+    "Tornado",
+    "Tombak Es"
+   ],
+   "wujud": "Tornado memutih, isinya pecahan es yang berputar.",
+   "efek": "Musuh yang terseret pelan-pelan membeku, lalu tornadonya pecah.",
+   "status": [
+    "Tertarik",
+    "Beku"
+   ],
+   "dunia": "Membekukan air terjun supaya bisa dipanjat.",
+   "varian": [
+    {
+     "bentuk": "slash",
+     "nama": "Slash Beku"
+    },
+    {
+     "bentuk": "bola",
+     "nama": "Bola Beku"
+    },
+    {
+     "bentuk": "tornado",
+     "nama": "Tornado Beku"
+    },
+    {
+     "bentuk": "terjang",
+     "nama": "Terjang Beku"
+    },
+    {
+     "bentuk": "tembok",
+     "nama": "Tembok Beku"
+    },
+    {
+     "bentuk": "lantai",
+     "nama": "Lantai Beku"
+    }
+   ],
+   "dikalahkan_oleh": [
+    "api"
+   ]
+  },
+  {
+   "kunci": 33,
+   "elemen": [
+    "angin",
+    "tanah"
+   ],
+   "jumlah": 2,
+   "nama": "Badai Pasir",
+   "asal": "tangan",
+   "bentuk_utama": "tornado",
+   "contoh_racikan": [
+    "Tornado",
+    "Tembok Tanah"
+   ],
+   "wujud": "Pusaran pasir cokelat yang menutup pandangan.",
+   "efek": "Peluru lawan berhenti di dalamnya dan pelindung musuh terkikis.",
+   "status": [
+    "Kabur",
+    "Retak"
+   ],
+   "dunia": "Menyibak reruntuhan yang terkubur pasir.",
+   "varian": [
+    {
+     "bentuk": "slash",
+     "nama": "Slash Pasir"
+    },
+    {
+     "bentuk": "bola",
+     "nama": "Bola Pasir"
+    },
+    {
+     "bentuk": "tornado",
+     "nama": "Badai Pasir"
+    },
+    {
+     "bentuk": "terjang",
+     "nama": "Terjang Pasir"
+    },
+    {
+     "bentuk": "tembok",
+     "nama": "Tembok Pasir"
+    },
+    {
+     "bentuk": "lantai",
+     "nama": "Lantai Pasir"
+    }
+   ],
+   "dikalahkan_oleh": [
+    "alam",
+    "es"
+   ]
+  },
+  {
+   "kunci": 3,
+   "elemen": [
+    "angin",
+    "alam"
+   ],
+   "jumlah": 2,
+   "nama": "Slash Seribu Daun",
+   "asal": "tangan",
+   "bentuk_utama": "slash",
+   "contoh_racikan": [
+    "Slash Angin",
+    "Pagar Akar"
+   ],
+   "wujud": "Satu tebasan yang pecah jadi ratusan daun tajam.",
+   "efek": "Banyak pukulan kecil, paling ampuh buat menghabiskan perisai.",
+   "status": [
+    "Retak"
+   ],
+   "dunia": "Menyebar benih ke tebing yang jauh.",
+   "varian": [
+    {
+     "bentuk": "slash",
+     "nama": "Slash Seribu Daun"
+    },
+    {
+     "bentuk": "tornado",
+     "nama": "Tornado Daun"
+    },
+    {
+     "bentuk": "terjang",
+     "nama": "Terjang Daun"
+    },
+    {
+     "bentuk": "tembok",
+     "nama": "Tembok Daun"
+    },
+    {
+     "bentuk": "lantai",
+     "nama": "Lantai Daun"
+    }
+   ],
+   "dikalahkan_oleh": [
+    "es"
+   ]
+  },
+  {
+   "kunci": 65,
+   "elemen": [
+    "angin",
+    "petir"
+   ],
+   "jumlah": 2,
+   "nama": "Terjang Kilat",
+   "asal": "tangan",
+   "bentuk_utama": "terjang",
+   "contoh_racikan": [
+    "Terbang",
+    "Tombak Petir"
+   ],
+   "wujud": "Kamu berubah jadi garis kilat yang berbelok tiga kali.",
+   "efek": "Menembus tiga musuh berurutan, tidak bisa kena selama melesat.",
+   "status": [
+    "Tersetrum"
+   ],
+   "dunia": "Menyeberangi jurang antar pulau.",
+   "varian": [
+    {
+     "bentuk": "slash",
+     "nama": "Slash Kilat"
+    },
+    {
+     "bentuk": "bola",
+     "nama": "Bola Kilat"
+    },
+    {
+     "bentuk": "tornado",
+     "nama": "Tornado Kilat"
+    },
+    {
+     "bentuk": "terjang",
+     "nama": "Terjang Kilat"
+    },
+    {
+     "bentuk": "tembok",
+     "nama": "Tembok Kilat"
+    },
+    {
+     "bentuk": "lantai",
+     "nama": "Lantai Kilat"
+    }
+   ],
+   "dikalahkan_oleh": [
+    "es",
+    "tanah"
+   ]
+  },
+  {
+   "kunci": 36,
+   "elemen": [
+    "es",
+    "tanah"
+   ],
+   "jumlah": 2,
+   "nama": "Bongkah Gletser",
+   "asal": "tangan",
+   "bentuk_utama": "bola",
+   "contoh_racikan": [
+    "Bola Batu",
+    "Dinding Es"
+   ],
+   "wujud": "Batu berlapis es yang makin besar selama menggelinding.",
+   "efek": "Musuh menempel di bongkahnya, lalu ikut menabrak dinding.",
+   "status": [
+    "Terpental",
+    "Lambat"
+   ],
+   "dunia": "Menekan lempeng batu yang berat.",
+   "varian": [
+    {
+     "bentuk": "bola",
+     "nama": "Bongkah Gletser"
+    },
+    {
+     "bentuk": "terjang",
+     "nama": "Terjang Gletser"
+    },
+    {
+     "bentuk": "tembok",
+     "nama": "Tembok Gletser"
+    },
+    {
+     "bentuk": "lantai",
+     "nama": "Lantai Gletser"
+    }
+   ],
+   "dikalahkan_oleh": [
+    "alam",
+    "api"
+   ]
+  },
+  {
+   "kunci": 6,
+   "elemen": [
+    "alam",
+    "es"
+   ],
+   "jumlah": 2,
+   "nama": "Pagar Kristal",
+   "asal": "tangan",
+   "bentuk_utama": "tembok",
+   "contoh_racikan": [
+    "Pagar Akar",
+    "Dinding Es"
+   ],
+   "wujud": "Sulur es berduri dengan kuncup kristal.",
+   "efek": "Siapa yang memukulnya ikut membeku.",
+   "status": [
+    "Beku"
+   ],
+   "dunia": "Tangga sulur es di dinding tebing.",
+   "varian": [
+    {
+     "bentuk": "slash",
+     "nama": "Slash Kristal"
+    },
+    {
+     "bentuk": "bola",
+     "nama": "Bola Kristal"
+    },
+    {
+     "bentuk": "terjang",
+     "nama": "Terjang Kristal"
+    },
+    {
+     "bentuk": "tembok",
+     "nama": "Pagar Kristal"
+    },
+    {
+     "bentuk": "lantai",
+     "nama": "Lantai Kristal"
+    }
+   ],
+   "dikalahkan_oleh": [
+    "angin",
+    "api"
+   ]
+  },
+  {
+   "kunci": 68,
+   "elemen": [
+    "es",
+    "petir"
+   ],
+   "jumlah": 2,
+   "nama": "Tembok Prisma",
+   "asal": "tangan",
+   "bentuk_utama": "tembok",
+   "contoh_racikan": [
+    "Dinding Es",
+    "Pagar Petir"
+   ],
+   "wujud": "Enam cermin es dengan petir yang memantul di antaranya.",
+   "efek": "Skill temanmu yang menembusnya terpecah jadi tiga.",
+   "status": [
+    "Tersetrum"
+   ],
+   "dunia": "Membelokkan cahaya untuk membuka gerbang.",
+   "varian": [
+    {
+     "bentuk": "bola",
+     "nama": "Bola Prisma"
+    },
+    {
+     "bentuk": "terjang",
+     "nama": "Terjang Prisma"
+    },
+    {
+     "bentuk": "tembok",
+     "nama": "Tembok Prisma"
+    },
+    {
+     "bentuk": "lantai",
+     "nama": "Lantai Prisma"
+    }
+   ],
+   "dikalahkan_oleh": [
+    "api",
+    "tanah"
+   ]
+  },
+  {
+   "kunci": 34,
+   "elemen": [
+    "alam",
+    "tanah"
+   ],
+   "jumlah": 2,
+   "nama": "Golem Akar",
+   "asal": "tangan",
+   "bentuk_utama": "tembok",
+   "contoh_racikan": [
+    "Tembok Tanah",
+    "Pagar Akar"
+   ],
+   "wujud": "Dinding batu berdiri dan jadi penjaga berlengan akar.",
+   "efek": "Memancing monster supaya memukul dia, bukan kamu.",
+   "status": [
+    "Perisai"
+   ],
+   "dunia": "Mendorong batu besar dan membawa barang.",
+   "varian": [
+    {
+     "bentuk": "slash",
+     "nama": "Slash Golem"
+    },
+    {
+     "bentuk": "bola",
+     "nama": "Bola Golem"
+    },
+    {
+     "bentuk": "terjang",
+     "nama": "Terjang Golem"
+    },
+    {
+     "bentuk": "tembok",
+     "nama": "Golem Akar"
+    },
+    {
+     "bentuk": "lantai",
+     "nama": "Lantai Golem"
+    }
+   ],
+   "dikalahkan_oleh": [
+    "angin"
+   ]
+  },
+  {
+   "kunci": 96,
+   "elemen": [
+    "tanah",
+    "petir"
+   ],
+   "jumlah": 2,
+   "nama": "Lantai Magnet",
+   "asal": "tangan",
+   "bentuk_utama": "lantai",
+   "contoh_racikan": [
+    "Hentakan Tanah",
+    "Sambaran"
+   ],
+   "wujud": "Batu berputar mengelilingi satu titik yang berpercik.",
+   "efek": "Menarik musuh berpelindung dan menyedot peluru lawan.",
+   "status": [
+    "Tertarik",
+    "Tersetrum"
+   ],
+   "dunia": "Mengangkat peti logam dari reruntuhan.",
+   "varian": [
+    {
+     "bentuk": "bola",
+     "nama": "Bola Magnet"
+    },
+    {
+     "bentuk": "terjang",
+     "nama": "Terjang Magnet"
+    },
+    {
+     "bentuk": "tembok",
+     "nama": "Tembok Magnet"
+    },
+    {
+     "bentuk": "lantai",
+     "nama": "Lantai Magnet"
+    }
+   ],
+   "dikalahkan_oleh": [
+    "alam"
+   ]
+  },
+  {
+   "kunci": 66,
+   "elemen": [
+    "alam",
+    "petir"
+   ],
+   "jumlah": 2,
+   "nama": "Slash Ikatan",
+   "asal": "tangan",
+   "bentuk_utama": "slash",
+   "contoh_racikan": [
+    "Cambuk Sulur",
+    "Pagar Petir"
+   ],
+   "wujud": "Sulur menyala yang menyambung musuh satu ke yang lain.",
+   "efek": "Pukul satu musuh, semua yang tersambung ikut luka.",
+   "status": [
+    "Terjerat",
+    "Tersetrum"
+   ],
+   "dunia": "Membangunkan akar tua yang menunjukkan jalan rahasia.",
+   "varian": [
+    {
+     "bentuk": "slash",
+     "nama": "Slash Ikatan"
+    },
+    {
+     "bentuk": "bola",
+     "nama": "Bola Ikat"
+    },
+    {
+     "bentuk": "terjang",
+     "nama": "Terjang Ikat"
+    },
+    {
+     "bentuk": "tembok",
+     "nama": "Tembok Ikat"
+    },
+    {
+     "bentuk": "lantai",
+     "nama": "Lantai Ikat"
+    }
+   ],
+   "dikalahkan_oleh": [
+    "angin",
+    "tanah"
+   ]
+  },
+  {
+   "kunci": 49,
+   "elemen": [
+    "angin",
+    "api",
+    "tanah"
+   ],
+   "jumlah": 3,
+   "nama": "Meteor",
+   "asal": "tangan",
+   "kerangka": "jatuh",
+   "wujud": "Angin mengangkat bola batu tinggi-tinggi, api membakarnya saat jatuh.",
+   "efek": "Ledakan besar, musuh terlempar, kawahnya terus menyala.",
+   "status": [
+    "Terpental",
+    "Terbakar"
+   ],
+   "dunia": "Kawahnya membuka batu langka di bawah tanah.",
+   "dikalahkan_oleh": [
+    "alam",
+    "es",
+    "air"
+   ]
+  },
+  {
+   "kunci": 25,
+   "elemen": [
+    "angin",
+    "air",
+    "api"
+   ],
+   "jumlah": 3,
+   "nama": "Geyser Berbaris",
+   "asal": "tangan",
+   "kerangka": "medan",
+   "wujud": "Lima semburan uap muncul berurutan dalam satu garis.",
+   "efek": "Melempar musuh ke udara satu per satu.",
+   "status": [
+    "Terangkat",
+    "Basah"
+   ],
+   "dunia": "Naik ke tebing dengan menunggang semburannya.",
+   "dikalahkan_oleh": [
+    "es",
+    "petir"
+   ]
+  },
+  {
+   "kunci": 28,
+   "elemen": [
+    "es",
+    "air",
+    "api"
+   ],
+   "jumlah": 3,
+   "nama": "Bayangan Uap",
+   "asal": "tangan",
+   "kerangka": "badan",
+   "wujud": "Tiga bayangan uap yang bentuknya persis kamu.",
+   "efek": "Musuh menyerang bayangan, dan bayangannya meledak jadi uap.",
+   "status": [
+    "Kabur"
+   ],
+   "dunia": "Lewat di dekat makhluk besar tanpa ketahuan.",
+   "dikalahkan_oleh": [
+    "petir"
+   ]
+  },
+  {
+   "kunci": 56,
+   "elemen": [
+    "air",
+    "api",
+    "tanah"
+   ],
+   "jumlah": 3,
+   "nama": "Duri Obsidian",
+   "asal": "tangan",
+   "kerangka": "bangunan",
+   "wujud": "Lava yang mendadak dingin jadi barisan kaca hitam runcing.",
+   "efek": "Menusuk dulu, lalu pecah dan melukai sekali lagi.",
+   "status": [
+    "Retak"
+   ],
+   "dunia": "Sumber kaca hitam untuk alat tajam.",
+   "dikalahkan_oleh": [
+    "alam",
+    "petir"
+   ]
+  },
+  {
+   "kunci": 26,
+   "elemen": [
+    "alam",
+    "air",
+    "api"
+   ],
+   "jumlah": 3,
+   "nama": "Mata Air Hangat",
+   "asal": "tangan",
+   "kerangka": "medan",
+   "wujud": "Kolam air panas dengan batu lumut dan uap tipis.",
+   "efek": "Menghapus semua status buruk dan menyembuhkan paling banyak.",
+   "status": [
+    "Pulih"
+   ],
+   "dunia": "Tempat istirahat bareng teman, makhluk kecil ikut berendam.",
+   "dikalahkan_oleh": [
+    "angin",
+    "petir"
+   ]
+  },
+  {
+   "kunci": 88,
+   "elemen": [
+    "air",
+    "api",
+    "petir"
+   ],
+   "jumlah": 3,
+   "nama": "Awan Guntur",
+   "asal": "tangan",
+   "kerangka": "badai",
+   "wujud": "Awan gelap kecil berperut merah yang mengikuti satu musuh.",
+   "efek": "Menyambar targetnya enam kali, lari pun tetap dikejar.",
+   "status": [
+    "Basah",
+    "Tersetrum"
+   ],
+   "dunia": null,
+   "dikalahkan_oleh": [
+    "tanah"
+   ]
+  },
+  {
+   "kunci": 21,
+   "elemen": [
+    "angin",
+    "es",
+    "api"
+   ],
+   "jumlah": 3,
+   "nama": "Tornado Aurora",
+   "asal": "tangan",
+   "kerangka": "badai",
+   "wujud": "Api dan es saling berpilin dalam satu tornado raksasa, pucuknya jadi aurora.",
+   "efek": "Menyeret musuh, membakar dan membekukan bergantian, lalu meledak putih.",
+   "status": [
+    "Tertarik",
+    "Terbakar",
+    "Beku"
+   ],
+   "dunia": "Menerangi malam dan memanggil makhluk langka.",
+   "dikalahkan_oleh": [
+    "air"
+   ]
+  },
+  {
+   "kunci": 19,
+   "elemen": [
+    "angin",
+    "alam",
+    "api"
+   ],
+   "jumlah": 3,
+   "nama": "Burung Bara",
+   "asal": "tangan",
+   "kerangka": "makhluk",
+   "wujud": "Burung besar dari daun yang menyala di ujung sayapnya.",
+   "efek": "Kamu terbang di punggungnya, lalu menukik ke musuh.",
+   "status": [
+    "Terbakar",
+    "Terpental"
+   ],
+   "dunia": "Terbang sebentar melihat dunia dari atas.",
+   "dikalahkan_oleh": [
+    "es",
+    "air"
+   ]
+  },
+  {
+   "kunci": 81,
+   "elemen": [
+    "angin",
+    "api",
+    "petir"
+   ],
+   "jumlah": 3,
+   "nama": "Pedang Fajar",
+   "asal": "tangan",
+   "kerangka": "badan",
+   "wujud": "Tongkatmu jadi pedang cahaya sepanjang pohon.",
+   "efek": "Enam tebasan raksasa sebelum pedangnya padam.",
+   "status": [
+    "Terbakar",
+    "Tersetrum"
+   ],
+   "dunia": null,
+   "dikalahkan_oleh": [
+    "es",
+    "air",
+    "tanah"
+   ]
+  },
+  {
+   "kunci": 52,
+   "elemen": [
+    "es",
+    "api",
+    "tanah"
+   ],
+   "jumlah": 3,
+   "nama": "Ranjau Kawah",
+   "asal": "tangan",
+   "kerangka": "medan",
+   "wujud": "Batu beku berisi lava, hampir tidak kelihatan di tanah.",
+   "efek": "Meledak saat diinjak atau saat kamu ketuk tombolnya.",
+   "status": [
+    "Terpental",
+    "Retak"
+   ],
+   "dunia": "Membuka mulut gua yang tertutup batu.",
+   "dikalahkan_oleh": [
+    "alam",
+    "air"
+   ]
+  },
+  {
+   "kunci": 22,
+   "elemen": [
+    "alam",
+    "es",
+    "api"
+   ],
+   "jumlah": 3,
+   "nama": "Bunga Dua Musim",
+   "asal": "tangan",
+   "kerangka": "bangunan",
+   "wujud": "Bunga setinggi rumah, separuh bara dan separuh salju.",
+   "efek": "Menembak panas dan dingin bergantian ke musuh terdekat.",
+   "status": [
+    "Terbakar",
+    "Lambat",
+    "Retak"
+   ],
+   "dunia": null,
+   "dikalahkan_oleh": [
+    "angin",
+    "air"
+   ]
+  },
+  {
+   "kunci": 84,
+   "elemen": [
+    "es",
+    "api",
+    "petir"
+   ],
+   "jumlah": 3,
+   "nama": "Garis Putih",
+   "asal": "tangan",
+   "kerangka": "sinar",
+   "wujud": "Garis cahaya putih setipis benang, lalu sunyi, lalu ledakan.",
+   "efek": "Paling jauh dan menembus tembok, tapi cuma selebar benang.",
+   "status": [
+    "Retak"
+   ],
+   "dunia": "Memotong rantai dan kunci gerbang tua.",
+   "dikalahkan_oleh": [
+    "air",
+    "tanah"
+   ]
+  },
+  {
+   "kunci": 50,
+   "elemen": [
+    "alam",
+    "api",
+    "tanah"
+   ],
+   "jumlah": 3,
+   "nama": "Gunung Api Kecil",
+   "asal": "tangan",
+   "kerangka": "bangunan",
+   "wujud": "Bukit tumbuh dari tanah dan memuntahkan batu menyala.",
+   "efek": "Menembaki area di sekitarnya selama 8 detik.",
+   "status": [
+    "Terbakar"
+   ],
+   "dunia": "Abunya membuat tanaman tumbuh lebih cepat.",
+   "dikalahkan_oleh": [
+    "angin",
+    "air"
+   ]
+  },
+  {
+   "kunci": 112,
+   "elemen": [
+    "api",
+    "tanah",
+    "petir"
+   ],
+   "jumlah": 3,
+   "nama": "Palu Tempa",
+   "asal": "tangan",
+   "kerangka": "badan",
+   "wujud": "Palu batu raksasa dengan kepala membara dan berpercik.",
+   "efek": "Tiga hantaman, tiap hantaman lebih luas dari sebelumnya.",
+   "status": [
+    "Retak",
+    "Terangkat"
+   ],
+   "dunia": "Menempa alat di mana saja.",
+   "dikalahkan_oleh": [
+    "alam",
+    "air"
+   ]
+  },
+  {
+   "kunci": 82,
+   "elemen": [
+    "alam",
+    "api",
+    "petir"
+   ],
+   "jumlah": 3,
+   "nama": "Kunang Ledak",
+   "asal": "tangan",
+   "kerangka": "makhluk",
+   "wujud": "Kawanan kunang-kunang bara yang terbang berkelok.",
+   "efek": "Mencari musuh sendiri, termasuk yang sembunyi.",
+   "status": [
+    "Terbakar"
+   ],
+   "dunia": "Menuntunmu ke tempat rahasia terdekat.",
+   "dikalahkan_oleh": [
+    "angin",
+    "air",
+    "tanah"
+   ]
+  },
+  {
+   "kunci": 13,
+   "elemen": [
+    "angin",
+    "es",
+    "air"
+   ],
+   "jumlah": 3,
+   "nama": "Badai Salju",
+   "asal": "tangan",
+   "kerangka": "badai",
+   "wujud": "Dinding salju yang bergerak pelan sejauh lapangan.",
+   "efek": "Semua musuh di dalamnya lambat dan pandangannya pendek.",
+   "status": [
+    "Lambat",
+    "Kabur"
+   ],
+   "dunia": "Menutup lereng dengan salju untuk berseluncur.",
+   "dikalahkan_oleh": [
+    "api",
+    "petir"
+   ]
+  },
+  {
+   "kunci": 41,
+   "elemen": [
+    "angin",
+    "air",
+    "tanah"
+   ],
+   "jumlah": 3,
+   "nama": "Longsor",
+   "asal": "tangan",
+   "kerangka": "gelombang",
+   "wujud": "Ombak lumpur dan batu setinggi rumah.",
+   "efek": "Menyapu semua musuh ke satu arah.",
+   "status": [
+    "Terpental",
+    "Lambat"
+   ],
+   "dunia": "Menimbun jurang kecil sampai bisa dilewati.",
+   "dikalahkan_oleh": [
+    "alam",
+    "es",
+    "petir"
+   ]
+  },
+  {
+   "kunci": 11,
+   "elemen": [
+    "angin",
+    "alam",
+    "air"
+   ],
+   "jumlah": 3,
+   "nama": "Musim Semi",
+   "asal": "tangan",
+   "kerangka": "gelombang",
+   "wujud": "Rumput dan tunas menyapu tanah seperti ombak hijau.",
+   "efek": "Teman yang dilewati sembuh sedikit dan lari lebih cepat.",
+   "status": [
+    "Pulih",
+    "Gesit"
+   ],
+   "dunia": "Menghijaukan padang layu yang luas sekaligus.",
+   "dikalahkan_oleh": [
+    "es",
+    "petir"
+   ]
+  },
+  {
+   "kunci": 73,
+   "elemen": [
+    "angin",
+    "air",
+    "petir"
+   ],
+   "jumlah": 3,
+   "nama": "Mata Badai",
+   "asal": "tangan",
+   "kerangka": "badai",
+   "wujud": "Kamu berdiri di tengah yang tenang, badai berputar di sekelilingmu.",
+   "efek": "Badainya ikut berjalan dan menyambar siapa pun yang mendekat.",
+   "status": [
+    "Basah",
+    "Tersetrum",
+    "Terpental"
+   ],
+   "dunia": "Mendorong perahu melaju kencang.",
+   "dikalahkan_oleh": [
+    "es",
+    "tanah"
+   ]
+  },
+  {
+   "kunci": 44,
+   "elemen": [
+    "es",
+    "air",
+    "tanah"
+   ],
+   "jumlah": 3,
+   "nama": "Benteng Es",
+   "asal": "tangan",
+   "kerangka": "kubah",
+   "wujud": "Kubah balok es bertulang batu dengan satu pintu.",
+   "efek": "Menahan semua serangan sampai kubahnya hancur.",
+   "status": [
+    "Perisai"
+   ],
+   "dunia": "Tempat berkemah saat badai.",
+   "dikalahkan_oleh": [
+    "alam",
+    "api",
+    "petir"
+   ]
+  },
+  {
+   "kunci": 14,
+   "elemen": [
+    "alam",
+    "es",
+    "air"
+   ],
+   "jumlah": 3,
+   "nama": "Teratai Es",
+   "asal": "tangan",
+   "kerangka": "bangunan",
+   "wujud": "Teratai es raksasa yang kelopaknya menutup lalu mekar.",
+   "efek": "Melindungi teman di dalamnya, lalu mekar jadi serpihan tajam.",
+   "status": [
+    "Perisai",
+    "Beku"
+   ],
+   "dunia": "Jadi perahu di danau.",
+   "dikalahkan_oleh": [
+    "angin",
+    "api",
+    "petir"
+   ]
+  },
+  {
+   "kunci": 76,
+   "elemen": [
+    "es",
+    "air",
+    "petir"
+   ],
+   "jumlah": 3,
+   "nama": "Hujan Jarum",
+   "asal": "tangan",
+   "kerangka": "jatuh",
+   "wujud": "Ribuan jarum es turun, tiap jarum berpercik.",
+   "efek": "Luka kecil di area terluas, tidak ada tempat berteduh.",
+   "status": [
+    "Basah",
+    "Tersetrum"
+   ],
+   "dunia": null,
+   "dikalahkan_oleh": [
+    "api",
+    "tanah"
+   ]
+  },
+  {
+   "kunci": 42,
+   "elemen": [
+    "alam",
+    "air",
+    "tanah"
+   ],
+   "jumlah": 3,
+   "nama": "Rawa Hidup",
+   "asal": "tangan",
+   "kerangka": "medan",
+   "wujud": "Rawa dengan lengan lumpur dan akar yang menggapai.",
+   "efek": "Makin banyak musuh di dalamnya, rawanya makin luas.",
+   "status": [
+    "Terjerat",
+    "Lambat"
+   ],
+   "dunia": "Menumbuhkan tanaman obat.",
+   "dikalahkan_oleh": [
+    "angin",
+    "petir"
+   ]
+  },
+  {
+   "kunci": 104,
+   "elemen": [
+    "air",
+    "tanah",
+    "petir"
+   ],
+   "jumlah": 3,
+   "nama": "Parit Listrik",
+   "asal": "tangan",
+   "kerangka": "medan",
+   "wujud": "Parit melingkar berisi air yang menyala oleh petir.",
+   "efek": "Mengurung area, siapa pun yang menyeberang tersetrum.",
+   "status": [
+    "Tersetrum"
+   ],
+   "dunia": "Mengaliri mesin kota tua.",
+   "dikalahkan_oleh": [
+    "alam"
+   ]
+  },
+  {
+   "kunci": 74,
+   "elemen": [
+    "alam",
+    "air",
+    "petir"
+   ],
+   "jumlah": 3,
+   "nama": "Ubur-ubur Jaga",
+   "asal": "tangan",
+   "kerangka": "makhluk",
+   "wujud": "Lima ubur-ubur cahaya yang melayang di sekitarmu.",
+   "efek": "Menyentuh teman menyembuhkan, menyentuh musuh menyetrum.",
+   "status": [
+    "Pulih",
+    "Tersetrum"
+   ],
+   "dunia": "Penerang di laut dalam.",
+   "dikalahkan_oleh": [
+    "angin",
+    "tanah"
+   ]
+  },
+  {
+   "kunci": 37,
+   "elemen": [
+    "angin",
+    "es",
+    "tanah"
+   ],
+   "jumlah": 3,
+   "nama": "Bor Gletser",
+   "asal": "tangan",
+   "kerangka": "peluru",
+   "wujud": "Tombak batu dan es yang berputar seperti bor.",
+   "efek": "Menembus tembok apa pun dan semua musuh di jalurnya.",
+   "status": [
+    "Retak"
+   ],
+   "dunia": "Menggali terowongan pendek.",
+   "dikalahkan_oleh": [
+    "alam",
+    "api"
+   ]
+  },
+  {
+   "kunci": 7,
+   "elemen": [
+    "angin",
+    "alam",
+    "es"
+   ],
+   "jumlah": 3,
+   "nama": "Kawanan Rusa Es",
+   "asal": "tangan",
+   "kerangka": "makhluk",
+   "wujud": "Delapan rusa es bertanduk daun berlari menerjang.",
+   "efek": "Menyeruduk musuh berurutan sampai ke ujung lapangan.",
+   "status": [
+    "Terpental",
+    "Beku"
+   ],
+   "dunia": "Menarik kereta salju.",
+   "dikalahkan_oleh": [
+    "api"
+   ]
+  },
+  {
+   "kunci": 69,
+   "elemen": [
+    "angin",
+    "es",
+    "petir"
+   ],
+   "jumlah": 3,
+   "nama": "Kipas Kilat Es",
+   "asal": "tangan",
+   "kerangka": "gelombang",
+   "wujud": "Dua belas sabit kecil menyebar seperti kipas.",
+   "efek": "Makin dekat musuhnya, makin banyak sabit yang kena.",
+   "status": [
+    "Beku",
+    "Tersetrum"
+   ],
+   "dunia": null,
+   "dikalahkan_oleh": [
+    "api",
+    "tanah"
+   ]
+  },
+  {
+   "kunci": 35,
+   "elemen": [
+    "angin",
+    "alam",
+    "tanah"
+   ],
+   "jumlah": 3,
+   "nama": "Jamur Pelontar",
+   "asal": "tangan",
+   "kerangka": "bangunan",
+   "wujud": "Lima jamur batu besar yang berdenyut angin.",
+   "efek": "Teman memantul tinggi, musuh terlempar menjauh.",
+   "status": [
+    "Terpental",
+    "Gesit"
+   ],
+   "dunia": "Memantul ke tempat tinggi.",
+   "dikalahkan_oleh": [
+    "es"
+   ]
+  },
+  {
+   "kunci": 97,
+   "elemen": [
+    "angin",
+    "tanah",
+    "petir"
+   ],
+   "jumlah": 3,
+   "nama": "Badai Besi",
+   "asal": "tangan",
+   "kerangka": "badai",
+   "wujud": "Pasir hitam bermagnet yang membentuk bilah di udara.",
+   "efek": "Menahan semua peluru, lalu melemparnya kembali.",
+   "status": [
+    "Perisai",
+    "Retak"
+   ],
+   "dunia": "Menemukan logam yang terkubur.",
+   "dikalahkan_oleh": [
+    "alam",
+    "es"
+   ]
+  },
+  {
+   "kunci": 67,
+   "elemen": [
+    "angin",
+    "alam",
+    "petir"
+   ],
+   "jumlah": 3,
+   "nama": "Serbuk Tidur",
+   "asal": "tangan",
+   "kerangka": "badai",
+   "wujud": "Awan serbuk kuning yang berkedip pelan.",
+   "efek": "Musuh tertidur sampai ada yang memukulnya.",
+   "status": [
+    "Tidur"
+   ],
+   "dunia": "Menidurkan makhluk penjaga tanpa bertarung.",
+   "dikalahkan_oleh": [
+    "es",
+    "tanah"
+   ]
+  },
+  {
+   "kunci": 38,
+   "elemen": [
+    "alam",
+    "es",
+    "tanah"
+   ],
+   "jumlah": 3,
+   "nama": "Labirin Kristal",
+   "asal": "tangan",
+   "kerangka": "bangunan",
+   "wujud": "Pohon-pohon kristal muncul dan membentuk lorong.",
+   "efek": "Memisahkan kelompok musuh, temanmu melihat jalan keluarnya.",
+   "status": [
+    "Lambat"
+   ],
+   "dunia": null,
+   "dikalahkan_oleh": [
+    "angin",
+    "api"
+   ]
+  },
+  {
+   "kunci": 100,
+   "elemen": [
+    "es",
+    "tanah",
+    "petir"
+   ],
+   "jumlah": 3,
+   "nama": "Tugu Kutub",
+   "asal": "tangan",
+   "kerangka": "bangunan",
+   "wujud": "Dua tugu batu berujung es, satu biru dan satu merah.",
+   "efek": "Musuh terlempar bolak-balik di antara kedua tugu.",
+   "status": [
+    "Tertarik",
+    "Terpental"
+   ],
+   "dunia": "Menggeser pintu logam raksasa.",
+   "dikalahkan_oleh": [
+    "alam",
+    "api"
+   ]
+  },
+  {
+   "kunci": 70,
+   "elemen": [
+    "alam",
+    "es",
+    "petir"
+   ],
+   "jumlah": 3,
+   "nama": "Lonceng Es",
+   "asal": "tangan",
+   "kerangka": "bangunan",
+   "wujud": "Bunga lonceng es yang berdentang tiga kali.",
+   "efek": "Tiap dentang memutus semua cast lawan di sekitarnya.",
+   "status": [
+    "Tersetrum"
+   ],
+   "dunia": "Membuka gerbang yang butuh nada.",
+   "dikalahkan_oleh": [
+    "angin",
+    "api",
+    "tanah"
+   ]
+  },
+  {
+   "kunci": 98,
+   "elemen": [
+    "alam",
+    "tanah",
+    "petir"
+   ],
+   "jumlah": 3,
+   "nama": "Totem Guntur",
+   "asal": "tangan",
+   "kerangka": "bangunan",
+   "wujud": "Tiang batu berukir akar dengan bola petir di puncaknya.",
+   "efek": "Memberi perisai ke semua teman dan membalas penyerang mereka.",
+   "status": [
+    "Perisai",
+    "Tersetrum"
+   ],
+   "dunia": "Penanda perkemahan untuk pulang.",
+   "dikalahkan_oleh": [
+    "angin"
+   ]
+  },
+  {
+   "kunci": 15,
+   "elemen": [
+    "angin",
+    "alam",
+    "es",
+    "air"
+   ],
+   "jumlah": 4,
+   "nama": "Paus Langit",
+   "asal": "tangan",
+   "wujud": "Paus dari awan dan salju berenang pelan di atas kepala.",
+   "efek": "Bayangannya melambatkan semua musuh, ekornya menghantam di akhir.",
+   "dikalahkan_oleh": [
+    "api",
+    "petir"
+   ]
+  },
+  {
+   "kunci": 23,
+   "elemen": [
+    "angin",
+    "alam",
+    "es",
+    "api"
+   ],
+   "jumlah": 4,
+   "nama": null,
+   "asal": "aturan",
+   "cara": "tiga elemen pertama = jurusnya, keempat = medannya",
+   "dikalahkan_oleh": [
+    "air"
+   ]
+  },
+  {
+   "kunci": 39,
+   "elemen": [
+    "angin",
+    "alam",
+    "es",
+    "tanah"
+   ],
+   "jumlah": 4,
+   "nama": null,
+   "asal": "aturan",
+   "cara": "tiga elemen pertama = jurusnya, keempat = medannya",
+   "dikalahkan_oleh": [
+    "api"
+   ]
+  },
+  {
+   "kunci": 71,
+   "elemen": [
+    "angin",
+    "alam",
+    "es",
+    "petir"
+   ],
+   "jumlah": 4,
+   "nama": null,
+   "asal": "aturan",
+   "cara": "tiga elemen pertama = jurusnya, keempat = medannya",
+   "dikalahkan_oleh": [
+    "api",
+    "tanah"
+   ]
+  },
+  {
+   "kunci": 27,
+   "elemen": [
+    "angin",
+    "alam",
+    "air",
+    "api"
+   ],
+   "jumlah": 4,
+   "nama": null,
+   "asal": "aturan",
+   "cara": "tiga elemen pertama = jurusnya, keempat = medannya",
+   "dikalahkan_oleh": [
+    "es",
+    "petir"
+   ]
+  },
+  {
+   "kunci": 43,
+   "elemen": [
+    "angin",
+    "alam",
+    "air",
+    "tanah"
+   ],
+   "jumlah": 4,
+   "nama": "Pulau Kehidupan",
+   "asal": "tangan",
+   "wujud": "Sepotong tanah terangkat dengan air terjun dan pohon.",
+   "efek": "Timmu naik ke atasnya, aman dan pulih selama 8 detik.",
+   "dikalahkan_oleh": [
+    "es",
+    "petir"
+   ]
+  },
+  {
+   "kunci": 75,
+   "elemen": [
+    "angin",
+    "alam",
+    "air",
+    "petir"
+   ],
+   "jumlah": 4,
+   "nama": null,
+   "asal": "aturan",
+   "cara": "tiga elemen pertama = jurusnya, keempat = medannya",
+   "dikalahkan_oleh": [
+    "es",
+    "tanah"
+   ]
+  },
+  {
+   "kunci": 51,
+   "elemen": [
+    "angin",
+    "alam",
+    "api",
+    "tanah"
+   ],
+   "jumlah": 4,
+   "nama": null,
+   "asal": "aturan",
+   "cara": "tiga elemen pertama = jurusnya, keempat = medannya",
+   "dikalahkan_oleh": [
+    "es",
+    "air"
+   ]
+  },
+  {
+   "kunci": 83,
+   "elemen": [
+    "angin",
+    "alam",
+    "api",
+    "petir"
+   ],
+   "jumlah": 4,
+   "nama": "Burung Fajar",
+   "asal": "tangan",
+   "wujud": "Burung api yang sayapnya menutup separuh langit.",
+   "efek": "Tiga kepakan menyapu lapangan, teman yang tumbang bangun lagi.",
+   "dikalahkan_oleh": [
+    "es",
+    "air",
+    "tanah"
+   ]
+  },
+  {
+   "kunci": 99,
+   "elemen": [
+    "angin",
+    "alam",
+    "tanah",
+    "petir"
+   ],
+   "jumlah": 4,
+   "nama": null,
+   "asal": "aturan",
+   "cara": "tiga elemen pertama = jurusnya, keempat = medannya",
+   "dikalahkan_oleh": [
+    "es"
+   ]
+  },
+  {
+   "kunci": 29,
+   "elemen": [
+    "angin",
+    "es",
+    "air",
+    "api"
+   ],
+   "jumlah": 4,
+   "nama": null,
+   "asal": "aturan",
+   "cara": "tiga elemen pertama = jurusnya, keempat = medannya",
+   "dikalahkan_oleh": [
+    "petir"
+   ]
+  },
+  {
+   "kunci": 45,
+   "elemen": [
+    "angin",
+    "es",
+    "air",
+    "tanah"
+   ],
+   "jumlah": 4,
+   "nama": null,
+   "asal": "aturan",
+   "cara": "tiga elemen pertama = jurusnya, keempat = medannya",
+   "dikalahkan_oleh": [
+    "alam",
+    "api",
+    "petir"
+   ]
+  },
+  {
+   "kunci": 77,
+   "elemen": [
+    "angin",
+    "es",
+    "air",
+    "petir"
+   ],
+   "jumlah": 4,
+   "nama": "Badai Abad",
+   "asal": "tangan",
+   "wujud": "Tornado, salju, dan petir bergabung jadi satu badai setinggi awan.",
+   "efek": "Berjalan melintasi arena, menyeret, membekukan, lalu menyambar.",
+   "dikalahkan_oleh": [
+    "api",
+    "tanah"
+   ]
+  },
+  {
+   "kunci": 53,
+   "elemen": [
+    "angin",
+    "es",
+    "api",
+    "tanah"
+   ],
+   "jumlah": 4,
+   "nama": "Bulan Pecah",
+   "asal": "tangan",
+   "wujud": "Batu sebesar bulan terbelah, satu sisi membara dan satu sisi beku.",
+   "efek": "Dua ledakan berurutan, yang lolos dari satu kena yang lain.",
+   "dikalahkan_oleh": [
+    "alam",
+    "air"
+   ]
+  },
+  {
+   "kunci": 85,
+   "elemen": [
+    "angin",
+    "es",
+    "api",
+    "petir"
+   ],
+   "jumlah": 4,
+   "nama": null,
+   "asal": "aturan",
+   "cara": "tiga elemen pertama = jurusnya, keempat = medannya",
+   "dikalahkan_oleh": [
+    "air",
+    "tanah"
+   ]
+  },
+  {
+   "kunci": 101,
+   "elemen": [
+    "angin",
+    "es",
+    "tanah",
+    "petir"
+   ],
+   "jumlah": 4,
+   "nama": null,
+   "asal": "aturan",
+   "cara": "tiga elemen pertama = jurusnya, keempat = medannya",
+   "dikalahkan_oleh": [
+    "alam",
+    "api"
+   ]
+  },
+  {
+   "kunci": 57,
+   "elemen": [
+    "angin",
+    "air",
+    "api",
+    "tanah"
+   ],
+   "jumlah": 4,
+   "nama": null,
+   "asal": "aturan",
+   "cara": "tiga elemen pertama = jurusnya, keempat = medannya",
+   "dikalahkan_oleh": [
+    "alam",
+    "es",
+    "petir"
+   ]
+  },
+  {
+   "kunci": 89,
+   "elemen": [
+    "angin",
+    "air",
+    "api",
+    "petir"
+   ],
+   "jumlah": 4,
+   "nama": "Tombak Langit",
+   "asal": "tangan",
+   "wujud": "Awan terbuka dan satu tiang cahaya turun ke bumi.",
+   "efek": "Kamu menyeret tiang itu ke mana saja selama 5 detik.",
+   "dikalahkan_oleh": [
+    "es",
+    "tanah"
+   ]
+  },
+  {
+   "kunci": 105,
+   "elemen": [
+    "angin",
+    "air",
+    "tanah",
+    "petir"
+   ],
+   "jumlah": 4,
+   "nama": "Naga Sungai",
+   "asal": "tangan",
+   "wujud": "Sungai bangkit dari tanah jadi naga air bersisik batu.",
+   "efek": "Melilit musuh terbesar, lalu menyelam dan menariknya ke bawah.",
+   "dikalahkan_oleh": [
+    "alam",
+    "es"
+   ]
+  },
+  {
+   "kunci": 113,
+   "elemen": [
+    "angin",
+    "api",
+    "tanah",
+    "petir"
+   ],
+   "jumlah": 4,
+   "nama": "Hujan Meteor",
+   "asal": "tangan",
+   "wujud": "Dua belas meteor kecil turun, disambung kilat di antaranya.",
+   "efek": "Kamu mengarahkan jatuhnya dengan menggeser jari.",
+   "dikalahkan_oleh": [
+    "alam",
+    "es",
+    "air"
+   ]
+  },
+  {
+   "kunci": 30,
+   "elemen": [
+    "alam",
+    "es",
+    "air",
+    "api"
+   ],
+   "jumlah": 4,
+   "nama": null,
+   "asal": "aturan",
+   "cara": "tiga elemen pertama = jurusnya, keempat = medannya",
+   "dikalahkan_oleh": [
+    "angin",
+    "petir"
+   ]
+  },
+  {
+   "kunci": 46,
+   "elemen": [
+    "alam",
+    "es",
+    "air",
+    "tanah"
+   ],
+   "jumlah": 4,
+   "nama": null,
+   "asal": "aturan",
+   "cara": "tiga elemen pertama = jurusnya, keempat = medannya",
+   "dikalahkan_oleh": [
+    "angin",
+    "api",
+    "petir"
+   ]
+  },
+  {
+   "kunci": 78,
+   "elemen": [
+    "alam",
+    "es",
+    "air",
+    "petir"
+   ],
+   "jumlah": 4,
+   "nama": null,
+   "asal": "aturan",
+   "cara": "tiga elemen pertama = jurusnya, keempat = medannya",
+   "dikalahkan_oleh": [
+    "angin",
+    "api",
+    "tanah"
+   ]
+  },
+  {
+   "kunci": 54,
+   "elemen": [
+    "alam",
+    "es",
+    "api",
+    "tanah"
+   ],
+   "jumlah": 4,
+   "nama": null,
+   "asal": "aturan",
+   "cara": "tiga elemen pertama = jurusnya, keempat = medannya",
+   "dikalahkan_oleh": [
+    "angin",
+    "air"
+   ]
+  },
+  {
+   "kunci": 86,
+   "elemen": [
+    "alam",
+    "es",
+    "api",
+    "petir"
+   ],
+   "jumlah": 4,
+   "nama": null,
+   "asal": "aturan",
+   "cara": "tiga elemen pertama = jurusnya, keempat = medannya",
+   "dikalahkan_oleh": [
+    "angin",
+    "air",
+    "tanah"
+   ]
+  },
+  {
+   "kunci": 102,
+   "elemen": [
+    "alam",
+    "es",
+    "tanah",
+    "petir"
+   ],
+   "jumlah": 4,
+   "nama": "Raksasa Penjaga",
+   "asal": "tangan",
+   "wujud": "Raksasa batu dan kristal bangkit dari tanah.",
+   "efek": "Kamu menungganginya selama 10 detik, tiap langkahnya mengguncang.",
+   "dikalahkan_oleh": [
+    "angin",
+    "api"
+   ]
+  },
+  {
+   "kunci": 58,
+   "elemen": [
+    "alam",
+    "air",
+    "api",
+    "tanah"
+   ],
+   "jumlah": 4,
+   "nama": "Kelahiran Gunung",
+   "asal": "tangan",
+   "wujud": "Gunung sungguhan tumbuh dari bawah kaki musuh, lengkap dengan air terjun.",
+   "efek": "Mengangkat semua musuh, lalu lavanya mengalir turun.",
+   "dikalahkan_oleh": [
+    "angin",
+    "petir"
+   ]
+  },
+  {
+   "kunci": 90,
+   "elemen": [
+    "alam",
+    "air",
+    "api",
+    "petir"
+   ],
+   "jumlah": 4,
+   "nama": null,
+   "asal": "aturan",
+   "cara": "tiga elemen pertama = jurusnya, keempat = medannya",
+   "dikalahkan_oleh": [
+    "angin",
+    "tanah"
+   ]
+  },
+  {
+   "kunci": 106,
+   "elemen": [
+    "alam",
+    "air",
+    "tanah",
+    "petir"
+   ],
+   "jumlah": 4,
+   "nama": null,
+   "asal": "aturan",
+   "cara": "tiga elemen pertama = jurusnya, keempat = medannya",
+   "dikalahkan_oleh": [
+    "angin"
+   ]
+  },
+  {
+   "kunci": 114,
+   "elemen": [
+    "alam",
+    "api",
+    "tanah",
+    "petir"
+   ],
+   "jumlah": 4,
+   "nama": null,
+   "asal": "aturan",
+   "cara": "tiga elemen pertama = jurusnya, keempat = medannya",
+   "dikalahkan_oleh": [
+    "angin",
+    "air"
+   ]
+  },
+  {
+   "kunci": 60,
+   "elemen": [
+    "es",
+    "air",
+    "api",
+    "tanah"
+   ],
+   "jumlah": 4,
+   "nama": null,
+   "asal": "aturan",
+   "cara": "tiga elemen pertama = jurusnya, keempat = medannya",
+   "dikalahkan_oleh": [
+    "alam",
+    "petir"
+   ]
+  },
+  {
+   "kunci": 92,
+   "elemen": [
+    "es",
+    "air",
+    "api",
+    "petir"
+   ],
+   "jumlah": 4,
+   "nama": null,
+   "asal": "aturan",
+   "cara": "tiga elemen pertama = jurusnya, keempat = medannya",
+   "dikalahkan_oleh": [
+    "tanah"
+   ]
+  },
+  {
+   "kunci": 108,
+   "elemen": [
+    "es",
+    "air",
+    "tanah",
+    "petir"
+   ],
+   "jumlah": 4,
+   "nama": null,
+   "asal": "aturan",
+   "cara": "tiga elemen pertama = jurusnya, keempat = medannya",
+   "dikalahkan_oleh": [
+    "alam",
+    "api"
+   ]
+  },
+  {
+   "kunci": 116,
+   "elemen": [
+    "es",
+    "api",
+    "tanah",
+    "petir"
+   ],
+   "jumlah": 4,
+   "nama": null,
+   "asal": "aturan",
+   "cara": "tiga elemen pertama = jurusnya, keempat = medannya",
+   "dikalahkan_oleh": [
+    "alam",
+    "air"
+   ]
+  },
+  {
+   "kunci": 120,
+   "elemen": [
+    "air",
+    "api",
+    "tanah",
+    "petir"
+   ],
+   "jumlah": 4,
+   "nama": null,
+   "asal": "aturan",
+   "cara": "tiga elemen pertama = jurusnya, keempat = medannya",
+   "dikalahkan_oleh": [
+    "alam"
+   ]
+  },
+  {
+   "kunci": 31,
+   "elemen": [
+    "angin",
+    "alam",
+    "es",
+    "air",
+    "api"
+   ],
+   "jumlah": 5,
+   "nama": "Empat Musim",
+   "asal": "tangan",
+   "wujud": "Empat musim lewat dalam 8 detik: semi, panas, gugur, dingin.",
+   "efek": "Teman pulih, musuh terbakar, terlempar, lalu membeku.",
+   "dikalahkan_oleh": [
+    "petir"
+   ]
+  },
+  {
+   "kunci": 47,
+   "elemen": [
+    "angin",
+    "alam",
+    "es",
+    "air",
+    "tanah"
+   ],
+   "jumlah": 5,
+   "nama": null,
+   "asal": "aturan",
+   "cara": "tiga elemen pertama = jurusnya, keempat = medannya, kelima = langitnya",
+   "dikalahkan_oleh": [
+    "api",
+    "petir"
+   ]
+  },
+  {
+   "kunci": 79,
+   "elemen": [
+    "angin",
+    "alam",
+    "es",
+    "air",
+    "petir"
+   ],
+   "jumlah": 5,
+   "nama": "Laut di Langit",
+   "asal": "tangan",
+   "wujud": "Langit berubah jadi permukaan laut yang terbalik.",
+   "efek": "Lautnya runtuh ke bawah, lalu semua yang basah membeku.",
+   "dikalahkan_oleh": [
+    "api",
+    "tanah"
+   ]
+  },
+  {
+   "kunci": 55,
+   "elemen": [
+    "angin",
+    "alam",
+    "es",
+    "api",
+    "tanah"
+   ],
+   "jumlah": 5,
+   "nama": null,
+   "asal": "aturan",
+   "cara": "tiga elemen pertama = jurusnya, keempat = medannya, kelima = langitnya",
+   "dikalahkan_oleh": [
+    "air"
+   ]
+  },
+  {
+   "kunci": 87,
+   "elemen": [
+    "angin",
+    "alam",
+    "es",
+    "api",
+    "petir"
+   ],
+   "jumlah": 5,
+   "nama": null,
+   "asal": "aturan",
+   "cara": "tiga elemen pertama = jurusnya, keempat = medannya, kelima = langitnya",
+   "dikalahkan_oleh": [
+    "air",
+    "tanah"
+   ]
+  },
+  {
+   "kunci": 103,
+   "elemen": [
+    "angin",
+    "alam",
+    "es",
+    "tanah",
+    "petir"
+   ],
+   "jumlah": 5,
+   "nama": null,
+   "asal": "aturan",
+   "cara": "tiga elemen pertama = jurusnya, keempat = medannya, kelima = langitnya",
+   "dikalahkan_oleh": [
+    "api"
+   ]
+  },
+  {
+   "kunci": 59,
+   "elemen": [
+    "angin",
+    "alam",
+    "air",
+    "api",
+    "tanah"
+   ],
+   "jumlah": 5,
+   "nama": "Fajar Pertama",
+   "asal": "tangan",
+   "wujud": "Dunia seperti baru lahir: tanah retak, air mengisi, hutan tumbuh.",
+   "efek": "Medannya jadi baru, semua teman bangun dengan darah penuh.",
+   "dikalahkan_oleh": [
+    "es",
+    "petir"
+   ]
+  },
+  {
+   "kunci": 91,
+   "elemen": [
+    "angin",
+    "alam",
+    "air",
+    "api",
+    "petir"
+   ],
+   "jumlah": 5,
+   "nama": null,
+   "asal": "aturan",
+   "cara": "tiga elemen pertama = jurusnya, keempat = medannya, kelima = langitnya",
+   "dikalahkan_oleh": [
+    "es",
+    "tanah"
+   ]
+  },
+  {
+   "kunci": 107,
+   "elemen": [
+    "angin",
+    "alam",
+    "air",
+    "tanah",
+    "petir"
+   ],
+   "jumlah": 5,
+   "nama": null,
+   "asal": "aturan",
+   "cara": "tiga elemen pertama = jurusnya, keempat = medannya, kelima = langitnya",
+   "dikalahkan_oleh": [
+    "es"
+   ]
+  },
+  {
+   "kunci": 115,
+   "elemen": [
+    "angin",
+    "alam",
+    "api",
+    "tanah",
+    "petir"
+   ],
+   "jumlah": 5,
+   "nama": "Raksasa Cahaya",
+   "asal": "tangan",
+   "wujud": "Sosok cahaya setinggi gunung berdiri di belakangmu.",
+   "efek": "Meniru gerakanmu: kamu menebas, dia ikut menebas.",
+   "dikalahkan_oleh": [
+    "es",
+    "air"
+   ]
+  },
+  {
+   "kunci": 61,
+   "elemen": [
+    "angin",
+    "es",
+    "air",
+    "api",
+    "tanah"
+   ],
+   "jumlah": 5,
+   "nama": "Jam Pasir Langit",
+   "asal": "tangan",
+   "wujud": "Jam pasir raksasa menggantung di langit dan berbalik.",
+   "efek": "Saat pasirnya habis, sebagian luka 6 detik terakhir terulang ke musuh.",
+   "dikalahkan_oleh": [
+    "alam",
+    "petir"
+   ]
+  },
+  {
+   "kunci": 93,
+   "elemen": [
+    "angin",
+    "es",
+    "air",
+    "api",
+    "petir"
+   ],
+   "jumlah": 5,
+   "nama": null,
+   "asal": "aturan",
+   "cara": "tiga elemen pertama = jurusnya, keempat = medannya, kelima = langitnya",
+   "dikalahkan_oleh": [
+    "tanah"
+   ]
+  },
+  {
+   "kunci": 109,
+   "elemen": [
+    "angin",
+    "es",
+    "air",
+    "tanah",
+    "petir"
+   ],
+   "jumlah": 5,
+   "nama": null,
+   "asal": "aturan",
+   "cara": "tiga elemen pertama = jurusnya, keempat = medannya, kelima = langitnya",
+   "dikalahkan_oleh": [
+    "alam",
+    "api"
+   ]
+  },
+  {
+   "kunci": 117,
+   "elemen": [
+    "angin",
+    "es",
+    "api",
+    "tanah",
+    "petir"
+   ],
+   "jumlah": 5,
+   "nama": "Hujan Bintang",
+   "asal": "tangan",
+   "wujud": "Siang mendadak jadi malam, lalu bintang-bintangnya jatuh.",
+   "efek": "Seluruh lapangan dihujani selama 6 detik, teman terlindungi.",
+   "dikalahkan_oleh": [
+    "alam",
+    "air"
+   ]
+  },
+  {
+   "kunci": 121,
+   "elemen": [
+    "angin",
+    "air",
+    "api",
+    "tanah",
+    "petir"
+   ],
+   "jumlah": 5,
+   "nama": null,
+   "asal": "aturan",
+   "cara": "tiga elemen pertama = jurusnya, keempat = medannya, kelima = langitnya",
+   "dikalahkan_oleh": [
+    "alam",
+    "es"
+   ]
+  },
+  {
+   "kunci": 62,
+   "elemen": [
+    "alam",
+    "es",
+    "air",
+    "api",
+    "tanah"
+   ],
+   "jumlah": 5,
+   "nama": null,
+   "asal": "aturan",
+   "cara": "tiga elemen pertama = jurusnya, keempat = medannya, kelima = langitnya",
+   "dikalahkan_oleh": [
+    "angin",
+    "petir"
+   ]
+  },
+  {
+   "kunci": 94,
+   "elemen": [
+    "alam",
+    "es",
+    "air",
+    "api",
+    "petir"
+   ],
+   "jumlah": 5,
+   "nama": null,
+   "asal": "aturan",
+   "cara": "tiga elemen pertama = jurusnya, keempat = medannya, kelima = langitnya",
+   "dikalahkan_oleh": [
+    "angin",
+    "tanah"
+   ]
+  },
+  {
+   "kunci": 110,
+   "elemen": [
+    "alam",
+    "es",
+    "air",
+    "tanah",
+    "petir"
+   ],
+   "jumlah": 5,
+   "nama": "Pohon Penyangga Langit",
+   "asal": "tangan",
+   "wujud": "Satu pohon tumbuh menembus awan, akarnya memenuhi lapangan.",
+   "efek": "Akarnya menahan semua musuh, daunnya menyembuhkan semua teman.",
+   "dikalahkan_oleh": [
+    "angin",
+    "api"
+   ]
+  },
+  {
+   "kunci": 118,
+   "elemen": [
+    "alam",
+    "es",
+    "api",
+    "tanah",
+    "petir"
+   ],
+   "jumlah": 5,
+   "nama": null,
+   "asal": "aturan",
+   "cara": "tiga elemen pertama = jurusnya, keempat = medannya, kelima = langitnya",
+   "dikalahkan_oleh": [
+    "angin",
+    "air"
+   ]
+  },
+  {
+   "kunci": 122,
+   "elemen": [
+    "alam",
+    "air",
+    "api",
+    "tanah",
+    "petir"
+   ],
+   "jumlah": 5,
+   "nama": null,
+   "asal": "aturan",
+   "cara": "tiga elemen pertama = jurusnya, keempat = medannya, kelima = langitnya",
+   "dikalahkan_oleh": [
+    "angin"
+   ]
+  },
+  {
+   "kunci": 124,
+   "elemen": [
+    "es",
+    "air",
+    "api",
+    "tanah",
+    "petir"
+   ],
+   "jumlah": 5,
+   "nama": null,
+   "asal": "aturan",
+   "cara": "tiga elemen pertama = jurusnya, keempat = medannya, kelima = langitnya",
+   "dikalahkan_oleh": [
+    "alam"
+   ]
+  }
+ ],
+ "medan": {
+  "angin": {
+   "nama": "Medan Angin",
+   "efek": "Angin naik dari tanah, teman melompat lebih tinggi."
+  },
+  "alam": {
+   "nama": "Medan Rimbun",
+   "efek": "Rumput tinggi dan pakis tumbuh, teman pulih pelan-pelan."
+  },
+  "es": {
+   "nama": "Medan Beku",
+   "efek": "Tanah jadi es, musuh terpeleset."
+  },
+  "air": {
+   "nama": "Medan Pasang",
+   "efek": "Air setinggi mata kaki, semua musuh basah."
+  },
+  "api": {
+   "nama": "Medan Bara",
+   "efek": "Tanah retak dan membara, musuh terbakar pelan."
+  },
+  "tanah": {
+   "nama": "Medan Tebing",
+   "efek": "Pilar batu naik di sekeliling, musuh susah kabur."
+  },
+  "petir": {
+   "nama": "Medan Guntur",
+   "efek": "Titik-titik bertanda disambar bergantian."
+  }
+ },
+ "langit": {
+  "angin": {
+   "nama": "Langit Berpusar",
+   "efek": "Awan berputar, peluru lawan berbelok."
+  },
+  "alam": {
+   "nama": "Langit Daun",
+   "efek": "Daun emas berjatuhan, satu teman yang tumbang bangun lagi."
+  },
+  "es": {
+   "nama": "Langit Aurora",
+   "efek": "Aurora terbentang, cast lawan jadi lebih lama."
+  },
+  "air": {
+   "nama": "Langit Hujan",
+   "efek": "Hujan deras, status buruk teman terhapus."
+  },
+  "api": {
+   "nama": "Langit Dua Matahari",
+   "efek": "Matahari kedua terbit, luka bakar musuh lebih sakit."
+  },
+  "tanah": {
+   "nama": "Langit Cincin Batu",
+   "efek": "Cincin batu raksasa melintang, semua teman dapat perisai."
+  },
+  "petir": {
+   "nama": "Langit Retak",
+   "efek": "Kilat membelah langit, lawan yang mulai cast disambar."
+  }
+ },
+ "aturan_main": {
+  "jendela_racik": 1.2,
+  "cast_min": {
+   "1": 0.4,
+   "2": 0.9,
+   "3": 1.8,
+   "4": 2.8,
+   "5": 4.0
+  },
+  "isi_ulang": {
+   "1": 5,
+   "2": 6,
+   "3": 8,
+   "4": 11,
+   "5": 15
+  },
+  "luka_pvp_persen": {
+   "1": 7,
+   "2": 19,
+   "3": 33,
+   "4": 42,
+   "5": 55
+  },
+  "batal_kalau_luka_persen": {
+   "3": 20,
+   "4": 15,
+   "5": 10
+  },
+  "gema_dapat": {
+   "2": 10,
+   "3": 20
+  },
+  "gema_perlu": {
+   "4": 60,
+   "5": 100
+  },
+  "kebal_kontrol": 4,
+  "maks_kontrol": 1.5,
+  "maks_skill_aktif_per_pemain": 3,
+  "ulang_sama_turun": 0.2,
+  "ulang_sama_pulih": 10,
+  "combo_kena_lawan": 0.5,
+  "darah": {
+   "pemain_arena": 100,
+   "monster_kecil": 18,
+   "monster_sedang": 60,
+   "penjaga_per_pemain": 900
+  }
+ },
+ "uji_awal": {
+  "elemen": [
+   "api",
+   "angin",
+   "es"
+  ],
+  "dasar": [
+   "Slash Angin",
+   "Pelindung Angin",
+   "Tornado",
+   "Terbang",
+   "Tombak Es",
+   "Dinding Es",
+   "Duri Es",
+   "Seluncur Es",
+   "Bola Api",
+   "Tembok Api",
+   "Hujan Api",
+   "Lompatan Api"
+  ],
+  "rinci_dasar": {
+   "Bola Api": {
+    "ukuran": "bola 3, ledakan radius 5",
+    "jarak": 70,
+    "laju": 70,
+    "lama": 0,
+    "luka": [
+     [
+      1,
+      4
+     ],
+     [
+      3,
+      1
+     ]
+    ],
+    "status": [
+     [
+      "Terbakar",
+      3
+     ]
+    ],
+    "lihat": "Bola bara berekor asap, pecah jadi lidah api runcing."
+   },
+   "Tembok Api": {
+    "ukuran": "lebar 16, tinggi 9",
+    "jarak": 20,
+    "laju": 0,
+    "lama": 6,
+    "luka": [
+     [
+      1,
+      2
+     ],
+     [
+      3,
+      1
+     ]
+    ],
+    "status": [
+     [
+      "Terbakar",
+      3
+     ]
+    ],
+    "lihat": "Barisan lidah api naik dari kiri ke kanan."
+   },
+   "Hujan Api": {
+    "ukuran": "lingkaran radius 11",
+    "jarak": 45,
+    "laju": 0,
+    "lama": 3,
+    "luka": [
+     [
+      7,
+      1
+     ]
+    ],
+    "status": [
+     [
+      "Terbakar",
+      1
+     ]
+    ],
+    "lihat": "Lingkaran tanda dulu 0,6 detik, lalu bara berjatuhan."
+   },
+   "Lompatan Api": {
+    "ukuran": "ledakan radius 6",
+    "jarak": 28,
+    "laju": 70,
+    "lama": 0.4,
+    "luka": [
+     [
+      1,
+      3
+     ]
+    ],
+    "status": [
+     [
+      "Terpental",
+      0.3
+     ]
+    ],
+    "lihat": "Ledakan di kaki, kamu melesat dengan ekor api."
+   },
+   "Slash Angin": {
+    "ukuran": "lebar 12, tebal 1",
+    "jarak": 60,
+    "laju": 90,
+    "lama": 0,
+    "luka": [
+     [
+      1,
+      7
+     ]
+    ],
+    "status": [],
+    "lihat": "Sabit putih perak tipis, rumput rebah di jalurnya."
+   },
+   "Pelindung Angin": {
+    "ukuran": "lebar 12, tinggi 9",
+    "jarak": 6,
+    "laju": 0,
+    "lama": 5,
+    "luka": [],
+    "status": [],
+    "lihat": "Garis angin melingkar cepat, peluru yang masuk berbelok."
+   },
+   "Tornado": {
+    "ukuran": "radius 8, tinggi 24",
+    "jarak": 40,
+    "laju": 10,
+    "lama": 4,
+    "luka": [
+     [
+      7,
+      1
+     ]
+    ],
+    "status": [
+     [
+      "Tertarik",
+      0.5
+     ]
+    ],
+    "lihat": "Corong angin membawa debu dan daun, berjalan pelan."
+   },
+   "Terbang": {
+    "ukuran": "hanya kamu",
+    "jarak": 0,
+    "laju": 32,
+    "lama": 4,
+    "luka": [],
+    "status": [],
+    "lihat": "Dua lengkung angin di punggung, jubah berkibar."
+   },
+   "Tombak Es": {
+    "ukuran": "tombak 6",
+    "jarak": 80,
+    "laju": 100,
+    "lama": 0,
+    "luka": [
+     [
+      1,
+      7
+     ]
+    ],
+    "status": [
+     [
+      "Lambat",
+      1.5
+     ]
+    ],
+    "lihat": "Kristal lancip bening, pecah jadi serpihan saat kena."
+   },
+   "Dinding Es": {
+    "ukuran": "lebar 14, tinggi 10",
+    "jarak": 15,
+    "laju": 0,
+    "lama": 6,
+    "luka": [
+     [
+      1,
+      4
+     ]
+    ],
+    "status": [],
+    "lihat": "Lima prisma es naik berurutan. Tahan 30 poin luka."
+   },
+   "Duri Es": {
+    "ukuran": "lingkaran radius 10",
+    "jarak": 45,
+    "laju": 0,
+    "lama": 0.8,
+    "luka": [
+     [
+      1,
+      7
+     ]
+    ],
+    "status": [
+     [
+      "Lambat",
+      1.5
+     ]
+    ],
+    "lihat": "Retakan biru di tanah 0,6 detik, lalu duri muncul."
+   },
+   "Seluncur Es": {
+    "ukuran": "jalur lebar 5",
+    "jarak": 45,
+    "laju": 40,
+    "lama": 3,
+    "luka": [
+     [
+      1,
+      2
+     ]
+    ],
+    "status": [
+     [
+      "Licin",
+      1
+     ]
+    ],
+    "lihat": "Jalur es terbentuk di depan kakimu dan tertinggal 3 detik."
+   }
+  },
+  "rinci_combo": {
+   "Slash Api": {
+    "jumlah": 2,
+    "tekan": "Tahan Api, geser ke Tembok Api, lalu ketuk Angin",
+    "ukuran": "lebar 18, tinggi 9",
+    "jarak": 110,
+    "laju": 100,
+    "lama": 0,
+    "luka": [
+     [
+      1,
+      13
+     ],
+     [
+      3,
+      2
+     ]
+    ],
+    "status": [
+     [
+      "Terbakar",
+      3
+     ]
+    ],
+    "lihat": "Temboknya terbelah dari tengah dan tersapu jadi sabit api. Garis api tertinggal di tanah 3 detik."
+   },
+   "Tornado Beku": {
+    "jumlah": 2,
+    "tekan": "Tahan Angin, geser ke Tornado, lalu ketuk Es",
+    "ukuran": "radius 11, tinggi 30",
+    "jarak": 50,
+    "laju": 10,
+    "lama": 5,
+    "luka": [
+     [
+      5,
+      2
+     ],
+     [
+      1,
+      9
+     ]
+    ],
+    "status": [
+     [
+      "Tertarik",
+      0.5
+     ],
+     [
+      "Beku",
+      1.2
+     ]
+    ],
+    "lihat": "Corongnya memutih dari bawah ke atas, pecahan es berputar, lalu pecah serentak."
+   },
+   "Retak Suhu": {
+    "jumlah": 2,
+    "tekan": "Ketuk Api, lalu ketuk Es",
+    "ukuran": "bola 4, ledakan radius 8",
+    "jarak": 80,
+    "laju": 75,
+    "lama": 0,
+    "luka": [
+     [
+      1,
+      19
+     ]
+    ],
+    "status": [
+     [
+      "Retak",
+      4
+     ]
+    ],
+    "lihat": "Bola separuh bara dan separuh es. Saat kena, garis retak putih menjalar di tubuh musuh."
+   },
+   "Tornado Aurora": {
+    "jumlah": 3,
+    "tekan": "Api, Angin, Es, urutannya bebas",
+    "ukuran": "radius 18, tinggi 60",
+    "jarak": 60,
+    "laju": 8,
+    "lama": 6,
+    "luka": [
+     [
+      6,
+      3
+     ],
+     [
+      1,
+      15
+     ]
+    ],
+    "status": [
+     [
+      "Tertarik",
+      0.5
+     ],
+     [
+      "Terbakar",
+      1
+     ],
+     [
+      "Beku",
+      1.2
+     ]
+    ],
+    "lihat": "Pita oranye dan biru saling berpilin setinggi menara. Pucuknya jadi aurora, lalu ledakan putih."
+   }
+  }
+ }
+}

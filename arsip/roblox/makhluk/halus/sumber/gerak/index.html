@@ -1,0 +1,31 @@
+<!doctype html><meta charset="utf-8"><style>html,body{margin:0}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<body><script type="module">
+import * as T from 'three'; 
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'; import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'; import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'; import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+const q=new URLSearchParams(location.search), W=innerWidth,H=innerHeight;
+const data=await (await fetch('/'+q.get('f'))).json(); window.data=data;
+const r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}); r.setSize(W,H); r.shadowMap.enabled=true; r.shadowMap.type=T.PCFSoftShadowMap; r.toneMapping=T.ACESFilmicToneMapping; r.toneMappingExposure=1.05; document.body.append(r.domElement);
+const S=new T.Scene(); S.background=new T.Color(0x9cc6e8); S.fog=new T.Fog(0x9cc6e8,90,260);
+S.add(new T.HemisphereLight(0xdcebff,0x8a9a70,1.7)); const sun=new T.DirectionalLight(0xfff0d8,2.6); sun.castShadow=true; sun.shadow.mapSize.set(2048,2048); sun.shadow.bias=-0.0006; sun.shadow.normalBias=0.03; S.add(sun,sun.target);
+const TH={hutan:{bg:0x8fcfc4,hemi:[0xe8fff4,0x5a8a68,1.8],sun:[0xfff0cc,2.6],g:[.36,.6,.36],nbg:0x237080,nh:[0xa6e2ee,0x34686e,1.4],ns:[0xc0e0ff,1.4]},langit:{bg:0x9fd2f2,hemi:[0xeef6ff,0xb8b0d0,1.7],sun:[0xfff0d0,2.4],g:[.42,.66,.46]},es:{bg:0xa9c8e6,hemi:[0xe4f0ff,0x9db4d8,1.3],sun:[0xfff4e6,2],g:[.8,.86,.94]},gurun:{bg:0xf0c49a,hemi:[0xffe8d0,0xb07a58,1.5],sun:[0xffe0b0,2.5],g:[.84,.6,.38]},laut:{bg:0x4a9cc4,hemi:[0xd0f0ff,0x3a7a90,1.7],sun:[0xe8fbff,2],g:[.56,.7,.62],nbg:0x145a88,nh:[0xa0dcf8,0x24557a,1.4],ns:[0xbfe6ff,1.35]}}[q.get('th')]||{bg:0x9cc6e8,hemi:[0xdcebff,0x8a9a70,1.7],sun:[0xfff0d8,2.6],g:[.36,.6,.3]};
+const C=x=>new T.Color(x),mixC=(o,a,b,l)=>o.copy(C(a)).lerp(C(b),l);
+const hemi=S.children.find(o=>o.isHemisphereLight); S.fog=new T.Fog(TH.bg,q.get('th')?45:90,q.get('th')?170:260);
+const NB=TH.nbg||0x1a2a5c,NH=TH.nh||[0x9fb6f4,0x3c4f80,1.35],NS=TH.ns||[0xc0d4ff,1.35];
+function light(l){mixC(S.background,TH.bg,NB,l);S.fog.color.copy(S.background);mixC(hemi.color,TH.hemi[0],NH[0],l);mixC(hemi.groundColor,TH.hemi[1],NH[1],l);hemi.intensity=TH.hemi[2]*(1-l)+NH[2]*l;mixC(sun.color,TH.sun[0],NS[0],l);sun.intensity=TH.sun[1]*(1-l)+NS[1]*l;for(const m of glows){m.color.copy(m.userData.day).multiplyScalar(1-l);m.emissive.copy(m.userData.night).multiplyScalar(1.3*l)}rim.intensity=1.5*l;bloom.strength=.12+.45*l}
+const glows=[]; const rim=new T.DirectionalLight(0x9fd0ff,0); S.add(rim,rim.target);
+const gr=new T.Mesh(new T.PlaneGeometry(256,256),new T.MeshStandardMaterial({color:new T.Color().setRGB(...TH.g,T.SRGBColorSpace),roughness:1})); gr.rotation.x=-Math.PI/2; gr.receiveShadow=true; S.add(gr);
+const wedge=(()=>{const v=[[-.5,-.5,-.5],[.5,-.5,-.5],[-.5,-.5,.5],[.5,-.5,.5],[-.5,.5,.5],[.5,.5,.5]],f=[[0,1,3],[0,3,2],[2,3,5],[2,5,4],[0,4,5],[0,5,1],[0,2,4],[1,5,3]];const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(f.flat().flatMap(i=>v[i]),3));g.computeVertexNormals();return g})();
+const geo={WedgePart:wedge,Part:new T.BoxGeometry(1,1,1),Ellipsoid:new T.SphereGeometry(.5,28,18),Cylinder:new T.CylinderGeometry(.5,.5,1,48).rotateZ(Math.PI/2)};
+const mats={}; const mat=p=>{const k=[p.col,p.m,p.t,p.d].join();if(mats[k])return mats[k];const c=new T.Color().setRGB(...p.col,T.SRGBColorSpace);const m=p.m==='Neon'?(()=>{const m=new T.MeshStandardMaterial({color:c,roughness:.55});const pl=[96,104,120].map(v=>v/255);m.userData.night=c.clone();m.userData.day=new T.Color().setRGB(...(p.d||p.col.map((v,i)=>v*.62+pl[i]*.38)),T.SRGBColorSpace);glows.push(m);return m})():new T.MeshStandardMaterial({color:c,roughness:p.m==='Metal'?.38:p.m==='Sand'?1:.6,metalness:p.m==='Metal'?.35:0,transparent:p.t>0,opacity:1-p.t,depthWrite:p.t===0,side:T.FrontSide});return mats[k]=m};
+const M=c=>new T.Matrix4().set(c[3],c[4],c[5],c[0],c[6],c[7],c[8],c[1],c[9],c[10],c[11],c[2],0,0,0,1);
+const mk=(p,par)=>{const m=new T.Mesh(geo[p.k],mat(p));m.matrixAutoUpdate=false;m.matrix.copy(M(p.c)).multiply(new T.Matrix4().makeScale(...p.s));m.castShadow=p.sh&&p.t===0;m.receiveShadow=p.m!=='Neon';par.add(m);return m};
+for(const p of Object.values(data.static))mk(p,S);
+const crs=data.creatures.map((c,i)=>{const n=1+Math.max(...c.parts.map(p=>p.b));const bs=Array.from({length:n},()=>{const g=new T.Group();g.matrixAutoUpdate=false;S.add(g);return g});c.parts.forEach(p=>mk(p,bs[p.b]));return bs});
+let pl; if(data.player){pl=new T.Group();const b=(w,h,d,y,x,c)=>{const m=new T.Mesh(geo.Part,new T.MeshStandardMaterial({color:c}));m.scale.set(w,h,d);m.position.set(x,y,0);m.castShadow=true;pl.add(m)};b(2,2,1,3,0,0x3a6ea8);b(1,2,1,1,.5,0x4a4a55);b(1,2,1,1,-.5,0x4a4a55);b(1,2,1,3,1.5,0xe0b090);b(1,2,1,3,-1.5,0xe0b090);b(1.2,1.2,1.2,4.6,0,0xe0b090);S.add(pl)}
+const cam=new T.PerspectiveCamera(+(q.get('fov')||40),W/H,.1,600);
+const comp=new EffectComposer(r); comp.addPass(new RenderPass(S,cam)); const bloom=new UnrealBloomPass(new T.Vector2(W,H),.35,.5,.95); comp.addPass(bloom); comp.addPass(new OutputPass());
+const box=new T.Box3();
+window.draw=(i,c)=>{light(data.night?.[i]??+(q.get('n')||0));const f=data.frames[i];f.forEach((bs,k)=>bs.forEach((m,j)=>crs[k][j].matrix.copy(M(m)))); c=c||data.cams?.[i]; cam.position.set(...c.slice(0,3));cam.lookAt(...c.slice(3,6)); const t=new T.Vector3(...c.slice(3,6)); const rs=+(q.get('sr')||22); Object.assign(sun.shadow.camera,{left:-rs,right:rs,top:rs,bottom:-rs,far:200}); sun.shadow.camera.updateProjectionMatrix(); sun.target.position.copy(t); const cv=t.clone().sub(cam.position).setY(0).normalize(); rim.target.position.copy(t); rim.position.copy(t).addScaledVector(cv,30).add(new T.Vector3(0,22,0)); sun.position.copy(t).add(new T.Vector3(30,55,38)); if(pl){const p=data.player[i];pl.position.set(p[0],0,p[1]);pl.rotation.y=p[2]} S.updateMatrixWorld(true); comp.render();};
+window.ready=true;
+</script>

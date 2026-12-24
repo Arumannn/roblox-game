@@ -1,0 +1,1 @@
+import {open,srv} from './shot.mjs'; const [,,f,o,a,b2,fov]=process.argv; const {b,p}=await open(f,960,540,fov); const t=Date.now(); for(let i=+a;i<+b2;i++){await p.evaluate(i=>draw(i),i);await p.screenshot({path:`${o}-${String(i).padStart(4,'0')}.jpg`,type:'jpeg',quality:93})} console.log(a,b2,(Date.now()-t)/(b2-a),'ms/frame'); await b.close();srv.close();

@@ -1,0 +1,191 @@
+# Data rancangan skill elemen. Ubah di sini, lalu jalankan buat_combo.py.
+ELEMEN = [
+ # id, nama, bit, watak, warna, tanda bentuk, siang, malam, rumah
+ ("angin","Angin",1,"Lincah. Membawa, melempar, memperpanjang jangkauan.","#DCEFE6","putih perak","garis lengkung tipis","debu dan daun ikut terbawa, garisnya putih padat","garisnya berpendar perak","Pulau langit"),
+ ("alam","Alam",2,"Sabar. Menjerat, menyembuhkan, tumbuh.","#6FCB5A","hijau daun","sulur berduri dan daun lancip","kayu dan daun biasa, tanpa cahaya","urat daunnya menyala hijau","Hutan bercahaya"),
+ ("es","Es",4,"Tenang. Memperlambat, membekukan, mengunci.","#8FE4FF","biru muda","kristal lancip bersegi","bening, memantulkan matahari","bagian dalamnya menyala biru","Negeri es"),
+ ("air","Air",8,"Luwes. Membasahi, mendorong, menyiapkan combo.","#2F7FD6","biru tua","pita tebal bergelombang","air jernih dengan buih putih","buihnya berpendar toska","Laut dalam"),
+ ("api","Api",16,"Galak. Membakar terus dan menjalar.","#FF7A2E","oranye","lidah api runcing","api oranye pekat dengan asap gelap","menyala penuh dan menerangi sekitar","Gurun jam pasir"),
+ ("tanah","Tanah",32,"Kokoh. Berat, melindungi, mengubah medan.","#C58A3E","cokelat emas","balok dan prisma batu","batu biasa dan debu","retakannya menyala emas","Gurun jam pasir"),
+ ("petir","Petir",64,"Kilat. Meloncat antar musuh dan memutus cast.","#FFE14A","kuning","garis patah zigzag","garis kuning bertepi gelap","kilat putih kuning, langit ikut berkedip","Awan badai di pulau langit"),
+]
+BENTUK = { # id: (nama, bergerak, kata depan nama, penjelasan)
+ "slash":("Slash",True,"Slash","sabit tipis yang melesat lurus dan menembus musuh"),
+ "bola":("Bola",True,"Bola","satu peluru yang pecah saat kena"),
+ "tornado":("Tornado",True,"Tornado","pusaran yang berjalan pelan dan menyeret musuh"),
+ "terjang":("Terjang",True,"Terjang","kamu sendiri yang melesat membawa elemennya"),
+ "tembok":("Tembok",False,"Tembok","dinding yang diam di tempat"),
+ "lantai":("Lantai",False,"Lantai","lingkaran di tanah yang diam di tempat"),
+}
+# elemen, peran, nama, bentuk, fungsi
+DASAR = [
+ ("angin","serang","Slash Angin","slash","Tebasan jarak jauh, menembus beberapa musuh."),
+ ("angin","tahan","Pelindung Angin","tembok","Membelokkan peluru lawan."),
+ ("angin","area","Tornado","tornado","Berjalan pelan dan menyeret musuh ke tengah."),
+ ("angin","gerak","Terbang","terjang","Terbang bebas selama 4 detik."),
+ ("alam","serang","Cambuk Sulur","slash","Sabetan lebar yang menarik musuh sedikit mendekat."),
+ ("alam","tahan","Pagar Akar","tembok","Pagar berduri, tumbuh lagi kalau tidak dipukul."),
+ ("alam","area","Lingkar Akar","lantai","Menjerat kaki musuh sebentar."),
+ ("alam","gerak","Ayun Sulur","terjang","Mengait pohon atau tebing, lalu berayun."),
+ ("es","serang","Tombak Es","bola","Lurus dan cepat, membuat lambat."),
+ ("es","tahan","Dinding Es","tembok","Dinding bening, pecah jadi serpihan."),
+ ("es","area","Duri Es","lantai","Duri muncul dari tanah setelah tanda sesaat."),
+ ("es","gerak","Seluncur Es","terjang","Meluncur di jalur es buatanmu."),
+ ("air","serang","Sabit Air","slash","Mendorong musuh dan membuatnya basah."),
+ ("air","tahan","Tirai Air","tembok","Air terjun kecil yang melemahkan serangan lewat."),
+ ("air","area","Genangan","lantai","Semua yang menginjaknya basah dan lambat."),
+ ("air","gerak","Selancar Ombak","terjang","Menunggang ombak kecil, juga di atas danau."),
+ ("api","serang","Bola Api","bola","Meledak kecil dan membakar."),
+ ("api","tahan","Tembok Api","tembok","Membakar siapa pun yang menembusnya."),
+ ("api","area","Hujan Api","lantai","Bara berjatuhan di lingkaran yang kamu tandai."),
+ ("api","gerak","Lompatan Api","terjang","Ledakan di kaki melemparmu ke depan."),
+ ("tanah","serang","Bola Batu","bola","Lambat tapi berat, melempar musuh."),
+ ("tanah","tahan","Tembok Tanah","tembok","Dinding paling kuat, bisa dipanjat."),
+ ("tanah","area","Hentakan Tanah","lantai","Getaran yang mengangkat musuh sebentar."),
+ ("tanah","gerak","Pilar Naik","terjang","Pilar batu mendorongmu ke atas."),
+ ("petir","serang","Tombak Petir","bola","Paling cepat, meloncat ke satu musuh lagi."),
+ ("petir","tahan","Pagar Petir","tembok","Memutus cast siapa pun yang menyentuhnya."),
+ ("petir","area","Sambaran","lantai","Kilat jatuh di titik yang kamu tandai."),
+ ("petir","gerak","Kedip Kilat","terjang","Pindah sekejap ke depan."),
+]
+STATUS = {
+ "Terbakar":"Luka sedikit demi sedikit","Basah":"Belum luka, tapi es dan petir jadi lebih kuat","Beku":"Tidak bisa bergerak sebentar",
+ "Lambat":"Jalan lebih pelan","Licin":"Terpeleset saat berbelok","Terjerat":"Tidak bisa jalan, masih bisa memakai skill",
+ "Tersetrum":"Cast yang sedang jalan putus","Terangkat":"Melayang sebentar","Tertarik":"Terseret ke satu titik","Terpental":"Terlempar menjauh",
+ "Retak":"Pelindung melemah, serangan berikutnya lebih sakit","Kabur":"Pandangan pendek, monster kehilangan target","Tidur":"Diam sampai kena pukul",
+ "Pulih":"Darah teman naik","Perisai":"Menahan sejumlah luka","Gesit":"Lari lebih cepat",
+}
+# elemen, nama, bentuk utama, sifat (nama untuk bentuk lain), racikan contoh, wujud, efek, status, dunia
+DUA = [
+ ("api air","Kabut Uap","lantai","Uap",("Hujan Api","Genangan"),"Kabut putih tebal yang mengepul dari tanah, dasarnya oranye.","Musuh di dalamnya kehilangan targetmu dan luka pelan.",["Kabur","Terbakar"],"Mengangkat balon udara dan membuka pintu uap tua."),
+ ("api angin","Slash Api","slash","Kobar",("Tembok Api","Slash Angin"),"Tembok api tersapu jadi satu sabit api yang lebar.","Melesat hampir dua kali lebih jauh dan meninggalkan garis api.",["Terbakar"],"Menyalakan sederet lentera sekali tebas."),
+ ("api es","Retak Suhu","bola","Retak",("Bola Api","Dinding Es"),"Bola yang separuhnya bara dan separuhnya es.","Memecah pelindung, jadi serangan berikutnya lebih sakit.",["Retak"],"Memecahkan batu, segel, dan logam tua."),
+ ("api tanah","Kolam Lava","lantai","Lava",("Hujan Api","Hentakan Tanah"),"Tanah meleleh jadi lava, lalu mengeras jadi batu hitam.","Melukai siapa pun di atasnya, lalu bekasnya jadi pijakan.",["Terbakar","Lambat"],"Membuat jalan batu di atas air."),
+ ("api alam","Hutan Terbakar","lantai","Rambat",("Lingkar Akar","Hujan Api"),"Akar menjalar di tanah sambil terbakar.","Apinya pindah sendiri dari satu musuh ke musuh terdekat.",["Terbakar","Terjerat"],"Membersihkan semak duri yang menutup jalan."),
+ ("api petir","Kembang Ledak","bola","Ledak",("Bola Api","Tombak Petir"),"Bola pijar yang pecah jadi puluhan percikan menempel.","Percikan di tubuh musuh meledak satu per satu setelah 1 detik.",["Terbakar","Tersetrum"],"Kembang api di langit untuk memanggil teman."),
+ ("air angin","Badai Hujan","tornado","Hujan",("Tornado","Genangan"),"Tornado air yang menjatuhkan hujan di sekelilingnya.","Semua musuh di area luas jadi basah dan terseret.",["Basah","Tertarik"],"Menyiram tanah layu dan mengisi kolam kering."),
+ ("air es","Lantai Licin","lantai","Licin",("Genangan","Duri Es"),"Genangan membeku jadi lantai es mengilap.","Musuh terpeleset, kamu dan teman malah meluncur cepat.",["Licin","Gesit"],"Jembatan es di atas sungai."),
+ ("air tanah","Lumpur Hisap","lantai","Lumpur",("Genangan","Hentakan Tanah"),"Tanah berubah jadi lumpur cokelat yang berputar pelan.","Kaki musuh makin lama makin dalam, monster besar ikut tertahan.",["Lambat","Terjerat"],"Sumber tanah liat untuk membuat alat dan kendi."),
+ ("air alam","Kebun Pulih","lantai","Pulih",("Genangan","Lingkar Akar"),"Pakis dan lumut segar tumbuh melingkar dengan embun.","Menyembuhkan semua teman yang berdiri di dalamnya.",["Pulih"],"Menghidupkan tanaman layu."),
+ ("air petir","Slash Setrum","slash","Setrum",("Sabit Air","Pagar Petir"),"Sabit air dengan urat petir di dalamnya.","Setrumnya meloncat ke semua musuh yang sedang basah.",["Basah","Tersetrum"],"Mengalirkan tenaga ke mesin rune lewat parit air."),
+ ("angin es","Tornado Beku","tornado","Beku",("Tornado","Tombak Es"),"Tornado memutih, isinya pecahan es yang berputar.","Musuh yang terseret pelan-pelan membeku, lalu tornadonya pecah.",["Tertarik","Beku"],"Membekukan air terjun supaya bisa dipanjat."),
+ ("angin tanah","Badai Pasir","tornado","Pasir",("Tornado","Tembok Tanah"),"Pusaran pasir cokelat yang menutup pandangan.","Peluru lawan berhenti di dalamnya dan pelindung musuh terkikis.",["Kabur","Retak"],"Menyibak reruntuhan yang terkubur pasir."),
+ ("angin alam","Slash Seribu Daun","slash","Daun",("Slash Angin","Pagar Akar"),"Satu tebasan yang pecah jadi ratusan daun tajam.","Banyak pukulan kecil, paling ampuh buat menghabiskan perisai.",["Retak"],"Menyebar benih ke tebing yang jauh."),
+ ("angin petir","Terjang Kilat","terjang","Kilat",("Terbang","Tombak Petir"),"Kamu berubah jadi garis kilat yang berbelok tiga kali.","Menembus tiga musuh berurutan, tidak bisa kena selama melesat.",["Tersetrum"],"Menyeberangi jurang antar pulau."),
+ ("es tanah","Bongkah Gletser","bola","Gletser",("Bola Batu","Dinding Es"),"Batu berlapis es yang makin besar selama menggelinding.","Musuh menempel di bongkahnya, lalu ikut menabrak dinding.",["Terpental","Lambat"],"Menekan lempeng batu yang berat."),
+ ("es alam","Pagar Kristal","tembok","Kristal",("Pagar Akar","Dinding Es"),"Sulur es berduri dengan kuncup kristal.","Siapa yang memukulnya ikut membeku.",["Beku"],"Tangga sulur es di dinding tebing."),
+ ("es petir","Tembok Prisma","tembok","Prisma",("Dinding Es","Pagar Petir"),"Enam cermin es dengan petir yang memantul di antaranya.","Skill temanmu yang menembusnya terpecah jadi tiga.",["Tersetrum"],"Membelokkan cahaya untuk membuka gerbang."),
+ ("tanah alam","Golem Akar","tembok","Golem",("Tembok Tanah","Pagar Akar"),"Dinding batu berdiri dan jadi penjaga berlengan akar.","Memancing monster supaya memukul dia, bukan kamu.",["Perisai"],"Mendorong batu besar dan membawa barang."),
+ ("tanah petir","Lantai Magnet","lantai","Magnet",("Hentakan Tanah","Sambaran"),"Batu berputar mengelilingi satu titik yang berpercik.","Menarik musuh berpelindung dan menyedot peluru lawan.",["Tertarik","Tersetrum"],"Mengangkat peti logam dari reruntuhan."),
+ ("alam petir","Slash Ikatan","slash","Ikat",("Cambuk Sulur","Pagar Petir"),"Sulur menyala yang menyambung musuh satu ke yang lain.","Pukul satu musuh, semua yang tersambung ikut luka.",["Terjerat","Tersetrum"],"Membangunkan akar tua yang menunjukkan jalan rahasia."),
+]
+KERANGKA = {"medan":"area di tanah","badan":"menempel di badanmu","bangunan":"benda besar yang berdiri","badai":"awan atau pusaran yang berjalan","jatuh":"turun dari langit",
+ "makhluk":"makhluk sihir","sinar":"garis lurus","gelombang":"menyapu ke depan","kubah":"kubah pelindung atau kurungan","peluru":"satu peluru besar"}
+# elemen, nama, kerangka, wujud, efek, status, dunia
+TIGA = [
+ ("angin tanah api","Meteor","jatuh","Angin mengangkat bola batu tinggi-tinggi, api membakarnya saat jatuh.","Ledakan besar, musuh terlempar, kawahnya terus menyala.",["Terpental","Terbakar"],"Kawahnya membuka batu langka di bawah tanah."),
+ ("api air angin","Geyser Berbaris","medan","Lima semburan uap muncul berurutan dalam satu garis.","Melempar musuh ke udara satu per satu.",["Terangkat","Basah"],"Naik ke tebing dengan menunggang semburannya."),
+ ("api air es","Bayangan Uap","badan","Tiga bayangan uap yang bentuknya persis kamu.","Musuh menyerang bayangan, dan bayangannya meledak jadi uap.",["Kabur"],"Lewat di dekat makhluk besar tanpa ketahuan."),
+ ("api air tanah","Duri Obsidian","bangunan","Lava yang mendadak dingin jadi barisan kaca hitam runcing.","Menusuk dulu, lalu pecah dan melukai sekali lagi.",["Retak"],"Sumber kaca hitam untuk alat tajam."),
+ ("api air alam","Mata Air Hangat","medan","Kolam air panas dengan batu lumut dan uap tipis.","Menghapus semua status buruk dan menyembuhkan paling banyak.",["Pulih"],"Tempat istirahat bareng teman, makhluk kecil ikut berendam."),
+ ("api air petir","Awan Guntur","badai","Awan gelap kecil berperut merah yang mengikuti satu musuh.","Menyambar targetnya enam kali, lari pun tetap dikejar.",["Basah","Tersetrum"],None),
+ ("api angin es","Tornado Aurora","badai","Api dan es saling berpilin dalam satu tornado raksasa, pucuknya jadi aurora.","Menyeret musuh, membakar dan membekukan bergantian, lalu meledak putih.",["Tertarik","Terbakar","Beku"],"Menerangi malam dan memanggil makhluk langka."),
+ ("api angin alam","Burung Bara","makhluk","Burung besar dari daun yang menyala di ujung sayapnya.","Kamu terbang di punggungnya, lalu menukik ke musuh.",["Terbakar","Terpental"],"Terbang sebentar melihat dunia dari atas."),
+ ("api angin petir","Pedang Fajar","badan","Tongkatmu jadi pedang cahaya sepanjang pohon.","Enam tebasan raksasa sebelum pedangnya padam.",["Terbakar","Tersetrum"],None),
+ ("api es tanah","Ranjau Kawah","medan","Batu beku berisi lava, hampir tidak kelihatan di tanah.","Meledak saat diinjak atau saat kamu ketuk tombolnya.",["Terpental","Retak"],"Membuka mulut gua yang tertutup batu."),
+ ("api es alam","Bunga Dua Musim","bangunan","Bunga setinggi rumah, separuh bara dan separuh salju.","Menembak panas dan dingin bergantian ke musuh terdekat.",["Terbakar","Lambat","Retak"],None),
+ ("api es petir","Garis Putih","sinar","Garis cahaya putih setipis benang, lalu sunyi, lalu ledakan.","Paling jauh dan menembus tembok, tapi cuma selebar benang.",["Retak"],"Memotong rantai dan kunci gerbang tua."),
+ ("api tanah alam","Gunung Api Kecil","bangunan","Bukit tumbuh dari tanah dan memuntahkan batu menyala.","Menembaki area di sekitarnya selama 8 detik.",["Terbakar"],"Abunya membuat tanaman tumbuh lebih cepat."),
+ ("api tanah petir","Palu Tempa","badan","Palu batu raksasa dengan kepala membara dan berpercik.","Tiga hantaman, tiap hantaman lebih luas dari sebelumnya.",["Retak","Terangkat"],"Menempa alat di mana saja."),
+ ("api alam petir","Kunang Ledak","makhluk","Kawanan kunang-kunang bara yang terbang berkelok.","Mencari musuh sendiri, termasuk yang sembunyi.",["Terbakar"],"Menuntunmu ke tempat rahasia terdekat."),
+ ("air angin es","Badai Salju","badai","Dinding salju yang bergerak pelan sejauh lapangan.","Semua musuh di dalamnya lambat dan pandangannya pendek.",["Lambat","Kabur"],"Menutup lereng dengan salju untuk berseluncur."),
+ ("air angin tanah","Longsor","gelombang","Ombak lumpur dan batu setinggi rumah.","Menyapu semua musuh ke satu arah.",["Terpental","Lambat"],"Menimbun jurang kecil sampai bisa dilewati."),
+ ("air angin alam","Musim Semi","gelombang","Rumput dan tunas menyapu tanah seperti ombak hijau.","Teman yang dilewati sembuh sedikit dan lari lebih cepat.",["Pulih","Gesit"],"Menghijaukan padang layu yang luas sekaligus."),
+ ("air angin petir","Mata Badai","badai","Kamu berdiri di tengah yang tenang, badai berputar di sekelilingmu.","Badainya ikut berjalan dan menyambar siapa pun yang mendekat.",["Basah","Tersetrum","Terpental"],"Mendorong perahu melaju kencang."),
+ ("air es tanah","Benteng Es","kubah","Kubah balok es bertulang batu dengan satu pintu.","Menahan semua serangan sampai kubahnya hancur.",["Perisai"],"Tempat berkemah saat badai."),
+ ("air es alam","Teratai Es","bangunan","Teratai es raksasa yang kelopaknya menutup lalu mekar.","Melindungi teman di dalamnya, lalu mekar jadi serpihan tajam.",["Perisai","Beku"],"Jadi perahu di danau."),
+ ("air es petir","Hujan Jarum","jatuh","Ribuan jarum es turun, tiap jarum berpercik.","Luka kecil di area terluas, tidak ada tempat berteduh.",["Basah","Tersetrum"],None),
+ ("air tanah alam","Rawa Hidup","medan","Rawa dengan lengan lumpur dan akar yang menggapai.","Makin banyak musuh di dalamnya, rawanya makin luas.",["Terjerat","Lambat"],"Menumbuhkan tanaman obat."),
+ ("air tanah petir","Parit Listrik","medan","Parit melingkar berisi air yang menyala oleh petir.","Mengurung area, siapa pun yang menyeberang tersetrum.",["Tersetrum"],"Mengaliri mesin kota tua."),
+ ("air alam petir","Ubur-ubur Jaga","makhluk","Lima ubur-ubur cahaya yang melayang di sekitarmu.","Menyentuh teman menyembuhkan, menyentuh musuh menyetrum.",["Pulih","Tersetrum"],"Penerang di laut dalam."),
+ ("angin es tanah","Bor Gletser","peluru","Tombak batu dan es yang berputar seperti bor.","Menembus tembok apa pun dan semua musuh di jalurnya.",["Retak"],"Menggali terowongan pendek."),
+ ("angin es alam","Kawanan Rusa Es","makhluk","Delapan rusa es bertanduk daun berlari menerjang.","Menyeruduk musuh berurutan sampai ke ujung lapangan.",["Terpental","Beku"],"Menarik kereta salju."),
+ ("angin es petir","Kipas Kilat Es","gelombang","Dua belas sabit kecil menyebar seperti kipas.","Makin dekat musuhnya, makin banyak sabit yang kena.",["Beku","Tersetrum"],None),
+ ("angin tanah alam","Jamur Pelontar","bangunan","Lima jamur batu besar yang berdenyut angin.","Teman memantul tinggi, musuh terlempar menjauh.",["Terpental","Gesit"],"Memantul ke tempat tinggi."),
+ ("angin tanah petir","Badai Besi","badai","Pasir hitam bermagnet yang membentuk bilah di udara.","Menahan semua peluru, lalu melemparnya kembali.",["Perisai","Retak"],"Menemukan logam yang terkubur."),
+ ("angin alam petir","Serbuk Tidur","badai","Awan serbuk kuning yang berkedip pelan.","Musuh tertidur sampai ada yang memukulnya.",["Tidur"],"Menidurkan makhluk penjaga tanpa bertarung."),
+ ("es tanah alam","Labirin Kristal","bangunan","Pohon-pohon kristal muncul dan membentuk lorong.","Memisahkan kelompok musuh, temanmu melihat jalan keluarnya.",["Lambat"],None),
+ ("es tanah petir","Tugu Kutub","bangunan","Dua tugu batu berujung es, satu biru dan satu merah.","Musuh terlempar bolak-balik di antara kedua tugu.",["Tertarik","Terpental"],"Menggeser pintu logam raksasa."),
+ ("es alam petir","Lonceng Es","bangunan","Bunga lonceng es yang berdentang tiga kali.","Tiap dentang memutus semua cast lawan di sekitarnya.",["Tersetrum"],"Membuka gerbang yang butuh nada."),
+ ("tanah alam petir","Totem Guntur","bangunan","Tiang batu berukir akar dengan bola petir di puncaknya.","Memberi perisai ke semua teman dan membalas penyerang mereka.",["Perisai","Tersetrum"],"Penanda perkemahan untuk pulang."),
+]
+MEDAN = {
+ "angin":("Medan Angin","Angin naik dari tanah, teman melompat lebih tinggi."),
+ "alam":("Medan Rimbun","Rumput tinggi dan pakis tumbuh, teman pulih pelan-pelan."),
+ "es":("Medan Beku","Tanah jadi es, musuh terpeleset."),
+ "air":("Medan Pasang","Air setinggi mata kaki, semua musuh basah."),
+ "api":("Medan Bara","Tanah retak dan membara, musuh terbakar pelan."),
+ "tanah":("Medan Tebing","Pilar batu naik di sekeliling, musuh susah kabur."),
+ "petir":("Medan Guntur","Titik-titik bertanda disambar bergantian."),
+}
+LANGIT = {
+ "angin":("Langit Berpusar","Awan berputar, peluru lawan berbelok."),
+ "alam":("Langit Daun","Daun emas berjatuhan, satu teman yang tumbang bangun lagi."),
+ "es":("Langit Aurora","Aurora terbentang, cast lawan jadi lebih lama."),
+ "air":("Langit Hujan","Hujan deras, status buruk teman terhapus."),
+ "api":("Langit Dua Matahari","Matahari kedua terbit, luka bakar musuh lebih sakit."),
+ "tanah":("Langit Cincin Batu","Cincin batu raksasa melintang, semua teman dapat perisai."),
+ "petir":("Langit Retak","Kilat membelah langit, lawan yang mulai cast disambar."),
+}
+EMPAT = [
+ ("air angin es petir","Badai Abad","Tornado, salju, dan petir bergabung jadi satu badai setinggi awan.","Berjalan melintasi arena, menyeret, membekukan, lalu menyambar."),
+ ("api air tanah alam","Kelahiran Gunung","Gunung sungguhan tumbuh dari bawah kaki musuh, lengkap dengan air terjun.","Mengangkat semua musuh, lalu lavanya mengalir turun."),
+ ("es tanah alam petir","Raksasa Penjaga","Raksasa batu dan kristal bangkit dari tanah.","Kamu menungganginya selama 10 detik, tiap langkahnya mengguncang."),
+ ("api angin alam petir","Burung Fajar","Burung api yang sayapnya menutup separuh langit.","Tiga kepakan menyapu lapangan, teman yang tumbang bangun lagi."),
+ ("air angin tanah petir","Naga Sungai","Sungai bangkit dari tanah jadi naga air bersisik batu.","Melilit musuh terbesar, lalu menyelam dan menariknya ke bawah."),
+ ("api angin tanah petir","Hujan Meteor","Dua belas meteor kecil turun, disambung kilat di antaranya.","Kamu mengarahkan jatuhnya dengan menggeser jari."),
+ ("api angin es tanah","Bulan Pecah","Batu sebesar bulan terbelah, satu sisi membara dan satu sisi beku.","Dua ledakan berurutan, yang lolos dari satu kena yang lain."),
+ ("air angin es alam","Paus Langit","Paus dari awan dan salju berenang pelan di atas kepala.","Bayangannya melambatkan semua musuh, ekornya menghantam di akhir."),
+ ("air angin tanah alam","Pulau Kehidupan","Sepotong tanah terangkat dengan air terjun dan pohon.","Timmu naik ke atasnya, aman dan pulih selama 8 detik."),
+ ("api air angin petir","Tombak Langit","Awan terbuka dan satu tiang cahaya turun ke bumi.","Kamu menyeret tiang itu ke mana saja selama 5 detik."),
+]
+LIMA = [
+ ("api angin es tanah petir","Hujan Bintang","Siang mendadak jadi malam, lalu bintang-bintangnya jatuh.","Seluruh lapangan dihujani selama 6 detik, teman terlindungi."),
+ ("api air angin es alam","Empat Musim","Empat musim lewat dalam 8 detik: semi, panas, gugur, dingin.","Teman pulih, musuh terbakar, terlempar, lalu membeku."),
+ ("api air angin tanah alam","Fajar Pertama","Dunia seperti baru lahir: tanah retak, air mengisi, hutan tumbuh.","Medannya jadi baru, semua teman bangun dengan darah penuh."),
+ ("air angin es alam petir","Laut di Langit","Langit berubah jadi permukaan laut yang terbalik.","Lautnya runtuh ke bawah, lalu semua yang basah membeku."),
+ ("api air angin es tanah","Jam Pasir Langit","Jam pasir raksasa menggantung di langit dan berbalik.","Saat pasirnya habis, sebagian luka 6 detik terakhir terulang ke musuh."),
+ ("api angin tanah alam petir","Raksasa Cahaya","Sosok cahaya setinggi gunung berdiri di belakangmu.","Meniru gerakanmu: kamu menebas, dia ikut menebas."),
+ ("air es tanah alam petir","Pohon Penyangga Langit","Satu pohon tumbuh menembus awan, akarnya memenuhi lapangan.","Akarnya menahan semua musuh, daunnya menyembuhkan semua teman."),
+]
+# siapa mengalahkan siapa (lingkaran)
+KALAHKAN = {"air":("api","memadamkan"),"api":("es","melelehkan"),"es":("angin","membekukan udaranya"),"angin":("alam","mencabut daunnya"),
+ "alam":("tanah","akarnya meretakkan"),"tanah":("petir","menyerap setrumnya"),"petir":("air","menyetrum lewat airnya")}
+# angka awal, belum diuji
+ATURAN = {"jendela_racik":1.2,"cast_min":{1:.4,2:.9,3:1.8,4:2.8,5:4.0},"isi_ulang":{1:5,2:6,3:8,4:11,5:15},
+ "luka_pvp_persen":{1:7,2:19,3:33,4:42,5:55},"batal_kalau_luka_persen":{3:20,4:15,5:10},
+ "gema_dapat":{2:10,3:20},"gema_perlu":{4:60,5:100},"kebal_kontrol":4,"maks_kontrol":1.5,"maks_skill_aktif_per_pemain":3,
+ "ulang_sama_turun":0.2,"ulang_sama_pulih":10,"combo_kena_lawan":0.5,"darah":{"pemain_arena":100,"monster_kecil":18,"monster_sedang":60,"penjaga_per_pemain":900}}
+UJI_AWAL = {"elemen":["api","angin","es"],"dasar":[d[2] for d in DASAR if d[0] in ("api","angin","es")]}
+# Rincian set uji. Ukuran dalam stud (tokoh sekitar 5 stud), waktu dalam detik, luka dalam poin dari 100 darah.
+# luka: daftar (berapa kali, poin). Jumlahnya diperiksa buat_combo.py.
+RINCI_DASAR = {
+ "Bola Api":      dict(ukuran="bola 3, ledakan radius 5",jarak=70,laju=70,lama=0,luka=[(1,4),(3,1)],status=[("Terbakar",3)],lihat="Bola bara berekor asap, pecah jadi lidah api runcing."),
+ "Tembok Api":    dict(ukuran="lebar 16, tinggi 9",jarak=20,laju=0,lama=6,luka=[(1,2),(3,1)],status=[("Terbakar",3)],lihat="Barisan lidah api naik dari kiri ke kanan."),
+ "Hujan Api":     dict(ukuran="lingkaran radius 11",jarak=45,laju=0,lama=3,luka=[(7,1)],status=[("Terbakar",1)],lihat="Lingkaran tanda dulu 0,6 detik, lalu bara berjatuhan."),
+ "Lompatan Api":  dict(ukuran="ledakan radius 6",jarak=28,laju=70,lama=0.4,luka=[(1,3)],status=[("Terpental",0.3)],lihat="Ledakan di kaki, kamu melesat dengan ekor api."),
+ "Slash Angin":   dict(ukuran="lebar 12, tebal 1",jarak=60,laju=90,lama=0,luka=[(1,7)],status=[],lihat="Sabit putih perak tipis, rumput rebah di jalurnya."),
+ "Pelindung Angin":dict(ukuran="lebar 12, tinggi 9",jarak=6,laju=0,lama=5,luka=[],status=[],lihat="Garis angin melingkar cepat, peluru yang masuk berbelok."),
+ "Tornado":       dict(ukuran="radius 8, tinggi 24",jarak=40,laju=10,lama=4,luka=[(7,1)],status=[("Tertarik",0.5)],lihat="Corong angin membawa debu dan daun, berjalan pelan."),
+ "Terbang":       dict(ukuran="hanya kamu",jarak=0,laju=32,lama=4,luka=[],status=[],lihat="Dua lengkung angin di punggung, jubah berkibar."),
+ "Tombak Es":     dict(ukuran="tombak 6",jarak=80,laju=100,lama=0,luka=[(1,7)],status=[("Lambat",1.5)],lihat="Kristal lancip bening, pecah jadi serpihan saat kena."),
+ "Dinding Es":    dict(ukuran="lebar 14, tinggi 10",jarak=15,laju=0,lama=6,luka=[(1,4)],status=[],lihat="Lima prisma es naik berurutan. Tahan 30 poin luka."),
+ "Duri Es":       dict(ukuran="lingkaran radius 10",jarak=45,laju=0,lama=0.8,luka=[(1,7)],status=[("Lambat",1.5)],lihat="Retakan biru di tanah 0,6 detik, lalu duri muncul."),
+ "Seluncur Es":   dict(ukuran="jalur lebar 5",jarak=45,laju=40,lama=3,luka=[(1,2)],status=[("Licin",1)],lihat="Jalur es terbentuk di depan kakimu dan tertinggal 3 detik."),
+}
+RINCI_COMBO = {
+ "Slash Api":     dict(jumlah=2,tekan="Tahan Api, geser ke Tembok Api, lalu ketuk Angin",ukuran="lebar 18, tinggi 9",jarak=110,laju=100,lama=0,luka=[(1,13),(3,2)],status=[("Terbakar",3)],lihat="Temboknya terbelah dari tengah dan tersapu jadi sabit api. Garis api tertinggal di tanah 3 detik."),
+ "Tornado Beku":  dict(jumlah=2,tekan="Tahan Angin, geser ke Tornado, lalu ketuk Es",ukuran="radius 11, tinggi 30",jarak=50,laju=10,lama=5,luka=[(5,2),(1,9)],status=[("Tertarik",0.5),("Beku",1.2)],lihat="Corongnya memutih dari bawah ke atas, pecahan es berputar, lalu pecah serentak."),
+ "Retak Suhu":    dict(jumlah=2,tekan="Ketuk Api, lalu ketuk Es",ukuran="bola 4, ledakan radius 8",jarak=80,laju=75,lama=0,luka=[(1,19)],status=[("Retak",4)],lihat="Bola separuh bara dan separuh es. Saat kena, garis retak putih menjalar di tubuh musuh."),
+ "Tornado Aurora":dict(jumlah=3,tekan="Api, Angin, Es, urutannya bebas",ukuran="radius 18, tinggi 60",jarak=60,laju=8,lama=6,luka=[(6,3),(1,15)],status=[("Tertarik",0.5),("Terbakar",1),("Beku",1.2)],lihat="Pita oranye dan biru saling berpilin setinggi menara. Pucuknya jadi aurora, lalu ledakan putih."),
+}

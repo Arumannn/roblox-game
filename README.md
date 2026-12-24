@@ -1,14 +1,221 @@
-# roblox-game
+# RPG elemen untuk Roblox
 
-Kode game Roblox. File game disusun dengan [Rojo](https://rojo.space) dan dikirim ke Roblox lewat GitHub Actions.
+Game Roblox buatan Arman. **Game ini belum punya nama.** Status: **sedang dikerjakan.**
 
-## Sekali saja
-Di repo ini, **Settings → Secrets and variables → Actions**:
+Kamu menjelajahi dunia fantasi yang luas dan tenang, lalu bertarung dengan sihir elemen yang bisa digabung di tengah pertarungan. Tembok api ditebas angin jadi slash api, tornado kena es jadi tornado beku.
 
-- Secret `ROBLOX_API_KEY`: API key dari Creator Dashboard, izin `universe` (publish) dan `universe-places` (write) untuk satu game ini.
-- `ROBLOX_PLACE_ID` dan `ROBLOX_UNIVERSE_ID`, sebagai secret (atau variable).
+- **Mau lanjut kerja?** Baca [memory.md](memory.md), bagian "Lanjut dari sini".
+- **Mau lihat hasilnya?** Buka [arsip/BACA.md](arsip/BACA.md): model, gambar, video, dan rancangan skill.
 
-## Kirim versi baru
-**Actions → Kirim ke Roblox → Run workflow.** Setelah hijau, buka gamenya di HP; label di atas layar harus menunjukkan kode commit terbaru.
+Tanda yang dipakai di bawah:
 
-**Perhatian:** setiap kiriman mengganti seluruh isi place dengan isi repo ini. Objek yang dibuat langsung di Studio akan hilang.
+- **[PUTUSAN]** dikatakan atau disetujui Arman.
+- **[USULAN]** saran Claude yang belum dipastikan Arman. Tanyakan dulu sebelum dibangun.
+
+## Apa yang benar-benar sudah jalan
+
+| Bagian | Di Roblox | Di simulasi | Baru rancangan atau gambar |
+|---|---|---|---|
+| Alur kirim ke Roblox | Ya | | |
+| Gunung di dekat spawn lama | Ya, dicek Arman | | |
+| Hutan halus dan ringan, dengan penunjuk FPS | Ya, dites Arman di Poco X5 | | |
+| Kode gerak 20 makhluk | | Ya, kodenya di `arsip/roblox/makhluk/kode/` | |
+| Makhluk bentuk halus | | Es ada klipnya; hutan, langit, gurun baru modelnya | Laut belum dibuat |
+| 353 model dasar dan 41 model isi khas | | Ya, gambar dan sebagian video | |
+| Siang dan malam | | Ya, di video hutan dan makhluk | |
+| 28 skill dan 112 combo | | | Ya, belum ada kode |
+| Dunia tanpa ujung, monster, PvP, alat, simpan data | | | Ya, belum dimulai |
+
+"Simulasi" artinya digambar atau dihitung di komputer dengan three.js atau Lune, **bukan** di Roblox. Warna, cahaya, dan kelancarannya bisa berbeda.
+
+### Hasil tes di HP
+
+Poco X5, 25 Desember 2026, versi `385e840`. Arman bilang warna dan teksturnya sudah muncul, dan tampilannya **"Cocok, lanjut semua"**.
+
+| Keadaan | FPS | Terberat | CPU ms | GPU ms | Gambar | Segitiga |
+|---|---|---|---|---|---|---|
+| Penuh | 60 | 43 | 15,7 | 14,1 | 145 | 279 rb |
+| Rumput setengah | 58 | 12 | 15,9 | 14,2 | 142 | 246 rb |
+| Tanpa rumput | 57 | 7 | 15,1 | 14,4 | 142 | 214 rb |
+| Tanpa bayangan | 60 | 45 | 15,3 | 15,0 | 151 | 279 rb |
+| Pohon 30 | 56 | 27 | 16,3 | 17,5 | 155 | 342 rb |
+| Paling ringan | 58 | 15 | 18,0 | 17,1 | 136 | 161 rb |
+
+Memori 761 MB, layar 819x400. "Gambar" adalah jumlah draw call. "Terberat" adalah rata-rata 1% bingkai paling lama.
+
+- Hutannya lancar, tapi monster, skill, dan pemain lain belum ada di tes ini.
+- Angka terberat 7 sampai 27 berarti ada beberapa bingkai yang tersendat. **Penyebabnya belum diketahui.** Dugaan dan usul mengeceknya ada di `arsip/aset/keren/halus/belum-selesai/BACA.md`.
+- Tesnya hanya sekitar satu menit, jadi pengaruh HP yang panas belum diketahui.
+
+## Rasa yang dicari
+
+- **[PUTUSAN]** Santai, dan pemain merasa "serasa di frieren". Hanya rasanya: dunia, nama, dan tokohnya buatan sendiri.
+- **[PUTUSAN]** Pertarungannya tetap keren: ada monster dan arena PvP.
+- **[PUTUSAN]** Dunia mulus, bukan kotak-kotak. Pemain menjelajah dan membuat alat.
+- **[PUTUSAN]** Game orisinal, dan targetnya menghasilkan uang.
+- **[USULAN]** Pemain adalah penyihir pengembara dan bisa berkemah bareng teman.
+- **[USULAN]** Waktu di dunia berjalan: bibit yang ditanam jadi pohon, dan orang yang pernah dibantu mengingat pemain.
+
+## Dunia: lima biome
+
+**[PUTUSAN]** Lima biome dulu, dengan dunia yang terasa tanpa ujung seperti Minecraft. Isi tiap biome berbeda sesuai tempatnya, bukan rumah dan toko semua.
+
+| Biome | Suasana | Isi khas |
+|---|---|---|
+| Pulau langit | Kota di atas awan | Dermaga kapal terbang, jembatan rantai, air terjun, kuil angin, sedikit toko |
+| Hutan bercahaya | Alam liar, hampir tanpa rumah | Pohon induk, terowongan akar, kolam bulan, lingkaran batu rune |
+| Negeri es | Benteng yang ditinggalkan | Kastil beku, gua kristal, danau beku, naga tidur dalam es |
+| Gurun jam pasir | Satu-satunya pasar ramai | Piramida, kuil terkubur, ngarai, oasis, tenda karavan |
+| Laut dalam | Reruntuhan tanpa toko | Kota tenggelam, bangkai kapal, gua mutiara, kerangka paus |
+
+- **[USULAN]** Dunia dibuat per petak di sekitar pemain, dan petak yang jauh dihapus supaya ringan di HP.
+- **[USULAN]** Tiap biome punya gerbang rune patah yang jadi penghubung antar biome.
+- **[USULAN]** Semua biome bebas didatangi sejak awal.
+
+## Penghuni dunia: 20 makhluk
+
+**[PUTUSAN]** Mereka hidup sendiri dan bereaksi ke pemain. Tidak ada yang menyerang.
+
+| Biome | Hewan | Tumbuhan hidup |
+|---|---|---|
+| Pulau langit | Burung layang ekor pita, kelinci bersayap, naga awan kecil | Dandelion raksasa |
+| Hutan bercahaya | Burung hantu bercahaya, katak jamur, ngengat raksasa | Tunas kecil |
+| Negeri es | Penguin, beruang kutub, mamut berbulu | Bunga es |
+| Gurun jam pasir | Rubah telinga besar, kadal pasir, kumbang emas | Kaktus kecil |
+| Laut dalam | Gurita, pari manta, ikan lentera | Anemon |
+
+Ada empat sifat yang dipakai bergantian: pemalu, penasaran, cuek bergerombol, dan ikut waktu (misalnya kaktus yang bangun malam hari). Makhluk yang jauh dari pemain tidak dimunculkan.
+
+## Elemen dan combo: inti game
+
+### Elemen
+
+**[PUTUSAN]** Tujuh elemen untuk awal: angin, alam, es, air, api, tanah, petir. Gravitasi ditunda.
+
+**[USULAN]** Rumah tiap elemen: angin dan petir di pulau langit, alam di hutan, es di negeri es, api dan tanah di gurun, air di laut dalam.
+
+### Skill dasar
+
+- **[PUTUSAN]** Empat skill per elemen untuk tahap tes, jadi 28 skill dasar.
+- **[PUTUSAN]** Tes pertama hanya api, angin, dan es: 12 skill dasar dan 4 gabungan elemen.
+- **[USULAN]** Empat perannya serang, tahan, area, dan gerak. Nama semua skillnya:
+
+| Elemen | Serang | Tahan | Area | Gerak |
+|---|---|---|---|---|
+| Angin | Slash Angin | Pelindung Angin | Tornado | Terbang |
+| Alam | Cambuk Sulur | Pagar Akar | Lingkar Akar | Ayun Sulur |
+| Es | Tombak Es | Dinding Es | Duri Es | Seluncur Es |
+| Air | Sabit Air | Tirai Air | Genangan | Selancar Ombak |
+| Api | Bola Api | Tembok Api | Hujan Api | Lompatan Api |
+| Tanah | Bola Batu | Tembok Tanah | Hentakan Tanah | Pilar Naik |
+| Petir | Tombak Petir | Pagar Petir | Sambaran | Kedip Kilat |
+
+### Cara combo bekerja
+
+**[PUTUSAN]**
+
+- Skill pertama tinggal di dunia. Skill kedua yang mengenainya mengubah keduanya, langsung di tengah pertarungan.
+- Combo bisa dilakukan sendirian. Skill butuh beberapa detik untuk keluar: kalau skill lain ditekan selama jeda itu, keduanya menyatu. Kalau dibiarkan, yang keluar hanya skill pertama.
+- Satu kali keluar bisa menggabungkan 1 sampai 5 elemen.
+- Combo juga bisa bareng teman, bisa dicuri lawan di PvP, dan bisa memakai benda dunia seperti api unggun atau danau.
+
+Contoh dari Arman:
+
+- Tembok api + slash angin = slash api.
+- Tornado + es = tornado beku.
+- Gravitasi + bola batu + api = meteor. Karena gravitasi ditunda, gantinya angin + tanah + api **[USULAN]**.
+
+Dari tujuh elemen ada **112 combo**: 21 dari dua elemen, 35 dari tiga, 35 dari empat, dan 21 dari lima. 73 dirancang satu per satu, 39 lewat aturan.
+
+**[USULAN]** Aturan bentuk, jeda 1,2 detik, angka luka, tombol di HP, dan isi arena tes ada di [RANCANGAN-SKILL.md](arsip/desain/skill/RANCANGAN-SKILL.md). Arman sudah minta arena tesnya dibuat, tapi empat pertanyaan di akhir dokumen belum dia jawab, dan semua angkanya belum dites. Datanya siap dibaca kode: `arsip/desain/skill/combo-elemen.json`.
+
+## Lawan: monster dan PvP
+
+**[PUTUSAN]** Pemain melawan monster, dan ada arena PvP.
+
+**[USULAN]** Detailnya, belum ada yang dipastikan:
+
+- Jalan-jalan di biome aman. Monster ada di sarang yang terlihat dari jauh, dan pemain memilih kapan masuk.
+- Tiap biome punya satu penjaga sebesar gunung yang dilawan sendiri atau bareng teman.
+- Hadiahnya skill baru.
+- Kekuatan pemain di arena PvP disamakan supaya adil.
+
+## Aturan gaya
+
+- **[PUTUSAN]** "Keren indah": megah, tajam, dan anggun, tapi tidak menyeramkan. Satu warna menyala per biome.
+- **[PUTUSAN]** Tidak ada yang low poly: monster, hewan, dan aset. Bentuknya "halus tapi ringan": detail ada di tekstur, segitiganya sedikit.
+- **[PUTUSAN]** Model harus rapi. Tidak boleh ada bagian yang menembus bagian lain.
+- **[PUTUSAN]** Bagian yang menyala punya dua wujud, untuk semua biome dan makhluk:
+  - **Siang:** nyalanya mati dan jadi bahan biasa. Garis rune jadi ukiran batu, kristal jadi bening.
+  - **Senja:** nyalanya muncul pelan-pelan.
+  - **Malam:** menyala penuh.
+  - **Gua dan terowongan:** tetap berpendar tipis walau siang.
+- **[USULAN]** Batas berat per pemandangan: dunia paling banyak 150 ribu segitiga dan 100 draw call. Makhluk sekitar 8 ribu segitiga per ekor.
+
+Panduan lengkap, palet warna, dan jadwal nyala: [PANDUAN-GAYA.md](arsip/referensi/gaya-keren/PANDUAN-GAYA.md).
+
+**Hati-hati:** 353 model di `arsip/aset/keren/` dan sebagian besar isi khasnya masih gaya bersegi yang lama. Ide, ukuran, dan geraknya tetap dipakai, tapi permukaannya harus dibuat ulang jadi halus.
+
+## Yang ditunda
+
+- **Gacha:** Arman ingin ada, tapi gameplay dulu. Jangan dibahas lagi sampai Arman memulainya.
+- **Elemen gravitasi.**
+
+## Isi repo
+
+| Tempat | Isi |
+|---|---|
+| `src/server/`, `src/client/`, `src/shared/` | Kode game: gunung, hutan tes, penunjuk FPS, label versi |
+| `assets/hutan/` | Hutan ringan yang dipakai game: 1 model dan 17 gambar, beserta nomor asetnya di Roblox (`id.json`) |
+| `default.project.json` | Susunan game untuk [Rojo](https://rojo.space). Kode baru harus didaftarkan di sini |
+| `scripts/` | Pengunggah aset, penyusun bahan, dan pengirim ke Roblox |
+| `tests/` | Tes di luar Roblox |
+| `.github/workflows/publish.yml` | Alur "Kirim ke Roblox", hanya jalan kalau ditekan |
+| `arsip/` | Model, tekstur, generator, gambar, video, panduan gaya, rancangan skill. Tidak ikut dikirim ke Roblox |
+| `memory.md` | Riwayat, putusan, dan langkah berikutnya |
+
+Kode gerak 20 makhluk ada di `arsip/roblox/makhluk/kode/` dan **belum masuk ke game**, karena belum pernah dijalankan di Roblox. Tubuh hewannya masih versi bersegi yang disusun dari kode. Bentuk halusnya ada di `arsip/roblox/makhluk/halus/` dan belum disambungkan ke kode.
+
+## Menyusun dan mengirim ke Roblox
+
+### Di komputer, untuk memeriksa
+
+Perlu Rojo 7.8.1, Python 3, dan [Lune](https://lune-org.github.io/docs).
+
+```
+python3 scripts/susun-aset.py assets/hutan susunan
+rojo build -o game.rbxl
+lune run tests/hutan
+lune run tests/hutan-layar
+```
+
+`tests/hutan` sekarang berhenti di satu pemeriksaan karena asetnya sudah punya nomor. Penjelasan dan hasil semua tes ada di memory.md.
+
+### Mengirim ke Roblox
+
+**Pengaturan sekali saja (sudah dilakukan Arman)**, di **Settings → Secrets and variables → Actions**:
+
+- `ROBLOX_API_KEY`: API key dari Creator Dashboard. Izinnya `universe` (publish), `universe-places` (write), dan **Assets** (read dan write).
+- `ROBLOX_PLACE_ID` dan `ROBLOX_UNIVERSE_ID`: nomor game tujuan.
+
+Setelah itu:
+
+1. Perubahan masuk ke `main`. Ini **belum** mengubah game.
+2. Arman menekan **Actions → Kirim ke Roblox → Run workflow**. Alur ini tidak pernah jalan sendiri.
+3. Setelah hijau, buka gamenya di HP. Label di atas layar harus menunjukkan kode commit terbaru.
+
+**Perhatian:**
+
+- Setiap kiriman mengganti **seluruh isi** game Roblox tujuan dengan isi repo ini. Objek yang dibuat langsung di Studio akan hilang.
+- Folder `arsip/` tidak pernah ikut ke game. Hanya yang terdaftar di `default.project.json` yang dikirim.
+- Hutan memakai aset yang sudah ada di akun Roblox Arman. Nomornya di `assets/hutan/id.json`, jadi tidak diunggah ulang selama berkasnya tidak berubah.
+
+Nilai kunci jangan pernah ditulis di repo, catatan, atau chat.
+
+## Cara kerja bersama
+
+- **Duet:** semua kode, aset, commit, dan GitHub.
+- **Laptop:** hanya untuk tes di Roblox Studio.
+- **HP Arman:** cek akhir setelah game dikirim.
+- **Izin:** tidak ada push atau kiriman ke Roblox tanpa persetujuan Arman.
+- **Catatan:** setiap perubahan ditulis di [memory.md](memory.md). Kalau isi game atau cara kerjanya berubah, README ini ikut diperbarui.

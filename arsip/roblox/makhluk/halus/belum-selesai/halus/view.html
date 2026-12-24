@@ -1,0 +1,31 @@
+<!doctype html><meta charset="utf-8"><style>html,body{margin:0}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"/work/node_modules/three/build/three.module.js","three/addons/":"/work/node_modules/three/examples/jsm/"}}</script>
+<body><script type="module">
+import * as T from 'three';import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+const W=innerWidth,H=innerHeight,J=async f=>(await fetch(f)).json();
+const r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(W,H);r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=.92;document.body.append(r.domElement);
+const S=new T.Scene();S.background=new T.Color(0x86aed6);S.fog=new T.Fog(0x86aed6,30,120);
+S.environment=new T.PMREMGenerator(r).fromScene(new RoomEnvironment(),.04).texture;S.environmentIntensity=.12;
+const hemi=new T.HemisphereLight(0xe4f0ff,0x7f9ccc,1.0);S.add(hemi);const sun=new T.DirectionalLight(0xfff1dc,2.7);sun.castShadow=true;sun.shadow.mapSize.set(4096,4096);sun.shadow.bias=-.0004;sun.shadow.normalBias=.03;Object.assign(sun.shadow.camera,{left:-9,right:9,top:9,bottom:-9,far:80});sun.position.set(-16,22,-13);S.add(sun);
+// salju bergelombang
+const gg=new T.PlaneGeometry(160,160,200,200).rotateX(-Math.PI/2),gp=gg.attributes.position;for(let i=0;i<gp.count;i++){const x=gp.getX(i),z=gp.getZ(i),d=Math.hypot(x,z);gp.setY(i,Math.min(1,Math.max(0,(d-6)/14))*(.5+.5*Math.sin(x*.21+1)*Math.cos(z*.17))*1.3)}gg.computeVertexNormals();
+const gr=new T.Mesh(gg,new T.MeshStandardMaterial({color:new T.Color().setRGB(.7,.78,.9,T.SRGBColorSpace),roughness:1}));gr.receiveShadow=true;S.add(gr);
+const M=c=>new T.Matrix4().set(c[3],c[4],c[5],c[0],c[6],c[7],c[8],c[1],c[9],c[10],c[11],c[2],0,0,0,1);
+// versi sekarang
+const old=await J('/work/out/lama.json'),oldG=new T.Group();S.add(oldG);
+const wedge=(()=>{const v=[[-.5,-.5,-.5],[.5,-.5,-.5],[-.5,-.5,.5],[.5,-.5,.5],[-.5,.5,.5],[.5,.5,.5]],f=[[0,1,3],[0,3,2],[2,3,5],[2,5,4],[0,4,5],[0,5,1],[0,2,4],[1,5,3]];const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(f.flat().flatMap(i=>v[i]),3));g.computeVertexNormals();return g})();
+const geo={WedgePart:wedge,Part:new T.BoxGeometry(1,1,1),Ellipsoid:new T.SphereGeometry(.5,28,18),Cylinder:new T.CylinderGeometry(.5,.5,1,48).rotateZ(Math.PI/2)};
+const bs=[];for(const p of old.creatures[0].parts){while(bs.length<=p.b){const g=new T.Group();g.matrixAutoUpdate=false;oldG.add(g);bs.push(g)}const c=new T.Color().setRGB(...(p.m==='Neon'&&p.d?p.d:p.m==='Neon'?p.col.map((v,i)=>v*.62+[96,104,120][i]/255*.38):p.col),T.SRGBColorSpace);const m=new T.Mesh(geo[p.k],new T.MeshStandardMaterial({color:c,roughness:.6}));m.matrixAutoUpdate=false;m.matrix.copy(M(p.c)).multiply(new T.Matrix4().makeScale(...p.s));m.castShadow=m.receiveShadow=true;bs[p.b].add(m)}
+// versi halus
+const d=await J('/halus/out/bear.json'),pose=await J('/work/out/rest.json'),newG=new T.Group();S.add(newG);
+const A=(s,C)=>new C(Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer);const L=new T.TextureLoader(),tx=async(n,s)=>{const t=await L.loadAsync(`/halus/out/${n}.png`);t.anisotropy=8;if(s)t.colorSpace=T.SRGBColorSpace;return t};
+const bones=d.bones.map(n=>{const b=new T.Bone();b.matrixAutoUpdate=false;b.matrix.copy(M(pose.rest[n]));newG.add(b);return b});newG.updateMatrixWorld(true);const sk=new T.Skeleton(bones);
+const mats={body:new T.MeshStandardMaterial({map:await tx('body_color',1),normalMap:await tx('body_normal'),roughnessMap:await tx('body_rough'),emissiveMap:await tx('body_glow',1),emissive:0x8cf4ff,emissiveIntensity:0}),fur:new T.MeshStandardMaterial({map:await tx('fur_color',1),normalMap:await tx('fur_normal'),roughness:.85,side:T.DoubleSide,alphaTest:.42}),detail:new T.MeshStandardMaterial({map:await tx('detail_color',1),emissiveMap:await tx('detail_glow',1),emissive:0x78d6ff,emissiveIntensity:0,roughness:.16})};
+// helai dilihat dari belakang tetap memakai arah permukaan tubuh
+mats.fur.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>',T.ShaderChunk.normal_fragment_begin.replace('float faceDirection = gl_FrontFacing ? 1.0 : - 1.0;','float faceDirection = 1.0;'))};
+for(const k of['body','fur','detail']){const o=d[k],g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(A(o.p,Float32Array),3));g.setAttribute('normal',new T.BufferAttribute(A(o.n,Float32Array),3));g.setAttribute('uv',new T.BufferAttribute(A(o.u,Float32Array),2));g.setAttribute('skinIndex',new T.BufferAttribute(A(o.si,Uint16Array),4));g.setAttribute('skinWeight',new T.BufferAttribute(A(o.sw,Float32Array),4));g.setIndex(new T.BufferAttribute(A(o.i,Uint32Array),1));const m=new T.SkinnedMesh(g,mats[k]);m.name=k;m.frustumCulled=false;m.castShadow=k!=='fur';m.receiveShadow=true;newG.add(m);m.bind(sk,new T.Matrix4())}
+const cam=new T.PerspectiveCamera(30,W/H,.1,400);const tgt=new T.WebGLRenderTarget(W,H,{type:T.HalfFloatType,samples:8});const comp=new EffectComposer(r,tgt);comp.addPass(new RenderPass(S,cam));comp.addPass(new UnrealBloomPass(new T.Vector2(W,H),.1,.5,.97));comp.addPass(new OutputPass());
+window.draw=(which,p,c,fov=30,o={})=>{oldG.visible=which==='lama';newG.visible=which!=='lama';const i=old.nama.indexOf(p);old.frames[i][0].forEach((m,j)=>bs[j].matrix.copy(M(m)));d.bones.forEach((n,j)=>{bones[j].matrix.copy(M(pose[p][n]))});
+newG.children.forEach(m=>{if(m.isSkinnedMesh)m.visible=!(o.hide||[]).includes(m.name)});for(const m of Object.values(mats)){m.wireframe=!!o.wire}
+cam.fov=fov;cam.position.set(...c.slice(0,3));cam.lookAt(...c.slice(3));cam.updateProjectionMatrix();S.updateMatrixWorld(true);comp.render()};window.ready=true;
+</script>

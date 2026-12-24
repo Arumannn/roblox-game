@@ -1,0 +1,2 @@
+import {open,srv} from './shot.mjs';
+for(const [pre,f,fr,d,ty,az] of [['L','t',1,10.5,2.6,40],['N','t',1,10.5,2.6,40],['L','t',5,10.5,2.6,40],['N','t',5,10.5,2.6,40],['L','k',0,13,1.6,130],['N','k',0,13,1.6,130],['L','k',3,13,1.9,140],['N','k',3,13,1.9,140]]){const {b,p}=await open(`out/${pre}${f}.json`,560,480,30);const r=az*Math.PI/180,e=.2;await p.evaluate(([i,c])=>draw(i,c),[fr,[Math.sin(r)*Math.cos(e)*d,ty+Math.sin(e)*d,-Math.cos(r)*Math.cos(e)*d,0,ty,0]]);await p.screenshot({path:`out/ba-${f}${fr}${pre}.png`});await b.close()} srv.close();

@@ -1,0 +1,20 @@
+import chromium from '@sparticuz/chromium';
+import { createRequire } from 'module';
+import http from 'http'; import fs from 'fs'; import path from 'path';
+const require = createRequire(import.meta.url);
+const { chromium: pw } = require('/opt/node-tools/node_modules/playwright');
+const root = process.cwd();
+const srv = http.createServer((q, r) => {
+  const f = path.join(root, path.normalize(decodeURIComponent(new URL(q.url, 'http://x').pathname)));
+  fs.readFile(f, (e, d) => { if (e) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', f.endsWith('.html') ? 'text/html' : 'text/javascript'); r.end(d); });
+}).listen(0);
+const [scene, out] = process.argv.slice(2);
+const b = await pw.launch({ executablePath: await chromium.executablePath(), args: ['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--no-sandbox','--no-zygote','--in-process-gpu'], headless: true });
+const p = await b.newPage({ viewport: { width: 1920, height: 1080 } });
+p.on('console', m => console.log('[page]', m.text())); p.on('pageerror', e => console.log('[err]', e.message));
+const t = Date.now();
+await p.goto(`http://127.0.0.1:${srv.address().port}/index.html?s=${scene}`);
+await p.waitForFunction('window.done===true', null, { timeout: 560000, polling: 1000 });
+await p.screenshot({ path: out, timeout: 300000 });
+console.log('ms', Date.now() - t);
+await b.close(); srv.close();

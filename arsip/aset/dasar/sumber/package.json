@@ -1,0 +1,20 @@
+{
+  "name": "w",
+  "version": "1.0.0",
+  "description": "",
+  "main": "desert.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@fontsource/bricolage-grotesque": "^5.3.2",
+    "@gltf-transform/core": "^4.5.1",
+    "@sparticuz/chromium": "^158.0.1",
+    "gltf-validator": "^2.0.0-dev.3.10",
+    "three": "^0.180.0",
+    "three-mesh-bvh": "^0.10.1"
+  }
+}

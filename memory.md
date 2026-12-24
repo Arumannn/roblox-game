@@ -1,0 +1,191 @@
+# Catatan kerja
+
+Ingatan proyek: apa yang sudah berubah, kenapa, dan apa langkah berikutnya. Penjelasan game ada di [README.md](README.md), peta berkas ada di [arsip/BACA.md](arsip/BACA.md).
+
+**Status: dikerjakan lagi sejak 25 Desember 2026, 02.34 WIB.** Arman sempat menghentikannya pukul 02.15, lalu: "mulai lanjutkan aja semuanya tuntaskan aset asetnya skill skillnya animasi skill sampai ada boneka dummy". Tempatnya tetap repo ini ("lanjutin aja dari repo tadi").
+
+## Lanjut dari sini
+
+Nomor 1 sampai 3 diminta Arman dan sedang dikerjakan bersamaan. Sisanya urutan saran Claude.
+
+1. **Arena tes skill dengan boneka latihan.** Api, angin, dan es dulu, dengan animasi, klip, dan tes di HP. Setelah itu alam, air, tanah, petir. Bahannya `arsip/desain/skill/`.
+2. **Aset dunia, mulai dari hutan.** Buka `arsip/aset/keren/halus/belum-selesai/BACA.md`. Lihat dulu hasil pengubah hutan sebagai gambar, karena belum pernah dilihat. Setelah cocok, urutannya langit, es, gurun, laut. Isi khas dulu, baru rumah, toko, dan benda kecil.
+3. **Makhluk halus.** Buka `arsip/roblox/makhluk/halus/belum-selesai/BACA.md`. Selesaikan klip hutan, langit, dan gurun, lalu buat empat makhluk laut.
+4. **Coba makhluk di Roblox.** Pasang kode di `arsip/roblox/makhluk/kode/` setelah Arman setuju. Pindahkan dulu tempat ujinya: spawn sekarang ada di hutan tes, sedangkan makhluknya masih di sekitar spawn lama.
+5. **Buat jam siang dan malam.** Jam game masih diam di pukul 14.00, jadi di game selalu siang: tidak ada yang menyala dan kaktus tidak akan berjalan. Jamnya harus berjalan di server juga.
+6. **Dunia.** Sistem petak dan satu biome dulu, baru empat lainnya.
+7. **Isi pertarungan.** Monster, lalu arena PvP.
+
+## Menunggu Arman
+
+- Empat pertanyaan di akhir rancangan skill: jeda 1,2 detik, tembok lawan, jurus empat dan lima elemen, dan elemen awal pemain.
+- Kode gerak makhluk: boleh masuk ke `main`?
+- Isi bertanda **[USULAN]** di README, terutama sarang monster, penjaga biome, dan waktu yang berjalan.
+- Nama game.
+- Dua contoh video yang pernah ditawarkan dan belum dijawab: terbang dan black hole, serta tiga combo buatan Arman.
+
+## Keadaan sekarang
+
+| Bagian | Keadaan | Sudah dites di Roblox? |
+|---|---|---|
+| Alur kirim ke Roblox | Jalan, ditekan sendiri oleh Arman | Ya |
+| Gunung | Di `main` | Ya |
+| Hutan halus dan ringan | Di `main`, sudah di Roblox | Ya, Poco X5, rata-rata 56 sampai 60 FPS |
+| Kode gerak 20 makhluk | Di `arsip/roblox/makhluk/kode/`, belum masuk ke game | Belum |
+| Makhluk es halus | Model dan klip jadi, belum disambung ke kode | Belum |
+| Makhluk hutan, langit, gurun halus | Model jadi, klip belum | Belum |
+| Makhluk laut halus | Belum dibuat | Belum |
+| Bahan dan tekstur bersama | 16 bahan dan 2 lembar gambar tumbuhan jadi | Belum |
+| Pengubah model ke gaya halus | Setengah jadi, baru dicoba di hutan | Belum |
+| 353 model dasar, 41 isi khas | Jadi dalam gaya bersegi lama, harus dihaluskan | Belum |
+| Skill dan combo | Rancangan dan data jadi, arena tesnya sedang dibuat | Belum |
+| Dunia tanpa ujung, monster, PvP, alat, simpan data | Belum dimulai | Belum |
+
+### Hasil tes terakhir
+
+Dijalankan ulang 25 Desember 2026 di komputer cloud, **di luar Roblox**, dengan Rojo 7.8.1 dan Lune 0.11.2.
+
+| Tes | Hasil |
+|---|---|
+| Susun file game, dengan dan tanpa kode makhluk | Dua-duanya jadi. Bentrokan di `default.project.json` sudah dibereskan |
+| `tests/hutan-layar` | Lulus |
+| `tests/hutan` | Berhenti di satu pemeriksaan, karena tesnya ditulis sebelum aset punya nomor. Kalau `id.json` disingkirkan dulu, 24 dari 24 lulus. Yang perlu diperbarui tesnya, bukan hutannya |
+| `tests/run`, dengan kode makhluk | 96 dari 97 lulus, termasuk gurun dan laut yang sebelumnya belum diulang |
+
+Satu yang gagal: pada dandelion raksasa versi bersegi, satu biji masuk ke bunganya 0,093 stud saat biji terlepas (batasnya 0,035). Ini belum diperbaiki.
+
+## Putusan Arman
+
+Kata-katanya ditulis seperti di chat. Jam dalam WIB.
+
+| Kapan | Kata Arman | Artinya untuk game |
+|---|---|---|
+| 24 Des 00.26 | "kelola github commit perubahan aset code dsb itu duet sesi laptop urusnnya cuman untuk pengujian" | Semua kerja di Duet, laptop hanya untuk tes |
+| 24 Des 01.22 | "unlimited mirip kek minecraft" | Dunia terasa tanpa ujung, lima biome dulu |
+| 24 Des 02.25 | "Penghuni dunia" | 20 makhluk hidup sendiri, tidak menyerang |
+| 24 Des 10.26 | "Rework jadi keren indah" | Gaya pindah dari lucu ke keren indah |
+| 24 Des 23.29 | "ga semua nya rumah toko aja dong, beda beda per biome sesuai dengan biomenya masing masing" | Isi khas tiap biome |
+| 24 Des 23.51 | "aset nya benerin aja jangan terlalu berantakan kek tunas itu ada yang nusuk" | Bagian model tidak boleh saling menembus |
+| 25 Des 00.05 | "iyaa boleh bikin alat juga, jangan kotak kotak tapi aku pengen ada sistem gacha juga" | Dunia mulus, ada pembuatan alat |
+| 25 Des 00.07 | "jangan dulu ke gacha kita fokus gameplay dulu" | Gacha ditunda sampai Arman membahasnya lagi |
+| 25 Des 00.13 | "bisa aja sih tapi aku pengen gameplay santai" | Santai, bukan penjelajahan penuh bahaya |
+| 25 Des 00.14 | "aku pengen orang orang mainnya serasa di frieren" | Rasanya saja, tidak ada yang ditiru |
+| 25 Des 00.16 | "kalo ada skill tapi ga bertarung percuma ga sih?" | Pertarungan masuk |
+| 25 Des 00.22 | "IYA IYA ITU BAGUS catat dulu" | Combo elemen jadi inti game |
+| 25 Des 00.23 | "combo elemental bisa sendiri misal waktu ngeluarin skill itu butuh beberapa detik ketika langsung di kombinasikan bakal berubah, tapi kalo dibiarkan hanya skill itu saja" | Ada jeda untuk menggabungkan |
+| 25 Des 00.23 | "bisa sampai 1-5 kombinasi" | Satu sampai lima elemen |
+| 25 Des 00.25 | "setiap aset lainnya ada neon neon itu harus pikirkan lightiningnya ketika siang" | Nyala punya wujud siang, disetujui 00.27 |
+| 25 Des 00.30 | "mending angin, alam, es, air, api, tanah, petir (gravitasi jangan dulu)" | Tujuh elemen final |
+| 25 Des 00.33 | "4 aja dulu untuk testing soalnya" | Empat skill per elemen untuk tes |
+| 25 Des 00.33 | "Setuju" | Tes pertama api, angin, es |
+| 25 Des 00.35 | "catat setiap apa yang kamu ubah harus catat di readme dan selanjutnya harus ngapain biar ada record" | README dan memory.md |
+| 25 Des 00.50 | "Monsternya jangan low poly", lalu "Hewan hewan juga jangan low poly asetnya jangan low poly" | Tidak ada low poly |
+| 25 Des 01.19 | "Pengen halus tapi ringan gimana caranya" | Halus, tapi hemat segitiga |
+| 25 Des 01.26 | "Lanjut versi ringan" | Makhluk juga versi ringan |
+| 25 Des 02.07 | "Cocok, lanjut semua" | Tampilan hutan di HP disetujui untuk semua aset |
+| 25 Des 02.34 | "mulai lanjutkan aja semuanya tuntaskan aset asetnya skill skillnya animasi skill sampai ada boneka dummy" | Aset, makhluk, dan arena skill dikerjakan lagi |
+| 25 Des 02.35 | "lanjutin aja dari repo tadi", lalu "Kirim ke main" | Tidak ada repo baru, arsip dan catatan masuk ke `main` |
+
+## Yang perlu diingat
+
+- Mengirim ke Roblox mengganti seluruh isi game tujuan. Jangan simpan hasil kerja hanya di Studio.
+- Gunung dan hutan disusun saat game mulai, jadi tidak terlihat di mode edit Studio.
+- Gambar yang baru diunggah ditinjau Roblox dulu. Selama itu modelnya bisa tampak polos.
+- Rumah dan toko baru bagian luarnya. Pintunya belum bisa dibuka.
+- Combo elemen sudah ada di game lain, dan yang paling mirip "Combo to Cast Spells". Pembeda kita ada di combo yang terjadi langsung saat bertarung dan di dunia jelajahnya. Perbandingannya di akhir rancangan skill.
+- Studio di komputer cloud berhenti di layar login Roblox. Jangan dicoba lagi atau diakali.
+
+## Cara pakai catatan ini
+
+1. Baca berkas ini sebelum mulai kerja.
+2. Tambah satu catatan di **Riwayat** untuk setiap perubahan, yang terbaru di atas. Masukkan ke commit yang sama.
+3. Perbarui **Lanjut dari sini**, **Menunggu Arman**, dan **Keadaan sekarang**.
+4. Tulis jujur sudah dites di mana. Simulasi bukan tes Roblox.
+5. Jangan tulis kunci, kata sandi, atau data akun.
+
+```
+### 26 Des 2026: judul singkat
+- Berubah: apa yang berubah
+- Alasan: kenapa
+- Berkas: berkas atau folder
+- Tes: di mana, hasilnya apa, apa yang belum
+- Lanjut: langkah setelah ini
+```
+
+## Riwayat
+
+### 25 Des 2026: arsip, README, dan memory.md masuk ke repo
+- Berubah: semua hasil yang tadinya hanya ada di folder kerja disimpan di `arsip/`: model, tekstur, pembuatnya, gambar, video, rancangan skill, dan kode makhluk. Isi game tidak berubah.
+- Alasan: Arman ingin semua hasil tersimpan di GitHub supaya tidak hilang.
+- Berkas: `README.md`, `memory.md`, `arsip/`
+- Tes: lihat "Hasil tes terakhir" di atas.
+- Lanjut: bagian "Lanjut dari sini".
+
+### 25 Des 2026: pengubah ke gaya halus dimulai, lalu dihentikan
+- Berubah: 16 bahan bersama dan 2 lembar gambar tumbuhan jadi. Pengubah model lama baru setengah jalan. Model makhluk hutan, langit, dan gurun halus jadi.
+- Alasan: Arman menyetujui tampilan hutan di HP untuk semua aset, lalu minta berhenti.
+- Berkas: `arsip/aset/keren/halus/belum-selesai/`, `arsip/roblox/makhluk/halus/belum-selesai/`
+- Tes: simulasi saja, dan sebagian belum pernah dilihat sebagai gambar.
+
+### 25 Des 2026: hutan ringan dites di Poco X5 (`385e840`, `ffa7d48`)
+- Berubah: hutan halus dan ringan di belakang spawn lama, spawn pindah ke sana. Alur "Kirim ke Roblox" mengunggah 18 aset sekali lalu menyimpan nomornya. Ada penunjuk FPS, tombol rumput, bayangan, pohon, dan tes otomatis.
+- Alasan: Arman mau melihat kelancarannya di HP sebelum semua aset diubah.
+- Berkas: `assets/hutan/`, `src/shared/hutan/`, `src/server/Hutan.server.luau`, `src/client/hutan/`, `scripts/`, `tests/`
+- Tes: di Roblox, Poco X5. Tabelnya di README. Sendatan sesaat belum diketahui sebabnya.
+
+### 25 Des 2026: gaya halus dan ringan
+- Berubah: contoh hutan dan beruang dibuat halus, lalu diringankan. Satu pemandangan hutan turun dari 1,9 juta ke 172 ribu segitiga, beruang dari 19.734 ke 8.526.
+- Alasan: Arman tidak mau low poly, tapi harus tetap ringan.
+- Berkas: `arsip/aset/keren/halus/`, `arsip/roblox/makhluk/halus/`
+- Tes: hutannya di HP, makhluknya baru simulasi.
+
+### 25 Des 2026: rancangan elemen dan combo
+- Berubah: 28 skill dasar, 112 combo, aturan bentuk, tombol di HP, angka awal, dan rencana arena tes.
+- Alasan: diminta Arman setelah memilih tujuh elemen.
+- Berkas: `arsip/desain/skill/`
+- Tes: skrip memeriksa kelengkapan dan hitungannya. Belum ada kode game.
+- Lanjut: menunggu Arman mengecek.
+
+### 25 Des 2026: README lengkap dan memory.md
+- Berubah: README menjelaskan seluruh game, dan berkas ini dibuat.
+- Alasan: Arman minta setiap perubahan dan langkah berikutnya punya catatan.
+
+### 25 Des 2026: keputusan gameplay
+- Berubah: combo elemen jadi inti game, dengan 7 elemen, gabungan 1 sampai 5 elemen, dan 4 skill per elemen untuk tes. Gacha dan gravitasi ditunda.
+- Alasan: Arman ingin game santai dengan pertarungan yang keren dan punya ciri sendiri.
+
+### 25 Des 2026: aturan nyala siang dan malam
+- Berubah: bagian yang menyala jadi bahan biasa waktu siang dan menyala penuh waktu malam.
+- Alasan: Arman melihat efek neon di hutan akan aneh kalau siang.
+- Berkas: `arsip/referensi/gaya-keren/PANDUAN-GAYA.md`, video `khas-hutan-siang-malam.mp4`
+
+### 24-25 Des 2026: isi khas biome
+- Berubah: 41 model khas dengan bagian yang bergerak: 8 langit, 8 hutan, 9 es, 8 gurun, 8 laut.
+- Alasan: Arman tidak mau semua biome isinya rumah dan toko.
+- Berkas: `arsip/aset/keren/khas/`
+- Tes: baru simulasi. Es, gurun, dan laut ditahan karena gayanya berubah jadi halus.
+
+### 24-25 Des 2026: gerak 20 makhluk
+- Berubah: semua makhluk bisa bergerak lewat kode, dimulai dari tunas kecil dan kumbang emas. Bagian yang saling menembus dirapikan, dan telapak kaki tidak lagi bergeser waktu berbelok.
+- Berkas: `arsip/roblox/makhluk/kode/`, rinciannya di `arsip/roblox/makhluk/catatan-perubahan.md`
+- Tes: simulasi. Belum dicoba di Roblox.
+
+### 24 Des 2026: gaya keren indah
+- Berubah: gaya game pindah dari lucu ke keren indah. Gambar 5 biome, gambar 20 makhluk, dan 353 model dibuat ulang.
+- Alasan: pilihan Arman setelah melihat perbandingannya.
+- Berkas: `arsip/referensi/`, `arsip/aset/keren/`. Versi lucu tetap disimpan di `arsip/aset/dasar/`.
+- Tes: pemeriksa format 3D lulus. Belum diimpor ke Studio.
+
+### 24 Des 2026: dunia lima biome dan 20 makhluk
+- Berubah: arah game jadi RPG yang menyatukan lima biome, dengan 20 makhluk yang tidak menyerang.
+- Alasan: Arman ingin game orisinal. Ide awal dari riset (Porter Gunung, Warung Malam, Gelinding) tidak dipilih.
+
+### 24 Des 2026: gunung (`7e5088b`)
+- Berubah: gunung rumput, batu, dan salju di depan spawn.
+- Tes: dikirim ke Roblox dan dicek Arman, muncul dengan benar.
+
+### 24 Des 2026: proyek awal dan alur kirim (`8695d23`)
+- Berubah: susunan Rojo, label versi, dan alur "Kirim ke Roblox" yang dijalankan manual.
+- Tes: kiriman pertama berhasil.
+
+### 24 Des 2026: repo dibuat (`8337eba`)

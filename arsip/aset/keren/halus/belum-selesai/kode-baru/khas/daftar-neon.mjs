@@ -1,0 +1,4 @@
+// daftar semua bentuk bercahaya per bagian: nama, warna rata-rata, jumlah
+import { buildPiece, Piece, pieces } from '../lib.mjs'; import { khas } from './alat.mjs';
+for (const m of process.argv[2].split(',')) await import(`./${m}.mjs`); const seen = new Set();
+for (const a of khas) { const go = q => { if (q.b && !seen.has(q.b)) { seen.add(q.b); const p = new Piece(q.b); pieces.get(q.b).fn(p); const h = {}; for (const g of p.slot.neon) { const c = g.attributes.color.array; let r = 0, gg = 0, b = 0; const n = c.length / 3; for (let i = 0; i < n; i++) { r += c[i * 3]; gg += c[i * 3 + 1]; b += c[i * 3 + 2]; } const e = x => Math.round(Math.pow(Math.min(1, x / n), 1 / 2.2) * 15).toString(16), k = e(r) + e(gg) + e(b); h[k] = (h[k] || 0) + 1; } if (Object.keys(h).length) console.log(q.b.replace('-khas', ''), JSON.stringify(h).replace(/"/g, '')); } (q.anak || []).forEach(go); }; a.akar.forEach(go); }

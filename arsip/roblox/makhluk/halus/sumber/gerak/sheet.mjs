@@ -1,0 +1,1 @@
+import {open,srv} from './shot.mjs'; const [,,f,o,...is]=process.argv; const {b,p}=await open(f,640,360,42); for(const i of is){await p.evaluate(i=>draw(i),+i);await p.screenshot({path:`${o}-${String(i).padStart(4,'0')}.png`})} await b.close();srv.close();

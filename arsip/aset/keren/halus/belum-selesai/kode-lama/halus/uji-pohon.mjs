@@ -1,0 +1,1 @@
+export const spec = { isi: [{ m: 'pohon-induk' }], kamera: { jauh: { p: [-12, 14, 96], l: [0, 31, 0], fov: 42, R: 60 }, dekat: { p: [-6, 8, 34], l: [11, 12, 0], fov: 42, R: 40 }, tajuk: { p: [-20, 60, 60], l: [0, 50, 0], fov: 40, R: 50 }, belakang: { p: [30, 14, -80], l: [0, 28, 0], fov: 44, R: 60 } } };
