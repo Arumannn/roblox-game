@@ -4,7 +4,7 @@ local Lintas = {}
 
 -- medan: hasil Medan.baru, dipakai tinggi lantai dan batasnya
 
-local TANAH = { slash = true, tornado = true }
+local TANAH = { slash = true, tornado = true, gelombang = true }
 
 -- Kedua: apakah jurusnya sudah sampai di batas arena.
 function Lintas.letak(bentuk: string, angka: any, asal: Vector3, arah: Vector3, umur: number, medan: any): (Vector3, boolean)
@@ -12,12 +12,29 @@ function Lintas.letak(bentuk: string, angka: any, asal: Vector3, arah: Vector3, 
 	if laju == 0 or bentuk == "terjang" then
 		return asal, false
 	end
+	local jauh = laju * math.max(0, umur)
+	if angka.pulang and jauh > angka.jarak then
+		jauh = math.max(0, 2 * angka.jarak - jauh) -- sudah berbalik
+	elseif bentuk == "kipas" then
+		jauh = math.min(jauh, angka.jarak)
+	end
 	-- jurus tidak pernah menembus batas arena; tornado berhenti sedikit di dalamnya supaya badannya tetap terlihat
-	local p, keluar = medan.batasi(asal + arah * (laju * math.max(0, umur)), if bentuk == "tornado" then angka.r * 0.5 else 0)
+	local p, keluar = medan.batasi(asal + arah * jauh, if bentuk == "tornado" then angka.r * 0.5 else 0)
 	if TANAH[bentuk] then
 		return Vector3.new(p.X, medan.tinggi(p.X, p.Z), p.Z), keluar
 	end
+	if angka.guling then
+		return Vector3.new(p.X, medan.tinggi(p.X, p.Z) + angka.r, p.Z), keluar
+	end
 	return p, keluar
+end
+
+-- jari-jari area sekarang; yang melebar mulai dari angka.tumbuh
+function Lintas.jari(angka: any, umur: number): number
+	if angka.tumbuh then
+		return angka.tumbuh + (angka.r - angka.tumbuh) * math.clamp(umur / (angka.lama * 0.7), 0, 1)
+	end
+	return angka.r
 end
 
 -- arah kanan mendatar dari arah hadap (jadi garis lebar slash dan tembok)
@@ -65,7 +82,11 @@ end
 
 -- jejak jurus di tanah sebagai ruas berjari-jari
 function Lintas.ruas(bentuk: string, angka: any, p: Vector3, arah: Vector3): Ruas
-	if bentuk == "slash" or bentuk == "tembok" then
+	if bentuk == "kipas" then
+		-- mukanya sedang di p; benda berdiri terkena kalau ada di sekitar muka itu
+		return { p.X, p.Z, p.X, p.Z, angka.jarak * 0.24 }
+	end
+	if bentuk == "slash" or bentuk == "tembok" or bentuk == "gelombang" then
 		local k = Lintas.kanan(arah) * (angka.lebar / 2)
 		return { p.X - k.X, p.Z - k.Z, p.X + k.X, p.Z + k.Z, 0.9 }
 	end

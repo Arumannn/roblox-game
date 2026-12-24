@@ -9,6 +9,15 @@ local A = Data.ATURAN
 local Cast = {}
 Cast.__index = Cast
 
+-- skill yang akan berdiri di arena tidak bisa ditambah elemen lain, jadi tidak perlu menunggu
+local function berdiri(kunci: string): boolean
+	return Data.TINGGAL[Data.SKILL[kunci].bentuk] == true
+end
+
+function Cast.mulai(kunci: string, elemen: string, kini: number): any
+	return { skill = { kunci }, elemen = { elemen }, mulai = kini, keluar = kini + (if berdiri(kunci) then A.SEGERA else A.JENDELA), cepat = false }
+end
+
 function Cast.baru(): any
 	return setmetatable({ siap = {} :: { [string]: number }, racik = nil }, Cast)
 end
@@ -33,7 +42,7 @@ function Cast.tekan(self: any, elemen: string, peran: string, kini: number): (st
 		return nil, "isi ulang"
 	end
 	if not r then
-		self.racik = { skill = { kunci }, elemen = { elemen }, mulai = kini, keluar = kini + A.JENDELA, cepat = false }
+		self.racik = Cast.mulai(kunci, elemen, kini)
 		return "mulai"
 	end
 	if r.lanjut then
@@ -51,7 +60,7 @@ function Cast.tekan(self: any, elemen: string, peran: string, kini: number): (st
 	r.skill = coba
 	table.insert(r.elemen, elemen)
 	r.cepat = false
-	r.keluar = math.max(kini + A.JENDELA, r.mulai + A.CAST_MIN[#r.elemen])
+	r.keluar = math.max(kini + (if berdiri(kunci) then A.SEGERA else A.JENDELA), r.mulai + A.CAST_MIN[#r.elemen])
 	return "tambah"
 end
 
@@ -59,7 +68,7 @@ end
 function Cast.tahan(self: any, kini: number): boolean
 	local r = self.racik
 	-- skill yang harus berdiri di arena tidak menunggu campuran, jadi tidak perlu ditahan
-	if not r or r.cepat or #r.elemen >= A.MAKS_ELEMEN or Data.TINGGAL[Data.SKILL[r.skill[1]].bentuk] or r.tahan == #r.elemen then
+	if not r or r.cepat or #r.elemen >= A.MAKS_ELEMEN or Data.TINGGAL[Data.SKILL[r.skill[#r.skill]].bentuk] or r.tahan == #r.elemen then
 		return false
 	end
 	r.tahan = #r.elemen
@@ -74,8 +83,8 @@ function Cast.maju(self: any, kini: number): any?
 		return nil
 	end
 	local l = r.lanjut
-	self.racik = if l then { skill = { l.kunci }, elemen = { l.elemen }, mulai = kini, keluar = kini + A.JENDELA, cepat = false } else nil
-	local lama = A.ISI_ULANG[#r.elemen]
+	self.racik = if l then Cast.mulai(l.kunci, l.elemen, kini) else nil
+	local lama = if #r.elemen == 1 then A.KELAS[Data.SKILL[r.skill[1]].kelas] else A.ISI_ULANG[#r.elemen]
 	for _, e in r.elemen do
 		self.siap[e] = kini + lama
 	end

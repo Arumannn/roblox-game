@@ -383,6 +383,10 @@ end
 function metode.SetStateEnabled(d, keadaan, ya)
 	assert(d.ClassName == "Humanoid" and tostring(keadaan.EnumType) ~= nil and type(ya) == "boolean")
 end
+function metode.ChangeState(d, keadaan)
+	assert(d.ClassName == "Humanoid" and tostring(keadaan.EnumType) ~= nil)
+	T.lompat = (T.lompat or 0) + 1
+end
 function metode.WorldToScreenPoint(d, p)
 	-- kamera sederhana: layar 873 x 393, sudut pandang tegak d.FieldOfView
 	local q = d.CFrame:PointToObjectSpace(p)

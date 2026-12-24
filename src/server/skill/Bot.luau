@@ -15,6 +15,7 @@ local MELESET = { 1, 5 } -- stud
 local HINDAR = 0.55 -- peluang menyadari jurus yang datang
 local DEKAT, JAUH = 24, 58 -- jarak yang disukai
 local TERBANG = "angin:gerak" -- belum bisa dikendalikan bot
+local KABUR = 4 -- bidikan meleset sekian kali lipat saat pandangannya tertutup uap
 
 function Bot.baru(id: number, benih: number): any
 	return setmetatable({ id = id, acak = Random.new(benih), pikir = 0, jurus = 0, putar = 1, arah = Vector3.zero, lompat = false, lihat = {} :: { [number]: boolean }, rencana = nil :: any }, Bot)
@@ -115,13 +116,22 @@ local function pilihJurus(self: any, anggota: any, jarak: number, darah: number,
 	end
 	local v = a:NextNumber()
 	-- combo: tembok lalu tebas, tornado lalu tombak, atau campuran di tangan
-	if v < 0.14 and jarak > 18 and bisa("api", "angin") then
-		return { { "api", "tahan", 0, 10 }, { "angin", "serang", 0.5 } }
-	elseif v < 0.24 and jarak < 60 and bisa("angin", "es") then
+	if v < 0.12 and jarak > 18 and bisa("api", "angin") then
+		return { { "api", "tahan", 0, 10 }, { "angin", "serang", 0.8 } }
+	elseif v < 0.19 and jarak < 60 and bisa("angin", "es") then
 		return { { "angin", "area", 0 }, { "es", "serang", 0.8 } }
-	elseif v < 0.38 and bisa("api", "es") then
+	elseif v < 0.26 and jarak > 14 and jarak < 62 and bisa("es", "api") then
+		-- dindingnya dilelehkan jadi Air Bah
+		return { { "es", "tahan", 0, 9 }, { "api", "serang", 0.8 } }
+	elseif v < 0.31 and jarak < 44 and bisa("es", "angin") then
+		return { { "es", "tahan", 0, 9 }, { "angin", "serang", 0.8 } }
+	elseif v < 0.37 and bisa("api", "angin") then
+		return { { "api", "serang", 0 }, { "angin", "serang", 0.7 } }
+	elseif v < 0.42 and jarak < 44 and bisa("es", "angin") then
+		return { { "angin", "serang", 0 }, { "es", "silang", 0.7 } }
+	elseif v < 0.47 and bisa("api", "es") then
 		return { { "api", "serang", 0 }, { "es", "serang", 0.7 } }
-	elseif v < 0.41 and bisa("api", "angin", "es") then
+	elseif v < 0.50 and bisa("api", "angin", "es") then
 		return { { "api", "serang", 0 }, { "angin", "serang", 0.6 }, { "es", "serang", 0.7 } }
 	end
 	local pilihan: { any } = {}
@@ -140,6 +150,12 @@ local function pilihJurus(self: any, anggota: any, jarak: number, darah: number,
 	tambah("angin", "tahan", if darah < 45 then 1 else 0.3)
 	tambah("api", "gerak", if jarak < 48 then 0.8 else 0)
 	tambah("es", "gerak", if jarak > 70 then 1.5 else 0.4)
+	tambah("api", "silang", if jarak < 25 then 4 else 0)
+	tambah("es", "silang", if jarak < 19 then 4 else 0)
+	tambah("angin", "silang", if jarak < 50 then 2 else 0)
+	tambah("api", "puncak", if jarak < 78 then 1.5 else 0)
+	tambah("es", "puncak", if jarak < 64 then 2 else 0)
+	tambah("angin", "puncak", if jarak < 30 then 0.6 else 0)
 	local jumlah = 0
 	for _, q in pilihan do
 		jumlah += q[2]
@@ -185,7 +201,7 @@ function Bot.langkah(self: any, ruang: any, kini: number)
 			local d = datar(bahaya.arah).Unit
 			local s = Vector3.new(-d.Z, 0, d.X)
 			self.arah = s * (if s:Dot(dari) >= 0 then 1 else -1)
-			self.lompat = bahaya.bentuk == "slash" and dari.Magnitude < 22
+			self.lompat = (bahaya.bentuk == "slash" or bahaya.bentuk == "gelombang") and dari.Magnitude < 22
 		else
 			local maju = if jarak > JAUH then 1 elseif jarak < DEKAT then -1 else 0.1
 			self.arah = satuan(satuan(ke) * maju + satuan(samping) * self.putar * 0.8)
@@ -227,7 +243,7 @@ function Bot.langkah(self: any, ruang: any, kini: number)
 			end
 		end
 	elseif kini >= self.jurus then
-		self.meleset = self.acak:NextUnitVector() * self.acak:NextNumber(MELESET[1], MELESET[2]) * Vector3.new(1, 0.2, 1)
+		self.meleset = self.acak:NextUnitVector() * self.acak:NextNumber(MELESET[1], MELESET[2]) * (if diri.status.Kabur and diri.status.Kabur.sampai > kini then KABUR else 1) * Vector3.new(1, 0.2, 1)
 		local r: any = pilihJurus(self, anggota, jarak, diri.darah, kini)
 		if r then
 			r.kapan = kini

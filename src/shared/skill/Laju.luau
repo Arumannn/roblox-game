@@ -7,7 +7,7 @@ local Laju = {}
 Laju.__index = Laju
 
 Laju.JALAN = 16
-local PASIR, LAMBAT = 11 / 16, 0.6
+local PASIR, LAMBAT, GESIT = 11 / 16, 0.6, 1.25
 local LICIN = 1.5 -- makin kecil makin lama berhenti di atas es
 local LONTAR = { laju = 46, naik = 24, lama = 0.32 }
 
@@ -54,9 +54,14 @@ function Laju.lontar(self: any, arah: Vector3, kini: number)
 	end
 end
 
+-- Dilempar ke atas: Angin Naik, Pilar Api, Taring Es. laju = stud per detik
+function Laju.angkat(self: any, laju: number)
+	self.lempar = laju
+end
+
 -- Pindah ruang atau dikembalikan server: semua dorongan berhenti
 function Laju.henti(self: any)
-	self.gerak, self.luncur = nil, nil
+	self.gerak, self.luncur, self.lempar = nil, nil, nil
 	if self.akar then
 		self.akar.AssemblyLinearVelocity = Vector3.zero
 	end
@@ -71,7 +76,7 @@ function Laju.hitungLuncur(luncur: Vector3, mau: Vector3, dt: number): Vector3
 	return luncur + (mau - luncur) * (1 - math.exp(-dt * LICIN))
 end
 
--- keadaan: { medan, beku, lambat, licin, jatuh, tarik (Vector3 atau nil) }
+-- keadaan: { medan, beku, lambat, licin, gesit, jatuh, tarik (Vector3 atau nil) }
 function Laju.maju(self: any, akar: BasePart?, h: Humanoid?, kini: number, keadaan: any)
 	local dt = math.clamp(kini - self.lalu, 0, 0.1)
 	self.lalu = kini
@@ -99,9 +104,18 @@ function Laju.maju(self: any, akar: BasePart?, h: Humanoid?, kini: number, keada
 		akar.AssemblyLinearVelocity *= 0.35
 	end
 
+	if self.lempar then
+		if not (g and g.bebas) then
+			local v = akar.AssemblyLinearVelocity
+			h:ChangeState(Enum.HumanoidStateType.Freefall)
+			akar.AssemblyLinearVelocity = Vector3.new(v.X, self.lempar, v.Z)
+		end
+		self.lempar = nil
+	end
+
 	local diTanah = h.FloorMaterial ~= Enum.Material.Air
 	local bidang = if diTanah then keadaan.medan.bidang(akar.Position) else nil
-	local laju = if mati then 0 else Laju.JALAN * (if bidang == "pasir" then PASIR else 1) * (if keadaan.lambat then LAMBAT else 1)
+	local laju = if mati then 0 else Laju.JALAN * (if bidang == "pasir" then PASIR else 1) * (if keadaan.lambat then LAMBAT else 1) * (if keadaan.gesit then GESIT else 1)
 	if h.WalkSpeed ~= laju then
 		h.WalkSpeed = laju
 	end

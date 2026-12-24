@@ -32,6 +32,7 @@ function Dunia.baru(medan: any): any
 		sasaran = {} :: { any },
 		panah = {} :: { any },
 		pemain = {} :: { [number]: Vector3 },
+		gema = {} :: { [number]: number }, -- tenaga tiap petarung dari combonya
 		nomor = 0,
 		kabar = {} :: { Kabar },
 	}, Dunia)
@@ -39,6 +40,14 @@ end
 
 function Dunia.kirim(self: any, k: Kabar)
 	table.insert(self.kabar, k)
+end
+
+-- Gema: terisi tiap combo keluar, nanti dipakai membayar mantra Bintang dan racikan empat atau lima elemen
+function Dunia.isiGema(self: any, id: number, tambah: number)
+	if self.gema[id] then
+		self.gema[id] = math.clamp(self.gema[id] + tambah, 0, ATURAN.GEMA.maks)
+		self:kirim({ j = "gema", s = id, n = self.gema[id] })
+	end
 end
 
 function Dunia.ambilKabar(self: any): { Kabar }
@@ -66,6 +75,7 @@ function Dunia.tambahPetarung(self: any, id: number, tim: string, bangkit: boole
 	local s = self:tambahSasaran({ id = id, jenis = "petarung", x = self.medan.asal.X, z = self.medan.asal.Z, r = P.R, tinggi = P.TINGGI, darah = P.DARAH })
 	s.petarung, s.bangkit = true, bangkit
 	self.tim[id] = tim
+	self.gema[id] = 0
 	return s
 end
 
@@ -86,12 +96,12 @@ function Dunia.buangPetarung(self: any, id: number, kini: number)
 			break
 		end
 	end
-	self.tim[id] = nil
+	self.tim[id], self.gema[id] = nil, nil
 end
 
 -- Penuh lagi untuk ronde baru
 function Dunia.segar(self: any, s: any)
-	s.jatuh, s.darah, s.status, s.kebal, s.terakhir = nil, s.maks, {}, 0, -99
+	s.jatuh, s.darah, s.status, s.kebal, s.terakhir, s.sabit, s.perisai = nil, s.maks, {}, 0, -99, nil, nil
 	self:kirim({ j = "bangun", s = s.id, x = s.x, z = s.z })
 end
 
@@ -142,6 +152,13 @@ function Dunia.beriStatus(self: any, s: any, daftar: { { any } }, kini: number):
 	local dapat = {}
 	for _, st in daftar do
 		local nama, lama, kuat = st[1], st[2], st[3] or 0
+		if nama == "Terangkat" then
+			-- tidak bisa dilempar terus-menerus
+			if kini < (s.kebalAngkat or 0) then
+				continue
+			end
+			s.kebalAngkat, s.lompat, s.lemparan = kini + 1.2, kuat, (s.lemparan or 0) + 1
+		end
 		if KONTROL[nama] then
 			if kini < s.kebal then
 				continue
@@ -171,6 +188,16 @@ function Dunia.kenakan(self: any, s: any, luka: number, status: { { any } }, kin
 	if luka > 0 and aktif(s, "Retak", kini) then
 		luka *= ATURAN.RETAK
 	end
+	local p1 = s.perisai
+	if p1 and luka > 0 and kini < p1.sampai then
+		local tahan = math.min(p1.sisa, luka)
+		p1.sisa -= tahan
+		luka -= tahan
+		if p1.sisa <= 0 then
+			s.perisai, s.status.Perisai = nil, nil
+			self:kirim({ j = "perisai", s = s.id, n = 0 })
+		end
+	end
 	luka = math.floor(luka * 10 + 0.5) / 10
 	local dapat = self:beriStatus(s, status, kini)
 	if luka <= 0 and #dapat == 0 then
@@ -183,16 +210,18 @@ function Dunia.kenakan(self: any, s: any, luka: number, status: { { any } }, kin
 	if p > 1e-3 then
 		ax, az = ax / p, az / p
 	end
-	local dorong = 0
+	local dorong, naik = 0, nil
 	for _, nama in dapat do
 		if nama == "Terpental" then
 			dorong = 26
+		elseif nama == "Terangkat" then
+			naik = s.lompat
 		end
 	end
 	if dorong > 0 then
 		s.vx, s.vz = ax * dorong, az * dorong
 	end
-	self:kirim({ j = "kena", s = s.id, l = luka, h = s.darah, st = dapat, e = e and e.id, x = ax, z = az })
+	self:kirim({ j = "kena", s = s.id, l = luka, h = s.darah, st = dapat, e = e and e.id, x = ax, z = az, y = naik })
 	if s.darah <= 0 then
 		s.jatuh = kini
 		s.status = {}
@@ -335,14 +364,14 @@ function Dunia.pasang(self: any, hasil: any, pemilik: number, asal: Vector3, ara
 	self.jurus[e.id] = e
 	table.insert(self.urut, e)
 	self:kirim(kabarLahir(e))
-	-- terlalu banyak jurus: yang paling lama milik pemain ini padam
+	-- terlalu banyak benda berdiri: yang paling lama milik pemain ini padam
 	local punya = {}
 	for _, x in self.urut do
-		if x.pemilik == pemilik and not x.abadi then
+		if x.pemilik == pemilik and not x.abadi and Data.TINGGAL[x.bentuk] then
 			table.insert(punya, x)
 		end
 	end
-	if #punya > ATURAN.MAKS_AKTIF then
+	if #punya > ATURAN.MAKS_BERDIRI then
 		self:padam(punya[1], kini, "penuh")
 	end
 	return e
@@ -378,6 +407,14 @@ function Dunia.ledakan(self: any, e: any, p: Vector3, luka: number, status: { { 
 	end
 end
 
+-- Status baik atau lemparan tanpa luka, untuk kawan juga
+function Dunia.bantu(self: any, s: any, status: { any }, kini: number)
+	local dapat = self:beriStatus(s, { status }, kini)
+	if #dapat > 0 then
+		self:kirim({ j = "kena", s = s.id, l = 0, h = s.darah, st = dapat, x = 0, z = 0, y = if status[1] == "Terangkat" then s.lompat else nil, d = status[2] })
+	end
+end
+
 -- Pemain melepas jurus. asal = letak badannya di server, tuju = titik bidik yang sudah diperiksa.
 function Dunia.lepas(self: any, hasil: any, pemilik: number, asal: Vector3, tuju: Vector3, hadap: Vector3, kini: number): any
 	local a, b = hasil.angka, hasil.bentuk
@@ -396,6 +433,10 @@ function Dunia.lepas(self: any, hasil: any, pemilik: number, asal: Vector3, tuju
 		arah = if ke.Magnitude > 3 and ke:Dot(arah) > 0 then ke.Unit else arah
 	elseif b == "terjang" then
 		mulai = asal
+	elseif b == "kipas" then
+		mulai = asal + arah
+	elseif b == "gelombang" then
+		mulai = asal + arah * 3
 	else
 		local dekat = if b == "tornado" then 7 elseif b == "tembok" then math.min(6, a.jarak) else 0
 		local d = if b == "tornado" then dekat else math.clamp(jauh, dekat, a.jarak)
@@ -404,10 +445,23 @@ function Dunia.lepas(self: any, hasil: any, pemilik: number, asal: Vector3, tuju
 		local q = self.medan.batasi(Vector3.new(x, 0, z), if b == "tornado" then a.r * 0.5 else 3)
 		mulai = Vector3.new(q.X, self.tinggi(q.X, q.Z), q.Z)
 	end
-	if b == "slash" then
+	if b == "slash" or b == "gelombang" then
 		mulai = Vector3.new(mulai.X, self.tinggi(mulai.X, mulai.Z), mulai.Z)
 	end
 	local e = self:pasang(hasil, pemilik, mulai, arah, kini)
+	local gema = ATURAN.GEMA.racik[#hasil.elemen]
+	if gema then
+		self:isiGema(pemilik, gema)
+	end
+	local diri = self:cari(pemilik)
+	if diri and a.perisai then
+		diri.perisai = { sisa = a.perisai[1], sampai = kini + a.perisai[2] }
+		diri.status.Perisai = { sampai = kini + a.perisai[2], kuat = 0 }
+		self:kirim({ j = "perisai", s = pemilik, n = a.perisai[1], u = kini + a.perisai[2] })
+	end
+	if diri and a.gesit then
+		self:bantu(diri, { "Gesit", a.gesit }, kini)
+	end
 	if hasil.kode == "api:gerak" then
 		-- ledakannya di kaki, bukan di ujung
 		self:ledakan(e, mulai, a.luka, a.status, a.ledak, kini)
@@ -439,7 +493,11 @@ local function temu(self: any, e: any, p: Vector3, kini: number): boolean
 		if not q.abadi and q.id > e.id then
 			continue
 		end
-		local hasil = if q.abadi then Racik.temu(e.hasil, q.hasil) else Racik.temu(q.hasil, e.hasil)
+		-- benda lawan yang baru berdiri masih bersegel, jadi belum bisa dicuri
+		if not q.abadi and q.pemilik ~= e.pemilik and self.tim[q.pemilik] ~= self.tim[e.pemilik] and (kini - q.mulai < ATURAN.SEGEL and Racik.berdiri(q.hasil) or kini - e.mulai < ATURAN.SEGEL and Racik.berdiri(e.hasil) and not Racik.berdiri(q.hasil)) then
+			continue
+		end
+		local hasil, qBerdiri = Racik.temu(q.hasil, e.hasil)
 		if not hasil then
 			continue
 		end
@@ -449,24 +507,42 @@ local function temu(self: any, e: any, p: Vector3, kini: number): boolean
 		if Lintas.jarak(ruas, lain) > ruas[5] + lain[5] then
 			continue
 		end
-		-- letak dan arah ikut jurus yang bentuknya dipakai; kalau bentuknya baru, ikut yang bergerak
-		local induk = if e.bentuk == hasil.bentuk then e elseif q.bentuk == hasil.bentuk then q elseif Data.BERGERAK[e.bentuk] then e elseif Data.BERGERAK[q.bentuk] then q else e
-		local tempat = if induk == e then p else pq
-		local arah = induk.arah
-		if hasil.bentuk ~= "bola" then
-			arah = Vector3.new(arah.X, 0, arah.Z).Unit
-			if hasil.bentuk ~= "terjang" then
-				tempat = Vector3.new(tempat.X, self.tinggi(tempat.X, tempat.Z), tempat.Z)
+		-- pemicunya memberi arah dan pemilik; letaknya di benda yang berdiri, kecuali yang tersapu dari titik temunya
+		local berdiri, kena = if qBerdiri then q else e, if qBerdiri then e else q
+		local pb, pk = if qBerdiri then pq else p, if qBerdiri then p else pq
+		local tornado = if berdiri.bentuk == "tornado" then pb elseif kena.bentuk == "tornado" then pk else nil
+		local tempat = if hasil.bentuk == "tornado" and tornado then tornado elseif hasil.bentuk == "lantai" then pb else pk
+		local arah = Vector3.new(kena.arah.X, 0, kena.arah.Z)
+		arah = if arah.Magnitude > 1e-3 then arah.Unit else Vector3.new(0, 0, -1)
+		if hasil.bentuk == "kipas" or hasil.bentuk == "gelombang" then
+			-- seluruh bendanya yang tersapu, jadi mulai dari tengahnya
+			tempat = pb
+		end
+		if hasil.bentuk == "tornado" and berdiri.bentuk == "tornado" then
+			arah = berdiri.arah
+		end
+		if hasil.bentuk == "terjang" then
+			tempat = self.pemain[kena.pemilik] or tempat
+		else
+			tempat = Vector3.new(tempat.X, self.tinggi(tempat.X, tempat.Z), tempat.Z)
+			if hasil.bentuk == "kipas" then
+				tempat += Vector3.new(0, 3, 0)
 			end
 		end
 		self:hapus(e)
+		local gema = if #hasil.elemen == 2 then ATURAN.GEMA.arena else ATURAN.GEMA.racik[3]
+		self:isiGema(kena.pemilik, gema)
 		if q.abadi then
 			-- api unggun tidak ikut habis, tapi satu jurus hanya sekali memakainya
-			local baru = self:pasang(hasil, e.pemilik, tempat, arah, kini, { e.id, q.id })
+			local baru = self:pasang(hasil, kena.pemilik, tempat, arah, kini, { q.id, e.id })
 			q.dipakai[baru.id] = true
 		else
 			self:hapus(q)
-			self:pasang(hasil, e.pemilik, tempat, arah, kini, { q.id, e.id }, if q.pemilik ~= e.pemilik then q.pemilik else nil)
+			local lain = if berdiri.pemilik ~= kena.pemilik then berdiri.pemilik else nil
+			if lain and self.tim[lain] == self.tim[kena.pemilik] then
+				self:isiGema(lain, gema) -- combo berdua mengisi dua-duanya
+			end
+			self:pasang(hasil, kena.pemilik, tempat, arah, kini, { q.id, e.id }, lain)
 		end
 		return true
 	end
@@ -485,7 +561,7 @@ end
 
 local function langkahBola(self: any, e: any, p: Vector3, kini: number, keluar: boolean): boolean
 	local a = e.angka
-	local pecah = keluar or p.Y >= self.medan.atap or p.Y - math.min(0.5, a.r * 0.5) <= self.tinggi(p.X, p.Z) or kenaPenghalang(self, p, a.r)
+	local pecah = keluar or p.Y >= self.medan.atap or (not a.guling and p.Y - math.min(0.5, a.r * 0.5) <= self.tinggi(p.X, p.Z)) or kenaPenghalang(self, p, a.r)
 	if not pecah then
 		for _, s in self.sasaran do
 			local dasar = if s.petarung then s.y else self.tinggi(s.x, s.z)
@@ -521,6 +597,109 @@ local function sapu(self: any, e: any, p: Vector3, kini: number, ulang: number?)
 	end
 end
 
+-- Muka kipas yang maju dari satu titik: tiap sasaran di dalam sudutnya kena sekali, saat mukanya sampai
+local function kipas(self: any, e: any, kini: number)
+	local a = e.angka
+	local depan = math.min(a.jarak, a.laju * (kini - e.mulai))
+	local arah = Vector3.new(e.arah.X, 0, e.arah.Z).Unit
+	for _, s in self.sasaran do
+		if e.kena[s.id] or not musuh(self, e, s) or bedaTinggi(s, e.asal) > a.tinggi then
+			continue
+		end
+		local ke = Vector3.new(s.x - e.asal.X, 0, s.z - e.asal.Z)
+		local d = ke.Magnitude
+		if d - s.r > depan then
+			continue
+		end
+		local miring = if d < 0.1 then 0 else math.deg(math.acos(math.clamp(ke:Dot(arah) / d, -1, 1)))
+		if miring <= a.sudut + math.deg(math.asin(math.min(1, s.r / math.max(d, s.r)))) or d < s.r + 1.5 then
+			e.kena[s.id] = kini
+			local u = math.clamp(d / a.jarak, 0, 1)
+			local luka = if a.ujung then a.luka * (if u > 0.55 then a.ujung else 1) elseif a.dekat then a.luka * (1 - (1 - a.dekat) * u) else a.luka
+			local status = a.status
+			if e.hasil.kode == "es:silang" then
+				local n = Data.SABIT_BEKU
+				s.sabit = if s.sabit and kini < s.sabit.sampai then { n = s.sabit.n + 1, sampai = kini + n[2] } else { n = 1, sampai = kini + n[2] }
+				if s.sabit.n >= n[1] then
+					s.sabit, status = nil, { { "Beku", 1.2 } }
+				end
+			end
+			self:kenakan(s, luka, status, kini, e, if d > 0.1 then ke.X else arah.X, if d > 0.1 then ke.Z else arah.Z)
+		end
+	end
+end
+
+-- Tembok racikan yang mengubah jurus yang melewatinya
+local function lewat(self: any, e: any, p: Vector3, kini: number)
+	if e.dilewat or #e.hasil.elemen > 1 then
+		return
+	end
+	for _, q in self.urut do
+		local a = q.angka
+		if (a.cermin or a.tirai) and Lintas.jarak(Lintas.ruas(e.bentuk, e.angka, p, e.arah), Lintas.ruas("tembok", a, q.asal, q.arah)) < 1.6 then
+			local sekutu = q.pemilik == e.pemilik or self.tim[q.pemilik] == self.tim[e.pemilik]
+			if a.cermin and sekutu then
+				-- Cermin Suhu: peluru sendiri dan teman ikut membakar sekaligus melambatkan
+				local b = table.clone(e.angka)
+				b.status = table.clone(b.status)
+				table.insert(b.status, { "Terbakar", 3, 1 })
+				table.insert(b.status, { "Lambat", 1.5 })
+				e.angka, e.dilewat = b, true
+				self:kirim({ j = "cermin", id = e.id, a = p })
+			elseif a.tirai and not sekutu then
+				-- Tirai Salju: peluru lawan melambat
+				local b = table.clone(e.angka)
+				b.laju *= 0.4
+				local sisa = math.max(0, e.habis - kini)
+				e.angka, e.dilewat, e.asal, e.mulai, e.habis = b, true, p, kini, kini + sisa / 0.4
+				self:kirim({ j = "belok", id = e.id, a = p, d = e.arah, t = kini, l = b.laju })
+			end
+			return
+		end
+	end
+end
+
+-- Berbelok pelan ke lawan terdekat di depannya. HP diberi tahu beberapa kali per detik.
+local function kejar(self: any, e: any, p: Vector3, dt: number, kini: number)
+	local arah = Vector3.new(e.arah.X, 0, e.arah.Z).Unit
+	local pilih, dekat = nil, 70
+	for _, s in self.sasaran do
+		if musuh(self, e, s) then
+			local ke = Vector3.new(s.x - p.X, 0, s.z - p.Z)
+			if ke.Magnitude < dekat and ke.Magnitude > 0.5 and ke.Unit:Dot(arah) > 0.4 then
+				pilih, dekat = ke.Unit, ke.Magnitude
+			end
+		end
+	end
+	if not pilih then
+		return
+	end
+	local beda = math.atan2(arah.X * pilih.Z - arah.Z * pilih.X, arah:Dot(pilih))
+	local putar = math.clamp(beda, -e.angka.kejar * dt, e.angka.kejar * dt)
+	local c, s = math.cos(putar), math.sin(putar)
+	e.arah = Vector3.new(arah.X * c - arah.Z * s, 0, arah.X * s + arah.Z * c)
+	e.asal, e.mulai = p, kini
+	e.belok = (e.belok or 0) + math.abs(putar)
+	if e.belok > 0.05 and kini - (e.lapor or 0) > 0.15 then
+		e.belok, e.lapor = 0, kini
+		self:kirim({ j = "belok", id = e.id, a = p, d = e.arah, t = kini })
+	end
+end
+
+-- Yang masuk dilempar ke atas: lawan, kawan, dan pemiliknya sendiri
+local function lempar(self: any, e: any, p: Vector3, kini: number)
+	local a = e.angka
+	if kini - e.mulai < a.tunda then
+		return
+	end
+	for _, s in self.sasaran do
+		if not s.jatuh and (not e.kena[s.id] or kini - e.kena[s.id] > 1.3) and bedaTinggi(s, p) < 4 and (s.x - p.X) ^ 2 + (s.z - p.Z) ^ 2 <= a.r * a.r then
+			e.kena[s.id] = kini
+			self:bantu(s, { "Terangkat", 0.9, a.angkat }, kini)
+		end
+	end
+end
+
 local function detak(self: any, e: any, p: Vector3, kini: number)
 	local a = e.angka
 	local d = a.detak
@@ -528,8 +707,12 @@ local function detak(self: any, e: any, p: Vector3, kini: number)
 	while d and e.detakKe < d[3] and umur >= (e.detakKe + 0.5) * d[1] do
 		e.detakKe += 1
 		for _, s in self.sasaran do
-			if musuh(self, e, s) and bedaTinggi(s, p) <= (a.tinggi or 9) and (s.x - p.X) ^ 2 + (s.z - p.Z) ^ 2 <= (a.r + s.r) ^ 2 then
-				self:kenakan(s, d[2], a.status, kini, e, p.X - s.x, p.Z - s.z)
+			if musuh(self, e, s) and bedaTinggi(s, p) <= (a.tinggi or 9) and (s.x - p.X) ^ 2 + (s.z - p.Z) ^ 2 <= (Lintas.jari(a, kini - e.mulai) + s.r) ^ 2 then
+				local status = a.status
+				if a.musim then
+					status = { if e.detakKe % 2 == 1 then { "Terbakar", 1, 1 } else { "Lambat", 1.2 } }
+				end
+				self:kenakan(s, d[2], status, kini, e, p.X - s.x, p.Z - s.z)
 			end
 		end
 	end
@@ -559,7 +742,10 @@ local function majuJurus(self: any, e: any, dt: number, kini: number)
 	if e.abadi then
 		return
 	end
-	if b == "slash" or b == "bola" then
+	if b == "slash" or b == "bola" or b == "gelombang" then
+		if a.pulang and not e.balik and kini - e.mulai >= a.jarak / a.laju then
+			e.balik, e.kena = true, {} -- tebasan pulangnya melukai lagi
+		end
 		local n = math.max(1, math.ceil(a.laju * dt / LANGKAH))
 		for i = 1, n do
 			local t = kini - dt * (1 - i / n)
@@ -570,13 +756,17 @@ local function majuJurus(self: any, e: any, dt: number, kini: number)
 			if temu(self, e, p, kini) then
 				return
 			end
+			lewat(self, e, p, t)
 			if b == "bola" then
 				if langkahBola(self, e, p, kini, keluar) then
 					return
 				end
+				if a.kejar then
+					kejar(self, e, p, dt / n, t)
+				end
 			else
 				sapu(self, e, p, kini)
-				if keluar then
+				if (keluar and not a.pulang) or (b == "gelombang" and kenaPenghalang(self, p + Vector3.new(0, 1, 0), 2)) then
 					self:padam(e, kini, "selesai", p)
 					return
 				end
@@ -587,18 +777,39 @@ local function majuJurus(self: any, e: any, dt: number, kini: number)
 		if temu(self, e, p, kini) then
 			return
 		end
-		if b == "terjang" then
+		if b == "kipas" then
+			kipas(self, e, kini)
+		elseif b == "terjang" then
 			if e.hasil.kode ~= "api:gerak" and a.luka > 0 then
 				sapu(self, e, p, kini)
+			end
+			local j = a.jatuhkan
+			if j and kini - e.mulai >= (e.detakKe + 1) * j[1] then
+				-- bara jatuh di bawah yang terbang
+				e.detakKe += 1
+				local q = Vector3.new(p.X, self.tinggi(p.X, p.Z), p.Z)
+				self:ledakan(e, q, j[2], a.status, j[3], kini)
+				self:kirim({ j = "bara", id = e.id, a = q })
 			end
 		elseif b == "tembok" then
 			if kini - e.mulai >= 0.25 then
 				-- combo cukup sekali, tembok biasa melukai lagi kalau sasarannya masih di situ
 				sapu(self, e, p, kini, if #e.hasil.elemen > 1 then nil else 1.5)
 			end
+			if a.kawan then
+				local r = Lintas.ruas("tembok", a, p, e.arah)
+				for _, s in self.sasaran do
+					if s.petarung and not s.jatuh and not musuh(self, e, s) and kini - (e.kena[s.id] or -9) > 2 and Lintas.titikRuas(s.x, s.z, r[1], r[2], r[3], r[4]) < s.r + 1 then
+						e.kena[s.id] = kini
+						self:bantu(s, a.kawan, kini)
+					end
+				end
+			end
 		else
 			if b == "tornado" then
 				tarik(self, e, p, dt, kini)
+			elseif a.angkat then
+				lempar(self, e, p, kini)
 			elseif a.luka > 0 and not e.muncul and kini - e.mulai >= (a.tunda or 0) then
 				e.muncul = true
 				self:ledakan(e, p, a.luka, a.status, a.r, kini)

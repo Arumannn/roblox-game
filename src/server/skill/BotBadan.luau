@@ -134,6 +134,10 @@ function BotBadan.langkah(self: any, ruang: any, kini: number)
 		self.laju:lontar(Vector3.new(s.vx, 0, s.vz), kini)
 		s.vx, s.vz = 0, 0
 	end
+	if s.lemparan and s.lemparan ~= self.lemparan then
+		self.lemparan = s.lemparan
+		self.laju:angkat(s.lompat)
+	end
 	local tarik: Vector3? = nil
 	for _, e in dunia.urut do
 		if e.pemilik == self.id and e.bentuk == "terjang" and e.id > self.jurus then
@@ -148,7 +152,7 @@ function BotBadan.langkah(self: any, ruang: any, kini: number)
 	self.laju.boleh = not ruang.laga or ruang.laga.fase ~= "siap"
 	self.laju:menghadap(if a.cast.racik and a.tuju then a.tuju - p else nil)
 	self.laju:maju(self.akar, self.h, kini, {
-		medan = ruang.medan, beku = punya("Beku"), lambat = punya("Lambat"), licin = punya("Licin"), jatuh = s.jatuh ~= nil, tarik = tarik,
+		medan = ruang.medan, beku = punya("Beku"), lambat = punya("Lambat"), licin = punya("Licin"), gesit = punya("Gesit"), jatuh = s.jatuh ~= nil, tarik = tarik,
 	})
 	animasikan(self)
 end

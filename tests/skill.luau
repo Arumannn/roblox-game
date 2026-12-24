@@ -32,74 +32,122 @@ do
 		assert(Racik.dariKode(kunci).kode == kunci)
 		n += 1
 	end
-	cek("12 skill dasar", n == 12, n)
-	local pasang = 0
-	for _, a in Data.ELEMEN do
-		for _, b in Data.ELEMEN do
-			for _, p in Data.PERAN do
-				for _, q in Data.PERAN do
-					if a ~= b then
-						local h = Racik.hasil({ Data.kunci(a, p), Data.kunci(b, q) })
-						assert(h, a .. p .. b .. q)
-						local balik = Racik.dariKode(h.kode)
-						assert(balik.nama == h.nama and balik.bentuk == h.bentuk, "kode bolak-balik " .. h.kode)
-						pasang += 1
-					end
-				end
-			end
-		end
-	end
-	cek("semua 96 pasangan skill punya combo", pasang == 96, pasang)
-	cek("Tembok Api + Slash Angin = Slash Api", Racik.hasil({ "api:tahan", "angin:serang" }).nama == "Slash Api")
-	cek("bentuk dari skill bergerak pertama", Racik.hasil({ "es:tahan", "angin:area" }).nama == "Tornado Beku")
-	local h = {}
-	for _, u in { { "api:serang", "angin:serang", "es:serang" }, { "es:tahan", "api:area", "angin:area" }, { "angin:gerak", "es:gerak", "api:gerak" } } do
-		table.insert(h, Racik.hasil(u).nama)
-	end
-	cek("tiga elemen selalu satu jurus", h[1] == "Tornado Aurora" and h[2] == h[1] and h[3] == h[1], table.concat(h, ","))
-	cek("elemen sama tidak bergabung", Racik.temu(Racik.dasar("api:tahan"), Racik.dasar("api:serang")) == nil)
-	-- luka combo dua elemen
+	cek("18 skill dasar: enam simbol di tiga elemen", n == #Data.ELEMEN * #Data.PERAN and n == 18, n)
+
+	-- nama tiap pertemuan di arena menurut rancangan
+	local harap = {
+		{ "api:tahan", "angin:serang", "Slash Api" }, { "api:tahan", "angin:silang", "Slash Api" }, { "api:tahan", "angin:area", "Tornado Api" },
+		{ "api:tahan", "es:area", "Kabut Panas" }, { "api:puncak", "es:puncak", "Kabut Panas" }, { "angin:area", "api:serang", "Tornado Api" },
+		{ "angin:area", "es:serang", "Tornado Beku" }, { "es:tahan", "api:serang", "Air Bah" }, { "es:tahan", "api:silang", "Air Bah" },
+		{ "es:tahan", "angin:serang", "Slash Serpihan" }, { "es:tahan", "angin:area", "Tornado Beku" }, { "api:area", "angin:gerak", "Terjang Api" },
+	}
 	local salah = {}
-	for _, bentuk in { "slash", "bola", "tornado", "tembok", "lantai", "terjang" } do
-		for _, e in { { "api", "angin" }, { "api", "es" }, { "angin", "es" } } do
-			local c = Racik.combo(bentuk, e)
-			if c then
-				local a = c.angka
-				local total = a.luka + (a.akhir or 0) + (if a.detak then a.detak[2] * a.detak[3] else 0)
-				if table.find(e, "api") then
-					for _, s in a.status do
-						if s[1] == "Terbakar" then
-							total += s[2] * (s[3] or 0)
-						end
+	for _, h in harap do
+		local x = Racik.temu(Racik.dasar(h[1]), Racik.dasar(h[2]))
+		if not x or x.nama ~= h[3] then
+			table.insert(salah, `{h[1]} kena {h[2]} = {x and x.nama}`)
+		end
+	end
+	cek("combo arena sesuai rancangan", #salah == 0, table.concat(salah, "; "))
+
+	-- setiap benda berdiri yang dikenai elemen lain menghasilkan sesuatu, dan kodenya bisa dibaca HP
+	local jumlah, beda = 0, {}
+	for a, x in Data.SKILL do
+		for b, y in Data.SKILL do
+			local h, lama = Racik.temu(Racik.dasar(a), Racik.dasar(b))
+			local boleh = x.elemen ~= y.elemen and (Data.TINGGAL[x.bentuk] or Data.TINGGAL[y.bentuk])
+			if not boleh then
+				assert(not h, a .. " dan " .. b .. " seharusnya tidak bergabung")
+			elseif h then
+				local balik = Racik.dariKode(h.kode)
+				assert(balik.nama == h.nama and balik.bentuk == h.bentuk and balik.elemen[1] == h.elemen[1], h.kode)
+				assert(h.elemen[1] == (if lama then x.elemen else y.elemen), "yang berdiri selalu elemen pertama: " .. h.kode)
+				jumlah += 1
+				beda[h.nama] = true
+			else
+				-- hanya tembok yang tidak memicu
+				assert((if Data.TINGGAL[x.bentuk] and not (x.bentuk == "tornado" and y.bentuk ~= "tornado" and Data.TINGGAL[y.bentuk]) then y else x).peran == "tahan", a .. " dan " .. b)
+			end
+		end
+	end
+	local k = 0
+	for _ in beda do
+		k += 1
+	end
+	cek("semua pertemuan benda berdiri punya jurusnya", jumlah > 90 and k == 20, `{jumlah} pertemuan, {k} jurus`)
+	cek("dua yang sama-sama melesat tidak bergabung", Racik.temu(Racik.dasar("api:serang"), Racik.dasar("angin:serang")) == nil)
+	cek("elemen sama tidak bergabung", Racik.temu(Racik.dasar("api:tahan"), Racik.dasar("api:serang")) == nil)
+
+	-- simbol terakhir menentukan wujud racikan
+	local function campur(...)
+		local h = Racik.campur({ ... })
+		return h and h.nama
+	end
+	local wujud = {
+		{ "api:serang", "angin:serang", "Roda Api" }, { "angin:serang", "api:silang", "Roda Api" }, { "angin:serang", "api:tahan", "Gapura Kobar" }, { "angin:gerak", "api:area", "Hujan Percik" },
+		{ "api:serang", "angin:gerak", "Sayap Bara" }, { "api:serang", "es:serang", "Retak Suhu" }, { "es:serang", "api:tahan", "Cermin Suhu" }, { "es:serang", "api:puncak", "Dua Musim" },
+		{ "api:gerak", "es:gerak", "Langkah Kontras" }, { "angin:serang", "es:silang", "Kipas Salju" }, { "angin:serang", "es:tahan", "Tirai Salju" }, { "es:silang", "angin:area", "Pusar Salju" }, { "es:serang", "angin:gerak", "Luncur Angin" },
+	}
+	salah = {}
+	for _, w in wujud do
+		if campur(w[1], w[2]) ~= w[3] then
+			table.insert(salah, `{w[1]} lalu {w[2]} = {campur(w[1], w[2])}`)
+		end
+	end
+	cek("simbol terakhir menentukan wujud racikan", #salah == 0, table.concat(salah, "; "))
+	local sifat = {}
+	for _, p in { "serang", "tahan", "area", "gerak" } do
+		local h = Racik.campur({ "api:serang", "angin:serang", Data.kunci("es", p) })
+		assert(h.nama == "Tornado Aurora" and Racik.dariKode(h.kode).sifat == h.sifat)
+		table.insert(sifat, h.sifat)
+	end
+	cek("tiga elemen: jurusnya sama, sifatnya dari simbol terakhir", table.concat(sifat, " ") == "Tajam Terjaga Luas Lincah", table.concat(sifat, " "))
+
+	-- total luka combo setara. Yang sengaja lebih kecil: uap yang menutup pandangan dan yang membuat terbang
+	local aneh = {}
+	for a, x in Data.SKILL do
+		for b, y in Data.SKILL do
+			for _, h in { Racik.temu(Racik.dasar(a), Racik.dasar(b)) or false, x.elemen ~= y.elemen and Racik.campur({ a, b }) or false } do
+				if h and h.nama ~= "Kabut Panas" and h.nama ~= "Sayap Bara" then
+					local c = h.angka
+					local total = c.luka + (c.akhir or 0) + (if c.detak then c.detak[2] * c.detak[3] else 0)
+					for _, q in c.status do
+						total += if q[1] == "Terbakar" then q[2] * (q[3] or 0) else 0
 					end
-				end
-				if not dekat(total, 19) then
-					table.insert(salah, c.nama .. "=" .. total)
+					if not dekat(total, if string.sub(h.kode, 1, 1) == "A" then 18 else 19) then
+						aneh[h.nama] = total
+					end
 				end
 			end
 		end
 	end
-	cek("luka combo dua elemen setara (19)", #salah == 0, table.concat(salah, " "))
+	local teks = {}
+	for nama, v in aneh do
+		table.insert(teks, `{nama} {v}`)
+	end
+	cek("luka combo dua elemen setara: 18 di arena, 19 diracik", #teks == 0, table.concat(teks, ", "))
 end
 
 -- ---------- meracik dan isi ulang ----------
 do
+	local A = Data.ATURAN
 	local c = Cast.baru()
-	cek("racikan mulai", c:tekan("api", "tahan", 0) == "mulai")
+	cek("racikan mulai", c:tekan("api", "serang", 0) == "mulai")
 	cek("belum keluar sebelum jendela habis", c:maju(1.19) == nil)
-	cek("keluar sendiri kalau dibiarkan", c:maju(1.2).nama == "Tembok Api")
-	local ok, alasan = c:tekan("api", "serang", 1.3)
+	cek("keluar sendiri kalau dibiarkan", c:maju(1.2).nama == "Bola Api")
+	local ok, alasan = c:tekan("api", "tahan", 1.3)
 	cek("isi ulang ditolak", ok == nil and alasan == "isi ulang")
 	cek("elemen lain tetap siap", c:tekan("angin", "serang", 1.3) == "mulai")
 	c:batal()
-	cek("siap lagi setelah isi ulang", c:tekan("api", "serang", 1.2 + Data.ATURAN.ISI_ULANG[1]) == "mulai")
+	cek("siap lagi setelah isi ulang", c:tekan("api", "tahan", 1.2 + A.KELAS.R) == "mulai")
+	cek("yang akan berdiri keluar lebih cepat, isi ulangnya lebih lama", c:maju(5.2 + 0.69) == nil and c:maju(5.2 + A.SEGERA).nama == "Tembok Api" and dekat(c.siap.api, 5.2 + A.SEGERA + A.KELAS.S))
 
 	c = Cast.baru()
 	c:tekan("api", "serang", 0)
 	cek("elemen kedua menambah", c:tekan("es", "serang", 1.0) == "tambah")
 	cek("elemen yang sama ditolak", select(2, c:tekan("api", "serang", 1.1)) == "sudah dipakai")
 	cek("jendela diperpanjang", c:maju(2.1) == nil and c:maju(2.2).nama == "Retak Suhu")
-	cek("isi ulang combo lebih lama", dekat(c.siap.api, 2.2 + Data.ATURAN.ISI_ULANG[2]) and dekat(c.siap.es, c.siap.api))
+	cek("isi ulang racikan", dekat(c.siap.api, 2.2 + A.ISI_ULANG[2]) and dekat(c.siap.es, c.siap.api))
 
 	c = Cast.baru()
 	c:tekan("api", "serang", 0)
@@ -107,20 +155,20 @@ do
 	c:tekan("es", "serang", 0.4)
 	cek("ketuk lagi: tetap ada waktu meracik paling singkat", c:tekan("es", "serang", 0.5) == "cepat" and c:maju(1.7) == nil and c:maju(1.8).nama == "Tornado Aurora")
 
-	-- skill yang harus berdiri di arena tidak bisa dicampur di tangan
+	-- skill yang harus berdiri di arena hanya boleh jadi simbol terakhir
 	local lolos, slash = {}, {}
 	for a, x in Data.SKILL do
 		for b, y in Data.SKILL do
 			local h = x.elemen ~= y.elemen and Racik.campur({ a, b })
-			if h and (Data.TINGGAL[x.bentuk] or Data.TINGGAL[y.bentuk]) then
+			if h and Data.TINGGAL[x.bentuk] then
 				table.insert(lolos, a .. b)
-			elseif h and h.bentuk == "slash" then
+			elseif h and (h.bentuk == "slash" or string.find(h.nama, "Slash")) then
 				table.insert(slash, a .. b)
 			end
 		end
 	end
-	cek("tembok, lantai, dan tornado tidak pernah tercampur di tangan", #lolos == 0 and Racik.campur({ "api:serang", "angin:serang", "es:area" }) == nil, table.concat(lolos, " "))
-	cek("slash gabungan tidak pernah keluar langsung dari tangan, urutan mana pun", #slash == 0 and Racik.campur({ "angin:serang", "api:serang" }).nama == "Bola Kobar", table.concat(slash, " "))
+	cek("yang berdiri tidak pernah jadi bahan pertama di tangan", #lolos == 0 and Racik.campur({ "es:area", "api:serang", "angin:serang" }) == nil, table.concat(lolos, " "))
+	cek("slash gabungan tidak pernah keluar langsung dari tangan, urutan mana pun", #slash == 0, table.concat(slash, " "))
 
 	c = Cast.baru()
 	c:tekan("api", "tahan", 0)
@@ -129,7 +177,7 @@ do
 	c = Cast.baru()
 	c:tekan("angin", "serang", 0)
 	c:tekan("api", "serang", 0.2)
-	cek("begitu juga kalau temboknya yang belakangan", c:tekan("es", "tahan", 1.0) == "sambung" and c:maju(1.0).nama == "Bola Kobar" and c:maju(2.2).nama == "Dinding Es")
+	cek("tembok sebagai simbol terakhir ikut diracik", c:tekan("es", "tahan", 1.0) == "tambah" and c:maju(1.7) == nil and c:maju(1.8).sifat == "Terjaga")
 	c = Cast.baru()
 	c:tekan("api", "tahan", 0)
 	c:tekan("angin", "serang", 0.1)
@@ -138,7 +186,7 @@ end
 
 -- ---------- pemeriksa pesan ----------
 do
-	local buruk = { { nil, 1 }, { "api", 1 }, { 0, 1 }, { 4, 1 }, { 1.5, 1 }, { 0 / 0, 1 }, { math.huge, 1 }, { 1, 5 }, { 1, {} }, { true, 1 }, { -1, 1 }, { 1, nil } }
+	local buruk = { { nil, 1 }, { "api", 1 }, { 0, 1 }, { 4, 1 }, { 1.5, 1 }, { 0 / 0, 1 }, { math.huge, 1 }, { 1, 7 }, { 1, {} }, { true, 1 }, { -1, 1 }, { 1, nil } }
 	for i = 1, 12 do
 		local b = buruk[i]
 		assert(Periksa.tekan(b[1], b[2]) == nil, "lolos: " .. i)
@@ -186,7 +234,7 @@ do
 	for kunci, s in Data.SKILL do
 		local p = Panggung.baru(AKAR)
 		diam(p)
-		p:tambahPemain(1, -7, if kunci == "api:gerak" then 24 elseif s.bentuk == "terjang" and not s.bebas then 33 elseif s.bentuk == "tembok" then 32 else 48)
+		p:tambahPemain(1, -7, if kunci == "api:gerak" then 24 elseif s.bentuk == "terjang" and not s.bebas then 33 elseif s.bentuk == "tembok" then 32 elseif s.bentuk == "kipas" then 34 else 48)
 		p:tekan(1, s.elemen, s.peran, tuju(p, 2))
 		jalan(p, 1.2 + s.lama + 4.5)
 		local n = luka(p, 2)
@@ -319,7 +367,7 @@ do
 	cek("combo berdua tampil di dua HP dengan dua nama", string.find(semuaTeks(a), "Slash Api") and string.find(semuaTeks(a), "Satu") and string.find(semuaTeks(a), "Dua") and semuaTeks(a) == semuaTeks(b), semuaTeks(a) .. " / " .. semuaTeks(b))
 	U.sentuh(a, "api")
 	U.maju(0.3)
-	cek("isi ulang ditolak dan diberi tahu", string.find(a.PlayerGui.SkillTombol:GetChildren()[7].Text, "isi ulang"), a.PlayerGui.SkillTombol:GetChildren()[7].Text)
+	cek("isi ulang ditolak dan diberi tahu", string.find(a.PlayerGui.SkillTombol.Pesan.Text, "isi ulang"), a.PlayerGui.SkillTombol.Pesan.Text)
 	-- bentuk yang diimpor dengan skala dan arah lain kembali ke ukuran aslinya
 	U.maju(8)
 	local gambar = w:FindFirstChild("SkillGambar")
@@ -367,7 +415,11 @@ do
 	cek("tombol komputer 3 + E", U.hp[a].butuh ~= nil and a.PlayerGui.SkillTombol.es:FindFirstChildOfClass("UIStroke").Thickness == 4)
 	U.maju(9)
 	-- semua skill dan beberapa combo lewat tombol, termasuk siang ke malam
-	local GESER = { serang = nil, tahan = roblox.Vector2.new(-60, 5), area = roblox.Vector2.new(-45, -45), gerak = roblox.Vector2.new(0, -60) }
+	local GESER = {}
+	for i, peran in { "tahan", "puncak", "area", "silang", "gerak" } do
+		local a = math.rad(190 - (i - 1) * 30)
+		GESER[peran] = roblox.Vector2.new(math.cos(a), -math.sin(a)) * 60
+	end
 	local maks = 0
 	for i, peran in Data.PERAN do
 		for _, e in Data.ELEMEN do
