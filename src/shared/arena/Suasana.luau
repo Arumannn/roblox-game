@@ -2,7 +2,7 @@
 -- Cahaya tiap arena sepanjang hari, dan aturan bagian yang menyala: padam siang, menyala mulai senja, penuh saat malam.
 local Suasana = {}
 
-Suasana.WARNA_KILAU = { hutan = Color3.fromRGB(120, 255, 224), es = Color3.fromRGB(150, 226, 255), gurun = Color3.fromRGB(130, 255, 236) } :: { [string]: Color3 }
+Suasana.WARNA_KILAU = { hutan = Color3.fromRGB(120, 255, 224), es = Color3.fromRGB(58, 155, 255), gurun = Color3.fromRGB(130, 255, 236) } :: { [string]: Color3 }
 
 -- jenis: jam mulai menyala, jam menyala penuh, bahan siang
 local JENIS: { [string]: { any } } = {
