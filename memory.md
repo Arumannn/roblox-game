@@ -97,6 +97,7 @@ Kata-katanya ditulis seperti di chat. Jam dalam WIB.
 | 25 Des 03.27 | "Bagusin efeknya dulu", lalu "Bagusin dulu si elementalnya buat jadi keren dan indah" | Efek skill dirombak sebelum dikirim |
 | 25 Des 02.35 | "lanjutin aja dari repo tadi", lalu "Kirim ke main" | Tidak ada repo baru, arsip dan catatan masuk ke `main` |
 | 25 Des 04.14 | "harus pilih dulu element nya apa, jadi ketika gambar bintang di api dan di es itu hasilnya beda", lalu 04.16 "Oke, buat" | Mantra digambar di lingkaran kanan; dibuat versi cobanya di arena boneka |
+| 25 Des 05.02 | "harusnya Slash api itu muncul ketika ada dinding api ditembak oleh Slash angin" | Combo dengan skill yang berdiri hanya terjadi di arena, tidak di tangan |
 
 ## Yang perlu diingat
 
@@ -125,6 +126,13 @@ Kata-katanya ditulis seperti di chat. Jam dalam WIB.
 ```
 
 ## Riwayat
+
+### 25 Des 2026: Slash Api hanya lahir di arena
+- Berubah: skill yang berdiri di arena (tembok, lantai, tornado) tidak bisa lagi dicampur di tangan. Kalau digambar beruntun, yang pertama keluar secepatnya lalu yang kedua menyusul sendiri. Bentuk slash gabungan juga tidak pernah keluar dari tangan: Slash Angin + Bola Api di tangan jadi Bola Kobar. Yang tetap bisa di tangan: Bola Kobar, Bola Beku, Retak Suhu, tiga Terjang, dan Tornado Aurora dari tiga skill yang melesat.
+- Alasan: Arman melihat video mantra gambar, dan Slash Api keluar langsung dari tangan.
+- Berkas: `Racik.campur`, `src/server/skill/Cast.luau`, `Lukis`, `Kendali`, `Tokoh`, tes
+- Tes: 58 tes skill dan 26 tes gambar lulus di Lune. Belum pernah jalan di Roblox.
+- Lanjut: gabungkan ke arena luas.
 
 ### 25 Des 2026: mantra digambar dengan jari (versi coba)
 - Berubah: skill bisa dikeluarkan dengan memilih elemen lalu menggambar bentuk di lingkaran kanan: garis, segitiga, lingkaran, zigzag. Satu bentuk berarti peran yang sama di semua elemen. Combo dalam satu racikan dibuat dengan mengganti elemen lalu menggambar lagi. Bentuknya ikut muncul di lingkaran sihir di depan tokoh, jadi pemain lain melihatnya. Cara lama tetap ada lewat tombol kecil "Mantra".

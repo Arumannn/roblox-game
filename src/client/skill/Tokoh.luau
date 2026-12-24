@@ -70,7 +70,7 @@ function Tokoh.racik(self: any, id: number, k: { string }, t: number, u: number)
 	for i = #tambah + 1, #k do
 		tambah[i] = self.waktu()
 	end
-	local h = Racik.hasil(k)
+	local h = Racik.campur(k)
 	d.racik = { k = k, t = t, u = u, tambah = tambah, nama = h and Pose.nama(h.kode, h.bentuk) }
 end
 
@@ -107,7 +107,7 @@ function Tokoh.pasang(self: any)
 			d.sendi, d.cari = cariSendi(c), kini
 		end
 		local racik, jurus
-		if d.racik then
+		if d.racik and not (d.jurus and kini - d.jurus.t0 < 0.4) then -- gerak melepas jurus sebelumnya diselesaikan dulu
 			racik = { t = kini - d.racik.t, n = #d.racik.k }
 			if d.racik.nama then
 				jurus = { nama = d.racik.nama, t = kini - d.racik.u }

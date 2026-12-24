@@ -13,7 +13,7 @@ function Cast.baru(): any
 	return setmetatable({ siap = {} :: { [string]: number }, racik = nil }, Cast)
 end
 
--- Hasil: "mulai", "tambah", "cepat", atau nil dengan alasan ditolak.
+-- Hasil: "mulai", "tambah", "cepat", "sambung" (yang lama keluar dulu, yang ini menyusul), atau nil dengan alasan ditolak.
 function Cast.tekan(self: any, elemen: string, peran: string, kini: number): (string?, string?)
 	local kunci = Data.kunci(elemen, peran)
 	if not Data.SKILL[kunci] then
@@ -36,13 +36,17 @@ function Cast.tekan(self: any, elemen: string, peran: string, kini: number): (st
 		self.racik = { skill = { kunci }, elemen = { elemen }, mulai = kini, keluar = kini + A.JENDELA, cepat = false }
 		return "mulai"
 	end
-	if #r.elemen >= A.MAKS_ELEMEN then
+	if r.lanjut then
 		return nil, "penuh"
 	end
 	local coba = table.clone(r.skill)
 	table.insert(coba, kunci)
-	if not Racik.hasil(coba) then
-		return nil, "tidak ada resep"
+	if #r.elemen >= A.MAKS_ELEMEN or not Racik.campur(coba) then
+		-- tidak bisa dicampur di tangan: yang lama keluar secepatnya, lalu yang ini diracik sendiri
+		r.cepat = true
+		r.lanjut = { kunci = kunci, elemen = elemen }
+		r.keluar = math.max(kini, math.min(r.keluar, r.mulai + A.CAST_MIN[#r.elemen]))
+		return "sambung"
 	end
 	r.skill = coba
 	table.insert(r.elemen, elemen)
@@ -54,7 +58,8 @@ end
 -- Pemain memilih elemen berikutnya dan mulai menggambar: racikannya ditahan sebentar, paling banyak sekali per elemen.
 function Cast.tahan(self: any, kini: number): boolean
 	local r = self.racik
-	if not r or r.cepat or #r.elemen >= A.MAKS_ELEMEN or r.tahan == #r.elemen then
+	-- skill yang harus berdiri di arena tidak menunggu campuran, jadi tidak perlu ditahan
+	if not r or r.cepat or #r.elemen >= A.MAKS_ELEMEN or Data.TINGGAL[Data.SKILL[r.skill[1]].bentuk] or r.tahan == #r.elemen then
 		return false
 	end
 	r.tahan = #r.elemen
@@ -68,12 +73,13 @@ function Cast.maju(self: any, kini: number): any?
 	if not r or kini < r.keluar then
 		return nil
 	end
-	self.racik = nil
+	local l = r.lanjut
+	self.racik = if l then { skill = { l.kunci }, elemen = { l.elemen }, mulai = kini, keluar = kini + A.JENDELA, cepat = false } else nil
 	local lama = A.ISI_ULANG[#r.elemen]
 	for _, e in r.elemen do
 		self.siap[e] = kini + lama
 	end
-	return Racik.hasil(r.skill)
+	return Racik.campur(r.skill)
 end
 
 function Cast.batal(self: any)

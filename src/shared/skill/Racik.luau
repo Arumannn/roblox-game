@@ -164,6 +164,25 @@ function Racik.hasil(kunciSkill: { string }): Hasil?
 end
 
 -- Dua jurus bertemu di dunia. "lama" sudah lebih dulu ada. nil kalau tidak ada elemen baru atau resepnya.
+-- Digabung langsung dari tangan, dalam satu racikan. Skill yang tinggal di dunia (tembok, lantai, tornado) tidak bisa:
+-- skill itu harus berdiri dulu di arena, lalu dikenai skill lain. Bentuk slash juga hanya lahir di arena, jadi Slash Api
+-- selalu berarti Tembok Api yang ditebas Slash Angin.
+function Racik.campur(kunciSkill: { string }): Hasil?
+	if #kunciSkill == 1 then
+		return Racik.dasar(kunciSkill[1])
+	end
+	local urut, slash = {}, {}
+	for _, k in kunciSkill do
+		local s = Data.SKILL[k]
+		if not s or Data.TINGGAL[s.bentuk] then
+			return nil
+		end
+		table.insert(if s.bentuk == "slash" then slash else urut, k)
+	end
+	table.move(slash, 1, #slash, #urut + 1, urut)
+	return Racik.hasil(urut)
+end
+
 function Racik.temu(lama: Hasil, baru: Hasil): Hasil?
 	local elemen, ada = table.clone(lama.elemen), {}
 	for _, e in elemen do

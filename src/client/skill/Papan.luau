@@ -42,14 +42,14 @@ function Papan.baru(boneka: any): any
 		self.angka[i] = { a = a, p = p, t = t, sejak = -9 }
 	end
 	-- alas gelap di belakang nama combo, supaya tetap terbaca di atas cahaya jurus yang terang
-	self.alasNama = buat("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 108), Size = UDim2.fromOffset(380, 70), BackgroundColor3 = GELAP, BackgroundTransparency = 1, BorderSizePixel = 0 }, gui)
+	self.alasNama = buat("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 0), Size = UDim2.fromOffset(380, 70), BackgroundColor3 = GELAP, BackgroundTransparency = 1, BorderSizePixel = 0 }, gui)
 	buat("UICorner", { CornerRadius = UDim.new(0, 14) }, self.alasNama)
 	self.nama = buat("TextLabel", {
-		AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 112), Size = UDim2.fromOffset(420, 46), BackgroundTransparency = 1,
+		AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 2), Size = UDim2.fromOffset(420, 46), BackgroundTransparency = 1,
 		Font = Enum.Font.GothamBlack, TextSize = 34, TextColor3 = EMAS, TextStrokeTransparency = 0.25, Text = "", TextTransparency = 1,
 	}, gui)
 	self.oleh = buat("TextLabel", {
-		AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 152), Size = UDim2.fromOffset(420, 20), BackgroundTransparency = 1,
+		AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 42), Size = UDim2.fromOffset(420, 20), BackgroundTransparency = 1,
 		Font = Enum.Font.GothamMedium, TextSize = 15, TextColor3 = PUTIH, TextStrokeTransparency = 0.4, Text = "", TextTransparency = 1,
 	}, gui)
 	return self

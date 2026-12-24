@@ -300,8 +300,8 @@ do
 	buat("UISizeConstraint", { MaxSize = Vector2.new(560, 244) }, isi)
 	buat("UICorner", { CornerRadius = UDim.new(0, 12) }, isi)
 	local CARA = {
-		gambar = "<b>Cara main</b>\nPilih Api, Angin, atau Es, lalu gambar bentuknya di lingkaran kanan.\nGaris menyerang, segitiga menahan, lingkaran untuk area, zigzag untuk bergerak.\n<b>Combo:</b> pilih elemen lain lalu gambar lagi sebelum titik putihnya habis.\nAtau pasang Tembok Api dulu, lalu tebas dengan Slash Angin.\nLupa bentuknya? Ketuk gambar kecil di atas lingkaran.\n\nKetuk untuk mulai",
-		tombol = "<b>Cara main</b>\nKetuk Api, Angin, atau Es untuk menyerang.\nTahan tombolnya, geser ke pilihan, lalu lepas untuk skill lain.\n<b>Combo:</b> ketuk elemen lain sebelum lingkaran putih habis.\nAtau pasang Tembok Api dulu, lalu tebas dengan Slash Angin.\nDi komputer: 1, 2, 3, atau tahan angka lalu Q, E, R.\n\nKetuk untuk mulai",
+		gambar = "<b>Cara main</b>\nPilih Api, Angin, atau Es, lalu gambar bentuknya di lingkaran kanan.\nGaris menyerang, segitiga menahan, lingkaran untuk area, zigzag untuk bergerak.\n<b>Combo di tangan:</b> garis Api, ganti Es, garis lagi sebelum titik putihnya habis.\n<b>Combo di arena:</b> pasang Tembok Api, lalu tebas dengan Slash Angin.\nLupa bentuknya? Ketuk gambar kecil di atas lingkaran.\n\nKetuk untuk mulai",
+		tombol = "<b>Cara main</b>\nKetuk Api, Angin, atau Es untuk menyerang.\nTahan tombolnya, geser ke pilihan, lalu lepas untuk skill lain.\n<b>Combo di tangan:</b> ketuk elemen lain sebelum lingkaran putih habis.\n<b>Combo di arena:</b> pasang Tembok Api, lalu tebas dengan Slash Angin.\nDi komputer: 1, 2, 3, atau tahan angka lalu Q, E, R.\n\nKetuk untuk mulai",
 	}
 	isi.Text = CARA.gambar
 	isi.Activated:Connect(function()

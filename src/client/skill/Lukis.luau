@@ -307,17 +307,21 @@ end
 
 local function gambarKeping(self: any, r: any, jam: number)
 	local e = self.elemen
-	local gabung = r and not table.find(r.elemen, e)
+	local sambung = r and not table.find(r.elemen, e)
 	-- isinya hanya berubah kalau elemen atau racikannya berganti
-	local tanda = e .. (if gabung then table.concat(r.k, "+") else "")
+	local tanda = e .. (if sambung then table.concat(r.k, "+") else "")
 	for _, k in self.keping do
 		if self.tandaKeping ~= tanda then
 			local nama = Data.SKILL[Data.kunci(e, k.peran)].nama
-			if gabung then
+			local gabung = false
+			if sambung then
+				-- kuning kalau langsung tercampur; putih berarti keluar sendiri sesudah yang sedang diracik
 				local coba = table.clone(r.k)
 				table.insert(coba, Data.kunci(e, k.peran))
-				local h = Racik.hasil(coba)
-				nama = if h then h.nama else nama
+				local h = Racik.campur(coba)
+				if h then
+					nama, gabung = h.nama, true
+				end
 			end
 			k.nama.Text = nama
 			k.nama.TextColor3 = if gabung then EMAS else PUTIH

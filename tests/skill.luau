@@ -95,17 +95,45 @@ do
 	cek("siap lagi setelah isi ulang", c:tekan("api", "serang", 1.2 + Data.ATURAN.ISI_ULANG[1]) == "mulai")
 
 	c = Cast.baru()
-	c:tekan("api", "tahan", 0)
-	cek("elemen kedua menambah", c:tekan("angin", "serang", 1.0) == "tambah")
+	c:tekan("api", "serang", 0)
+	cek("elemen kedua menambah", c:tekan("es", "serang", 1.0) == "tambah")
 	cek("elemen yang sama ditolak", select(2, c:tekan("api", "serang", 1.1)) == "sudah dipakai")
-	cek("jendela diperpanjang", c:maju(2.1) == nil and c:maju(2.2).nama == "Slash Api")
-	cek("isi ulang combo lebih lama", dekat(c.siap.api, 2.2 + Data.ATURAN.ISI_ULANG[2]) and dekat(c.siap.angin, c.siap.api))
+	cek("jendela diperpanjang", c:maju(2.1) == nil and c:maju(2.2).nama == "Retak Suhu")
+	cek("isi ulang combo lebih lama", dekat(c.siap.api, 2.2 + Data.ATURAN.ISI_ULANG[2]) and dekat(c.siap.es, c.siap.api))
 
 	c = Cast.baru()
 	c:tekan("api", "serang", 0)
-	c:tekan("angin", "area", 0.2)
+	c:tekan("angin", "gerak", 0.2)
 	c:tekan("es", "serang", 0.4)
 	cek("ketuk lagi: tetap ada waktu meracik paling singkat", c:tekan("es", "serang", 0.5) == "cepat" and c:maju(1.7) == nil and c:maju(1.8).nama == "Tornado Aurora")
+
+	-- skill yang harus berdiri di arena tidak bisa dicampur di tangan
+	local lolos, slash = {}, {}
+	for a, x in Data.SKILL do
+		for b, y in Data.SKILL do
+			local h = x.elemen ~= y.elemen and Racik.campur({ a, b })
+			if h and (Data.TINGGAL[x.bentuk] or Data.TINGGAL[y.bentuk]) then
+				table.insert(lolos, a .. b)
+			elseif h and h.bentuk == "slash" then
+				table.insert(slash, a .. b)
+			end
+		end
+	end
+	cek("tembok, lantai, dan tornado tidak pernah tercampur di tangan", #lolos == 0 and Racik.campur({ "api:serang", "angin:serang", "es:area" }) == nil, table.concat(lolos, " "))
+	cek("slash gabungan tidak pernah keluar langsung dari tangan, urutan mana pun", #slash == 0 and Racik.campur({ "angin:serang", "api:serang" }).nama == "Bola Kobar", table.concat(slash, " "))
+
+	c = Cast.baru()
+	c:tekan("api", "tahan", 0)
+	cek("slash setelah tembok: temboknya dipasang dulu", c:tekan("angin", "serang", 0.2) == "sambung" and c:maju(0.39) == nil and c:maju(0.4).nama == "Tembok Api")
+	cek("lalu slash-nya diracik sendiri", c.racik ~= nil and c:maju(1.5) == nil and c:maju(1.6).nama == "Slash Angin" and c.racik == nil)
+	c = Cast.baru()
+	c:tekan("angin", "serang", 0)
+	c:tekan("api", "serang", 0.2)
+	cek("begitu juga kalau temboknya yang belakangan", c:tekan("es", "tahan", 1.0) == "sambung" and c:maju(1.0).nama == "Bola Kobar" and c:maju(2.2).nama == "Dinding Es")
+	c = Cast.baru()
+	c:tekan("api", "tahan", 0)
+	c:tekan("angin", "serang", 0.1)
+	cek("hanya satu yang bisa menunggu", select(2, c:tekan("es", "serang", 0.2)) == "penuh")
 end
 
 -- ---------- pemeriksa pesan ----------
@@ -221,10 +249,27 @@ do
 		end
 		return c, p
 	end
+	do
+		-- langsung dari tangan: tembok berdiri, slash menyusul, dan baru di sana jadi Slash Api
+		local p = Panggung.baru(AKAR)
+		diam(p)
+		p:tambahPemain(1, -11, 52)
+		p:tekan(1, "api", "tahan", tuju(p, 2))
+		jalan(p, 0.2)
+		p:tekan(1, "angin", "serang", tuju(p, 2))
+		jalan(p, 4)
+		local urut = {}
+		for _, k in p.semua do
+			if k[2].j == "lahir" then
+				table.insert(urut, Racik.dariKode(k[2].k).nama .. (if k[2].dari then "*" else ""))
+			end
+		end
+		cek("tembok lalu slash beruntun: Slash Api lahir di temboknya, bukan di tangan", table.concat(urut, ", ") == "Tembok Api, Slash Angin, Slash Api*", table.concat(urut, ", "))
+	end
 	local c = coba({ 1, 1 })
 	cek("sendiri: slash lewat tembok api jadi Slash Api", c and Racik.dariKode(c.k).nama == "Slash Api", c and c.k)
 	c = coba({ 1, 2 })
-	cek("berdua: tembok teman ikut bergabung, dua nama tercatat", c and Racik.dariKode(c.k).nama == "Slash Api" and ((c.p == 1 and c.q == 2) or (c.p == 2 and c.q == 1)), c and `{c.k} {c.p} {c.q}`)
+	cek("berdua: tembok teman atau lawan ikut bergabung, dua nama tercatat", c and Racik.dariKode(c.k).nama == "Slash Api" and ((c.p == 1 and c.q == 2) or (c.p == 2 and c.q == 1)), c and `{c.k} {c.p} {c.q}`)
 end
 
 -- ---------- game seutuhnya: server dan dua HP ----------

@@ -33,8 +33,8 @@ local NASKAH = {
 	{ 9.0, "kata", "Lingkaran di Api" }, { 9.3, "pilih", "api" }, { 9.9, "lukis", jempol("lingkaran", 75) }, { 9.6, "jalan", -6, 58 },
 	{ 14.0, "kata", "Lingkaran di Angin" }, { 14.3, "pilih", "angin" }, { 14.9, "lukis", jempol("lingkaran", 77) }, { 14.6, "jalan", -3, 57 },
 	{ 20.6, "kata", "Gambarnya tidak jelas: tidak keluar, dan bentuk terdekatnya diperlihatkan" }, { 21.2, "lukis", spiral() },
-	{ 24.6, "kata", "Combo: segitiga di Api, ganti Angin, lalu garis" }, { 25.0, "pilih", "api" }, { 25.5, "lukis", jempol("segitiga", 73) }, { 26.7, "pilih", "angin" }, { 27.2, "lukis", jempol("garis", 71) }, { 25.6, "jalan", -8, 58 },
-	{ 34.6, "kata", "Tiga elemen beruntun" }, { 35.0, "pilih", "api" }, { 35.4, "lukis", jempol("garis", 78) }, { 36.3, "pilih", "angin" }, { 36.7, "lukis", jempol("lingkaran", 76) }, { 37.8, "pilih", "es" }, { 38.2, "lukis", jempol("zigzag", 80) },
+	{ 24.6, "kata", "Tembok Api berdiri dulu, lalu ditebas Slash Angin" }, { 25.0, "pilih", "api" }, { 25.5, "lukis", jempol("segitiga", 73) }, { 26.7, "pilih", "angin" }, { 27.2, "lukis", jempol("garis", 71) }, { 25.6, "jalan", -8, 58 },
+	{ 34.6, "kata", "Tiga elemen beruntun" }, { 35.0, "pilih", "api" }, { 35.4, "lukis", jempol("garis", 78) }, { 36.3, "pilih", "angin" }, { 36.7, "lukis", jempol("garis", 76) }, { 37.8, "pilih", "es" }, { 38.2, "lukis", jempol("zigzag", 80) },
 	{ 47.0, "tamat" },
 }
 table.sort(NASKAH, function(a, b)

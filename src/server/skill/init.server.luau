@@ -177,6 +177,11 @@ local function langkah(t: number)
 				siap[e] = d.cast.siap[e]
 			end
 			dunia:kirim({ j = "lepas", p = player.UserId, k = hasil.kode, siap = siap })
+			local r = d.cast.racik
+			if r then
+				-- skill yang menunggu giliran mulai diracik
+				dunia:kirim({ j = "racik", p = player.UserId, k = r.skill, t = r.mulai, u = r.keluar })
+			end
 			dunia:lepas(hasil, player.UserId, akar.Position, d.tuju or (akar.Position + akar.CFrame.LookVector * 30), akar.CFrame.LookVector, t)
 		end
 	end

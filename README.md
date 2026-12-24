@@ -25,8 +25,8 @@ Tanda yang dipakai di bawah:
 | Makhluk bentuk halus | | Es ada klipnya; hutan, langit, gurun baru modelnya | Laut belum dibuat |
 | 353 model dasar dan 41 model isi khas | | Ya, gambar dan sebagian video | |
 | Siang dan malam | | Ya, di video hutan dan makhluk | |
-| 12 skill api, angin, es, dengan 16 combo dua elemen, 1 combo tiga elemen, dan 7 boneka latihan | Belum pernah dijalankan | Ya, 51 tes dan video | |
-| Mantra digambar dengan jari (4 bentuk) | Belum pernah dijalankan | Ya, 24 tes dan video. Jempolnya buatan komputer | |
+| 12 skill api, angin, es, dengan 16 combo dua elemen, 1 combo tiga elemen, dan 7 boneka latihan | Belum pernah dijalankan | Ya, 58 tes dan video | |
+| Mantra digambar dengan jari (4 bentuk) | Belum pernah dijalankan | Ya, 26 tes dan video. Jempolnya buatan komputer | |
 | 16 skill dan combo elemen lain | | | Ya, belum ada kode |
 | Dunia tanpa ujung, monster, PvP, alat, simpan data | | | Ya, belum dimulai |
 
@@ -149,7 +149,7 @@ Ada dua cara mengeluarkan skill. Tombol kecil **Mantra** di kiri atas menukarnya
 | Zigzag | Gerak | Lompatan Api | Terbang | Seluncur Es |
 
 - Arah, putaran, ukuran, dan titik mulai menggambar bebas. Satu bentuk digambar dengan satu goresan.
-- **Combo:** pilih elemen lain lalu gambar lagi sebelum titik putih di pinggir lingkaran habis. Memilih elemen baru menahan racikan 1,7 detik supaya sempat menggambar.
+- **Combo di tangan:** pilih elemen lain lalu gambar lagi sebelum titik putih di pinggir lingkaran habis. Memilih elemen baru menahan racikan 1,7 detik supaya sempat menggambar.
 - Gambar yang tidak jelas tidak mengeluarkan apa pun dan tidak kena isi ulang. Alasannya ditulis, dan bentuk terdekatnya muncul samar.
 - Lupa bentuknya: ketuk gambar kecil di atas lingkaran untuk memunculkan contohnya.
 - Bintang sudah dikenali tapi disimpan untuk mantra besar.
@@ -161,9 +161,14 @@ Ada dua cara mengeluarkan skill. Tombol kecil **Mantra** di kiri atas menukarnya
 |---|---|---|
 | Menyerang | Ketuk Api, Angin, atau Es | 1, 2, atau 3 |
 | Skill tahan, area, gerak | Tahan tombolnya, geser ke pilihan, lepas | Tahan angkanya, lalu Q, E, atau R |
-| Combo dalam satu racikan | Ketuk elemen lain sebelum 1,2 detik habis | Sama |
+| Combo di tangan | Ketuk elemen lain sebelum 1,2 detik habis | Sama |
 | Keluar lebih cepat | Ketuk lagi elemen terakhir | Sama |
-| Combo di dunia | Pasang tembok atau tornado, lalu kenai dengan elemen lain. Punya teman juga bisa | Sama |
+| Combo di arena | Pasang tembok atau tornado, lalu kenai dengan elemen lain. Punya teman juga bisa | Sama |
+
+**[PUTUSAN]** Dua jenis combo, tidak saling menggantikan:
+
+- **Di tangan:** hanya skill yang melesat, yaitu garis dan zigzag. Contohnya Bola Api + Tombak Es jadi Retak Suhu.
+- **Di arena:** tembok, lantai, dan tornado harus berdiri dulu, lalu dikenai skill lain. Slash Api hanya muncul saat Tembok Api yang berdiri ditebas Slash Angin, punya sendiri, teman, atau lawan. Kalau keduanya digambar beruntun, temboknya berdiri dulu lalu slash-nya menyusul.
 
 Arah bidikan mengikuti kamera dan membantu ke boneka terdekat. Server yang memutuskan skill, isi ulang, luka, dan combo. HP hanya mengirim pilihan elemen, bentuk, dan arah bidikan.
 

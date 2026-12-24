@@ -193,7 +193,7 @@ function Kendali.gambar(self: any)
 		if sesudah and not dalam and sisa <= 0 then
 			local coba = table.clone(sesudah.k)
 			table.insert(coba, Data.kunci(b.e, "serang"))
-			local h = Racik.hasil(coba)
+			local h = Racik.campur(coba)
 			nama = if h then h.nama else ""
 		elseif sesudah and dalam == #sesudah.elemen then
 			nama = "Ketuk lagi: keluar"

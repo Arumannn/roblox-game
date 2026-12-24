@@ -125,6 +125,10 @@ function Panggung.langkahServer(P, dt)
 		local h = q.cast:maju(P.t)
 		if h then
 			P.dunia:kirim({ j = "lepas", p = id, k = h.kode })
+			local r = q.cast.racik
+			if r then
+				P.dunia:kirim({ j = "racik", p = id, k = r.skill, t = r.mulai, u = r.keluar })
+			end
 			P.dunia:lepas(h, id, q.cf.Position, q.tuju, q.cf.LookVector, P.t)
 		end
 	end
@@ -233,8 +237,10 @@ function Panggung.pose(P, q)
 	local racik = q.racik and { t = P.tampil - q.racik.t, n = #q.racik.k }
 	local jurus = q.jurus and { nama = q.jurus.nama, t = P.tampil - q.jurus.t0 }
 	-- ancang-ancang dimulai sebelum jurus keluar, karena saat keluarnya sudah diketahui
-	if q.racik then
-		local h = P.Racik.hasil(q.racik.k)
+	if q.jurus and P.tampil - q.jurus.t0 < 0.4 then
+		racik = nil
+	elseif q.racik then
+		local h = P.Racik.campur(q.racik.k)
 		jurus = { nama = P.Pose.nama(h.kode, h.bentuk), t = P.tampil - q.racik.u }
 	end
 	return P.Pose.hitung(racik, jurus)
