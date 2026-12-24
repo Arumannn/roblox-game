@@ -219,7 +219,7 @@ do
 		assert(p.Anchored and p.Transparency == 1 and p.Size.X > 0.5)
 		assert(math.abs(p.CFrame.RightVector.Y) > 0.999, "tabung harus tegak")
 	end
-	cek("tanpa nomor aset, status jelas", string.find(statusAkhir, "belum diunggah") ~= nil, statusAkhir)
+	cek("aset tidak bisa dimuat, status jelas", string.find(statusAkhir, "gagal: ") == 1, statusAkhir)
 	Instance = Tiruan
 end
 

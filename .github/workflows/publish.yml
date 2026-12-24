@@ -25,6 +25,7 @@ jobs:
         run: |
           python3 scripts/unggah-aset.py assets/hutan
           python3 scripts/unggah-aset.py assets/skill
+          python3 scripts/unggah-aset.py assets/arena
 
       # Dijalankan juga kalau unggahan berhenti di tengah, supaya yang sudah masuk tidak diunggah dua kali.
       - name: Simpan nomor aset
@@ -32,6 +33,7 @@ jobs:
         run: |
           ./scripts/simpan-id.sh assets/hutan/id.json
           ./scripts/simpan-id.sh assets/skill/id.json
+          ./scripts/simpan-id.sh assets/arena/id.json
 
       - uses: actions/cache@v6
         id: rojo
@@ -48,6 +50,7 @@ jobs:
           printf 'return "%s"\n' "${GITHUB_SHA::7}" > src/shared/Build.luau
           python3 scripts/susun-aset.py assets/hutan susunan
           python3 scripts/susun-skill.py assets/skill susunan
+          python3 scripts/susun-arena.py assets/arena susunan
           rojo build -o game.rbxl
 
       - name: Publish ke Roblox
