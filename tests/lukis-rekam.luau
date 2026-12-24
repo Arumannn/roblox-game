@@ -42,62 +42,11 @@ table.sort(NASKAH, function(a, b)
 end)
 
 -- ---------- memotret susunan layar ----------
-local function hex(c)
-	return string.format("%02x%02x%02x", math.round(c.R * 255), math.round(c.G * 255), math.round(c.B * 255))
-end
 local function b1(n)
 	return math.floor(n * 10 + 0.5) / 10
 end
 local function b2(n)
 	return math.floor(n * 100 + 0.5) / 100
-end
-local function potret(x, pw, ph)
-	local isi = {}
-	local tata, geser = x:FindFirstChildOfClass("UIListLayout"), 0
-	local anak = x:GetChildren()
-	if tata then
-		table.sort(anak, function(p, q)
-			return (p:IsA("GuiObject") and p.LayoutOrder or 0) < (q:IsA("GuiObject") and q.LayoutOrder or 0)
-		end)
-	end
-	for _, g in anak do
-		if g:IsA("GuiObject") and g.Visible then
-			local s, p, k = g.Size, g.Position, g.AnchorPoint
-			local w, h = s.X.Scale * pw + s.X.Offset, s.Y.Scale * ph + s.Y.Offset
-			local batas = g:FindFirstChildOfClass("UISizeConstraint")
-			if batas then
-				w, h = math.min(w, batas.MaxSize.X), math.min(h, batas.MaxSize.Y)
-			end
-			local kx, ky = p.X.Scale * pw + p.X.Offset - k.X * w, p.Y.Scale * ph + p.Y.Offset - k.Y * h
-			if tata then
-				kx, ky = geser, 0
-				geser += w + tata.Padding.Offset
-			end
-			local c, st = g:FindFirstChildOfClass("UICorner"), g:FindFirstChildOfClass("UIStroke")
-			local o = { x = b1(kx), y = b1(ky), w = b1(w), h = b1(h), z = g.ZIndex, a = b2(1 - g.BackgroundTransparency), b = hex(g.BackgroundColor3) }
-			if c then
-				o.r = b1(c.CornerRadius.Scale * math.min(w, h) + c.CornerRadius.Offset)
-			end
-			if (g.Rotation or 0) ~= 0 then
-				o.p = b1(g.Rotation)
-			end
-			if st then
-				o.s = { b1(st.Thickness), hex(st.Color), b2(1 - st.Transparency) }
-			end
-			if (g:IsA("TextLabel") or g:IsA("TextButton")) and g.Text ~= "" then
-				o.t = { g.Text, b1(g.TextSize), hex(g.TextColor3), b2(1 - g.TextTransparency), g.TextWrapped }
-			end
-			if g:IsA("ImageLabel") then
-				o.i = tonumber(string.match(g.Image, "%d+$"))
-			end
-			local dalam = potret(g, w, h)
-			if #dalam > 0 then
-				o.k = dalam
-			end
-			table.insert(isi, o)
-		end
-	end
-	return isi
 end
 
 -- ---------- jalan bersama ----------
@@ -183,15 +132,7 @@ while true do
 	table.clear(lapor)
 	P:maju(1 / 30)
 	local f = Rekam.rekam(P, { { mata.X, mata.Y, mata.Z }, { lihat.X, lihat.Y, lihat.Z }, 52 }, { "", "" })
-	local layar = {}
-	for _, g in a.PlayerGui:GetChildren() do
-		if g.ClassName == "ScreenGui" and g.Name ~= "TouchGui" and g.Name ~= "TesHutan" and g.Enabled then
-			for _, o in potret(g, 873, 393 - ATAS) do
-				o.z = (o.z or 1) + g.DisplayOrder * 100
-				table.insert(layar, o)
-			end
-		end
-	end
+	local layar = Rekam.layar(a, ATAS)
 	local j = P.pemain[101]
 	f.ui = { isi = layar, kata = kata, jari = jari and { b1(jari.X), b1(jari.Y + ATAS) }, jalan = if j.kecepatan > 0 then { b2(j.jalan and (j.jalan[1].X - q.X) or 0), b2(j.jalan and (j.jalan[1].Z - q.Z) or 0) } else nil }
 	n += 1

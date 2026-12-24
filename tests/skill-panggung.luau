@@ -70,7 +70,8 @@ function Panggung.baru(akar, pilihan)
 		return q and q.cf
 	end)
 	P.boneka = M.butuh(M.client.Boneka).baru(kit, P.medan, pilihan.latihan ~= false)
-	P.Racikan = M.butuh(M.client.Racikan)
+	P.Racikan, P.Status = M.butuh(M.client.Racikan), M.butuh(M.client.efek.Status)
+	P.petarung = {} -- darah dan status petarung seperti yang diketahui HP
 	return P
 end
 
@@ -156,7 +157,16 @@ function Panggung.terima(P, kabar)
 			local h = P.Racik.dariKode(k.k)
 			q.jurus = { nama = P.Pose.nama(k.k, h.bentuk), t0 = P.tampil }
 			P.lepasTerakhir = { t = P.t, nama = h.nama, k = k.k }
+		elseif k.j == "petarung" then
+			P.petarung[k.s] = { id = k.s, darah = k.h, status = {} }
 		elseif k.s then
+			local b = P.petarung[k.s]
+			if b and (k.j == "kena" or k.j == "pulih") then
+				b.darah = k.h
+				P.Status.beri(b, k.st or {}, P.tampil)
+			elseif b and (k.j == "jatuh" or k.j == "bangun") then
+				b.darah, b.status = if k.j == "jatuh" then 0 else 100, {}
+			end
 			P.boneka:kabar(k, P.tampil)
 			if k.j == "kena" and k.l > 0 then
 				local b = P.boneka.daftar[k.s]
@@ -268,6 +278,13 @@ function Panggung.gambar(P, dt)
 	kit.pancar = {}
 	kit.kini, kit.gambar, kit.semprot, kit.lampu, kit.suara, kit.guncang = P.tampil, {}, kit.semprotNanti or {}, {}, kit.suaraNanti or {}, kit.guncangNanti or {}
 	P.boneka:gambar(P.tampil, dt)
+	for id, b in P.petarung do
+		local q = P.pemain[id]
+		if q and b.darah > 0 then
+			local p = q.cf.Position
+			P.Status.gambar(kit, b, CF.new(p - V(0, 3, 0)) * (q.cf - p), V(p.X, P.medan.tinggi(p.X, p.Z), p.Z), 0.95, P.tampil)
+		end
+	end
 	P.efek:gambar(P.tampil)
 	for _, q in P.pemain do
 		if q.racik then
@@ -281,7 +298,8 @@ function Panggung.maju(P, dt)
 	P:gerakPemain(dt)
 	local kit = P.kit
 	kit.semprot, kit.suara, kit.guncang = {}, {}, {}
-	P:terima(P:langkahServer(dt))
+	P.kabarTerakhir = P:langkahServer(dt)
+	P:terima(P.kabarTerakhir)
 	kit.semprotNanti, kit.suaraNanti, kit.guncangNanti = kit.semprot, kit.suara, kit.guncang
 	P:gambar(dt)
 end

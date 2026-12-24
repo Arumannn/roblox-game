@@ -29,10 +29,10 @@ function LagaPapan.baru(induk: Instance, saya: number, minta: (string) -> ()): a
 	self.waktu = tulisan({ AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0), Size = UDim2.new(0, 76, 1, 0), Font = Enum.Font.GothamBlack, TextSize = 19 }, atas)
 
 	-- hitung mundur dan pemenang ronde: alas gelap tipis supaya terbaca di atas cahaya jurus
-	self.tengah = buat("Frame", { Name = "Tengah", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.36), Size = UDim2.fromOffset(300, 104), BackgroundColor3 = GELAP, BackgroundTransparency = 0.45, BorderSizePixel = 0 }, gui)
+	self.tengah = buat("Frame", { Name = "Tengah", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 36), Size = UDim2.fromOffset(260, 92), BackgroundColor3 = GELAP, BackgroundTransparency = 0.45, BorderSizePixel = 0 }, gui)
 	buat("UICorner", { CornerRadius = UDim.new(0, 18) }, self.tengah)
-	self.judul = tulisan({ Position = UDim2.fromOffset(0, 10), Size = UDim2.new(1, 0, 0, 22), TextSize = 17 }, self.tengah)
-	self.besar = tulisan({ Position = UDim2.fromOffset(0, 34), Size = UDim2.new(1, 0, 0, 60), Font = Enum.Font.GothamBlack, TextSize = 50, TextColor3 = EMAS }, self.tengah)
+	self.judul = tulisan({ Position = UDim2.fromOffset(0, 8), Size = UDim2.new(1, 0, 0, 20), TextSize = 16 }, self.tengah)
+	self.besar = tulisan({ Position = UDim2.fromOffset(0, 30), Size = UDim2.new(1, 0, 0, 54), Font = Enum.Font.GothamBlack, TextSize = 46, TextColor3 = EMAS }, self.tengah)
 
 	self.hasil = buat("Frame", { Name = "Hasil", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(360, 190), BackgroundColor3 = GELAP, BackgroundTransparency = 0.12, BorderSizePixel = 0, Active = true }, gui)
 	buat("UICorner", { CornerRadius = UDim.new(0, 18) }, self.hasil)
@@ -109,13 +109,13 @@ function LagaPapan.gambar(self: any, kini: number)
 	local baru = k.f == "main" and kini < k.u - (k.l or 90) + 0.8
 	self.tengah.Visible = k.f == "siap" or k.f == "jeda" or baru
 	if k.f == "siap" then
-		self.judul.Text, self.besar.Text, self.besar.TextSize = `Ronde {k.r}`, tostring(math.clamp(detik, 1, 3)), 50
+		self.judul.Text, self.besar.Text, self.besar.TextSize = `Ronde {k.r}`, tostring(math.clamp(detik, 1, 3)), 46
 	elseif baru then
-		self.judul.Text, self.besar.Text, self.besar.TextSize = `Ronde {k.r}`, "Mulai!", 50
+		self.judul.Text, self.besar.Text, self.besar.TextSize = `Ronde {k.r}`, "Mulai!", 46
 	elseif k.f == "jeda" then
 		self.judul.Text = `Ronde {k.r} selesai`
 		self.besar.Text = if k.m == "seri" then "Seri" elseif k.m == self.tim then "Kamu menang" else `{self.namaB.Text} menang`
-		self.besar.TextSize = 32
+		self.besar.TextSize = 30
 	end
 end
 

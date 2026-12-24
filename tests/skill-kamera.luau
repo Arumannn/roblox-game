@@ -70,6 +70,14 @@ end
 local function badan(P, q)
 	local dasar = jalan(q, P.t)
 	local s, bobot = P:pose(q)
+	local sasaran = P.dunia:cari(q.id)
+	if sasaran and sasaran.jatuh then
+		-- tumbang: rebah ke belakang
+		local u = math.min(1, (P.t - sasaran.jatuh) / 0.45)
+		local c = q.cf * CF.new(0, -2.2 * u, 1.4 * u) * CF.Angles(math.rad(86) * u * u, 0, 0)
+		q = setmetatable({ cf = c }, { __index = q })
+		bobot = 0
+	end
 	-- lengan kiri kanan luwes; kaki ikut jurus hanya saat berdiri atau terjang
 	local cf = { Akar = q.cf }
 	local hasil = {}
@@ -82,7 +90,7 @@ local function badan(P, q)
 		cf[nama] = cf[induk] * CF.new(a) * d * CF.new(-b)
 	end
 	-- turunkan badan supaya kaki tetap di tanah saat lutut menekuk
-	if q.cf.Y - P.medan.tinggi(q.cf.X, q.cf.Z) < 3.3 then
+	if not (sasaran and sasaran.jatuh) and q.cf.Y - P.medan.tinggi(q.cf.X, q.cf.Z) < 3.3 then
 		local rendah = math.huge
 		for _, n in { "RightFoot", "LeftFoot" } do
 			rendah = math.min(rendah, (cf[n] * CF.new(0, -0.2, 0)).Y)
@@ -143,12 +151,20 @@ local function rekam(P, kamera, judul)
 			table.insert(f.d, { titik(P.boneka:kepala(b) - V(0, 0.4, 0)), b.darah / b.maks })
 		end
 	end
+	for id, b in P.petarung do
+		if P.dunia.tim[id] ~= P.dunia.tim[101] and P.pemain[id] and b.darah > 0 then
+			table.insert(f.d, { titik(P.pemain[id].cf.Position + V(0, 4.2, 0)), b.darah / 100 })
+		end
+	end
+	local function kepala(id)
+		local b = P.boneka.daftar[id]
+		return if b then P.boneka:kepala(b) else P.pemain[id].cf.Position + V(0, 3.4, 0)
+	end
 	for _, l in P.luka or {} do
 		local u = (P.t - l[1]) / 0.8
 		if u < 1 then
-			local b = P.boneka.daftar[l[2]]
 			local besar = l[3] >= 9
-			table.insert(f.t, { titik(P.boneka:kepala(b) + V(({ -0.9, 0.9, 0 })[_ % 3 + 1], 0.6, 0)), string.gsub(tostring(l[3]), "%.0$", ""), bulat(u), if besar then "#ffd85a" else "#ffffff" })
+			table.insert(f.t, { titik(kepala(l[2]) + V(({ -0.9, 0.9, 0 })[_ % 3 + 1], 0.6, 0)), string.gsub(tostring(l[3]), "%.0$", ""), bulat(u), if besar then "#ffd85a" else "#ffffff" })
 		end
 	end
 	table.insert(bingkai, f)
@@ -185,4 +201,74 @@ local function simpan(keluar)
 	fs.writeFile(keluar, serde.encode("json", { arena = tempat, mesh = MESH, rupa = RUPA, badan = nama, bingkai = bingkai, suara = suara, gaya = gaya, partikel = partikelSemua }))
 end
 
-return { rekam = rekam, panggung = panggung, simpan = simpan }
+-- ---------- tampilan layar HP, dibaca dari GUI tiruan ----------
+local function b1(n)
+	return math.floor(n * 10 + 0.5) / 10
+end
+local function b2(n)
+	return math.floor(n * 100 + 0.5) / 100
+end
+local function potret(x, pw, ph)
+	local isi = {}
+	local tata, geser = x:FindFirstChildOfClass("UIListLayout"), 0
+	local anak = x:GetChildren()
+	if tata then
+		table.sort(anak, function(p, q)
+			return (p:IsA("GuiObject") and p.LayoutOrder or 0) < (q:IsA("GuiObject") and q.LayoutOrder or 0)
+		end)
+	end
+	for _, g in anak do
+		if g:IsA("GuiObject") and g.Visible then
+			local s, p, k = g.Size, g.Position, g.AnchorPoint
+			local w, h = s.X.Scale * pw + s.X.Offset, s.Y.Scale * ph + s.Y.Offset
+			local batas = g:FindFirstChildOfClass("UISizeConstraint")
+			if batas then
+				w, h = math.min(w, batas.MaxSize.X), math.min(h, batas.MaxSize.Y)
+			end
+			local kx, ky = p.X.Scale * pw + p.X.Offset - k.X * w, p.Y.Scale * ph + p.Y.Offset - k.Y * h
+			if tata then
+				kx, ky = geser, 0
+				geser += w + tata.Padding.Offset
+			end
+			local c, st = g:FindFirstChildOfClass("UICorner"), g:FindFirstChildOfClass("UIStroke")
+			local o = { x = b1(kx), y = b1(ky), w = b1(w), h = b1(h), z = g.ZIndex, a = b2(1 - g.BackgroundTransparency), b = hex(g.BackgroundColor3) }
+			if c then
+				o.r = b1(c.CornerRadius.Scale * math.min(w, h) + c.CornerRadius.Offset)
+			end
+			if (g.Rotation or 0) ~= 0 then
+				o.p = b1(g.Rotation)
+			end
+			if st then
+				o.s = { b1(st.Thickness), hex(st.Color), b2(1 - st.Transparency) }
+			end
+			if (g:IsA("TextLabel") or g:IsA("TextButton")) and g.Text ~= "" then
+				o.t = { g.Text, b1(g.TextSize), hex(g.TextColor3), b2(1 - g.TextTransparency), g.TextWrapped, if g.TextXAlignment == roblox.Enum.TextXAlignment.Left then "flex-start" elseif g.TextXAlignment == roblox.Enum.TextXAlignment.Right then "flex-end" else "center" }
+			end
+			if g:IsA("ImageLabel") then
+				o.i = tonumber(string.match(g.Image, "%d+$"))
+			end
+			local dalam = potret(g, w, h)
+			if #dalam > 0 then
+				o.k = dalam
+			end
+			table.insert(isi, o)
+		end
+	end
+	return isi
+end
+
+-- layar 873 x 393; atas = tinggi pita di atas layar aman
+local function layar(player, atas)
+	local isi = {}
+	for _, g in player.PlayerGui:GetChildren() do
+		if g.ClassName == "ScreenGui" and g.Name ~= "TouchGui" and g.Enabled then
+			for _, o in potret(g, 873, 393 - atas) do
+				o.z = (o.z or 1) + g.DisplayOrder * 100
+				table.insert(isi, o)
+			end
+		end
+	end
+	return isi
+end
+
+return { rekam = rekam, panggung = panggung, simpan = simpan, layar = layar }
