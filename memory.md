@@ -30,6 +30,17 @@ Di bawah ini ditunda sampai game bertarungnya jadi:
 - Nama game.
 - Dua contoh video yang pernah ditawarkan dan belum dijawab: terbang dan black hole, serta tiga combo buatan Arman.
 
+## Arena fighting (25 Desember 2026)
+
+- Berubah: arah game jadi fighting dulu, 1 lawan 1 dan 2 lawan 2 (Arman, 02.54). Tiga arena jadi: hutan, es, gurun.
+- Berubah: arena diperluas dari radius 46 jadi 80 stud (Arman, 03.18), sekitar 10 detik jalan dari ujung ke ujung. Tiap arena punya dua panggung dengan landaian, dua undakan yang bisa dilompati, dan 8 tempat berlindung, semuanya setangkup untuk kedua tim. Lebarnya satu angka, `RADIUS` di `susun-arena.mjs`; ubah lalu bangun dan ekspor ulang.
+- Berubah: batas arena tertutup rapat, lantai sampai atap di 60 stud (Arman, 03.19). Dindingnya berkilau tipis hanya di dekat pemain.
+- Hutan: lantai batu berlumut, pohon induk dan gerbang di tepi. Es: danau beku licin di tengah, kastil, naga tidur, aurora saat malam. Gurun: lambang matahari, dua bidang pasir, piramida, kuil terkubur, ngarai.
+- Berkas: `assets/arena/`, `src/shared/arena/`, `scripts/susun-arena.py`, `tests/arena.luau`, dan sambungan di `default.project.json` serta alur "Kirim ke Roblox".
+- Kode lain cukup memakai `src/shared/arena/init.luau`: `muat`, `gambar`, `fisik`, `titikMulai`, `bidang`, `didalam`, `titikAman`, `kilauBatas`, `aturJam`, `gerakkan`.
+- Berat dari mata pemain, rata-rata dan terberat: hutan 104 dan 125 ribu segitiga, es 55 dan 77 ribu, gurun 55 dan 74 ribu. Belum dites di Roblox atau HP.
+- Lanjut: sambungkan ke sistem pertandingan (termasuk mengembalikan pemain yang keluar, di server), lalu unggah dan tes di HP setelah Arman setuju.
+
 ## Keadaan sekarang
 
 | Bagian | Keadaan | Sudah dites di Roblox? |
