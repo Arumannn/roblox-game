@@ -19,17 +19,18 @@ end
 -- minta("lagi") atau minta("latihan") saat tombol hasil ditekan
 function LagaPapan.baru(induk: Instance, saya: number, minta: (string) -> ()): any
 	local gui = buat("ScreenGui", { Name = "SkillLaga", ResetOnSpawn = false, DisplayOrder = 8, Enabled = false, ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets }, induk)
-	local atas = buat("Frame", { Name = "Skor", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 0), Size = UDim2.fromOffset(330, 30), BackgroundColor3 = GELAP, BackgroundTransparency = 0.25, BorderSizePixel = 0 }, gui)
+	local atas = buat("Frame", { Name = "Skor", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, -72, 0, 0), Size = UDim2.fromOffset(256, 30), BackgroundColor3 = GELAP, BackgroundTransparency = 0.25, BorderSizePixel = 0 }, gui)
 	buat("UICorner", { CornerRadius = UDim.new(1, 0) }, atas)
 	local self = setmetatable({ gui = gui, saya = saya, k = nil, tim = "A" }, LagaPapan)
-	self.namaA = tulisan({ Position = UDim2.fromOffset(12, 0), Size = UDim2.new(0, 84, 1, 0), TextColor3 = KAMI, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd }, atas)
-	self.namaB = tulisan({ AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -12, 0, 0), Size = UDim2.new(0, 84, 1, 0), TextColor3 = LAWAN, TextXAlignment = Enum.TextXAlignment.Right, TextTruncate = Enum.TextTruncate.AtEnd }, atas)
-	self.skorA = tulisan({ Position = UDim2.fromOffset(98, 0), Size = UDim2.new(0, 26, 1, 0), TextSize = 20 }, atas)
-	self.skorB = tulisan({ AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -98, 0, 0), Size = UDim2.new(0, 26, 1, 0), TextSize = 20 }, atas)
-	self.waktu = tulisan({ AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0), Size = UDim2.new(0, 76, 1, 0), Font = Enum.Font.GothamBlack, TextSize = 19 }, atas)
+	self.namaA = tulisan({ Position = UDim2.fromOffset(12, 0), Size = UDim2.new(0, 62, 1, 0), TextSize = 13, TextColor3 = KAMI, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd }, atas)
+	self.namaB = tulisan({ AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -12, 0, 0), Size = UDim2.new(0, 62, 1, 0), TextSize = 13, TextColor3 = LAWAN, TextXAlignment = Enum.TextXAlignment.Right, TextTruncate = Enum.TextTruncate.AtEnd }, atas)
+	self.skorA = tulisan({ Position = UDim2.fromOffset(72, 0), Size = UDim2.new(0, 24, 1, 0), TextSize = 20 }, atas)
+	self.skorB = tulisan({ AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -72, 0, 0), Size = UDim2.new(0, 24, 1, 0), TextSize = 20 }, atas)
+	self.waktu = tulisan({ AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0), Size = UDim2.new(0, 64, 1, 0), Font = Enum.Font.GothamBlack, TextSize = 16 }, atas)
 
+	-- papan skornya bergeser ke kiri sedikit supaya tidak menutupi petunjuk bentuk di kanan atas
 	-- hitung mundur dan pemenang ronde: alas gelap tipis supaya terbaca di atas cahaya jurus
-	self.tengah = buat("Frame", { Name = "Tengah", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 36), Size = UDim2.fromOffset(260, 92), BackgroundColor3 = GELAP, BackgroundTransparency = 0.45, BorderSizePixel = 0 }, gui)
+	self.tengah = buat("Frame", { Name = "Tengah", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 62), Size = UDim2.fromOffset(260, 92), BackgroundColor3 = GELAP, BackgroundTransparency = 0.45, BorderSizePixel = 0 }, gui)
 	buat("UICorner", { CornerRadius = UDim.new(0, 18) }, self.tengah)
 	self.judul = tulisan({ Position = UDim2.fromOffset(0, 8), Size = UDim2.new(1, 0, 0, 20), TextSize = 16 }, self.tengah)
 	self.besar = tulisan({ Position = UDim2.fromOffset(0, 30), Size = UDim2.new(1, 0, 0, 54), Font = Enum.Font.GothamBlack, TextSize = 46, TextColor3 = EMAS }, self.tengah)

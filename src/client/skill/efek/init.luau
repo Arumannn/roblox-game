@@ -7,7 +7,10 @@ local Lintas = require(bersama:WaitForChild("Lintas")) :: any
 local Bentuk = require(script.Bentuk) :: any
 local Hiasan = require(script.Hiasan) :: any
 local Sisa = require(script.Sisa) :: any
+local Khas = require(script.Khas) :: any
 
+local SEGEL = (require(bersama:WaitForChild("Data")) :: any).ATURAN.SEGEL
+local TINGGAL = (require(bersama:WaitForChild("Data")) :: any).TINGGAL
 local UBAH = 0.4 -- detik hiasan berpindah dari susunan lama ke yang baru
 local V = Vector3.new
 
@@ -36,7 +39,7 @@ Efek.__index = Efek
 
 -- letakPemain(id) -> CFrame badan pemain itu, untuk jurus yang menempel di pemain
 function Efek.baru(kit: any, letakPemain: (number) -> CFrame?): any
-	return setmetatable({ kit = kit, letakPemain = letakPemain, jurus = {} :: { [number]: any }, lalu = {} :: { [number]: string }, urut = {} :: { any }, sisa = Sisa.baru() }, Efek)
+	return setmetatable({ kit = kit, letakPemain = letakPemain, jurus = {} :: { [number]: any }, lalu = {} :: { [number]: string }, urut = {} :: { any }, sisa = Sisa.baru(), seteru = nil :: any }, Efek)
 end
 
 function Efek.letak(self: any, e: any, kini: number): Vector3
@@ -82,7 +85,7 @@ function Efek.lahir(self: any, k: any, kini: number): any?
 		self.kit:bunyi("gabung", p, 1)
 		self.kit:getar(0.35, p)
 		self.kit:jeda(0.06, p)
-	elseif e.bentuk == "slash" or e.bentuk == "bola" then
+	elseif e.bentuk == "slash" or e.bentuk == "bola" or e.bentuk == "kipas" then
 		-- lepas dari tangan: kilat kecil dan cincin yang terdorong
 		local c = Hiasan.CORAK[e.elemen[1]]
 		self.kit:partikel(c.kilat, k.a + e.arah * 1.5 + V(0, 1, 0), 1, V(0, 1, 0), 0.55)
@@ -140,6 +143,9 @@ function Efek.habis(self: any, k: any, kini: number)
 	self:buang(e)
 	local a, p = e.angka, k.a
 	local kit = self.kit
+	if Khas.sudahHabis(kit, e, p, kini, k.s) then
+		return
+	end
 	if e.angka.jejak then
 		-- sudah digambar sebagai garis yang tertinggal
 		self.sisa:tambah("garis", kini, { p = e.asal, b = p })
@@ -205,6 +211,38 @@ local TUTUP = 0.35
 local function hadapDatar(p: Vector3, ke: Vector3): CFrame
 	local d = V(ke.X, 0, ke.Z)
 	return if d.Magnitude > 0.1 then CFrame.lookAt(p, p + d) else CFrame.new(p)
+end
+
+-- Server membelokkan atau melambatkan jurus di tengah jalan
+function Efek.belok(self: any, k: any)
+	local e = self.jurus[k.id]
+	if not e then
+		return
+	end
+	e.asal, e.arah = k.a, k.d
+	e.lama = (e.lama or e.angka.lama) - (k.t - e.mulai)
+	e.lahirnya, e.mulai = e.lahirnya or e.mulai, k.t
+	if k.l then
+		e.lama *= e.angka.laju / k.l
+		e.angka = table.clone(e.angka)
+		e.angka.laju = k.l
+		self.kit:partikel("kabut", k.a, 5, V(0, 1, 0), 0.9)
+	end
+end
+
+-- Bara yang dijatuhkan Sayap Bara, dan kilau peluru yang melewati Cermin Suhu
+function Efek.bara(self: any, k: any, kini: number)
+	local p = k.a + V(0, 0.8, 0)
+	self.kit:partikel("ledakan", p, 1, V(0, 1, 0), 0.9)
+	self.kit:partikel("percik", p, 7, V(0, 1, 0), 0.9)
+	self.kit:partikel("gelombang", k.a + V(0, 0.4, 0), 1, V(0, 1, 0), 0.5)
+	self.sisa:tambah("api", kini, { p = p, r = 4.5 })
+	self.sisa:tambah("bekas", kini, { p = k.a, r = 4, rupa = "gosong", umur = 2 })
+	self.kit:bunyi("kena", p, 0.5)
+end
+function Efek.cermin(self: any, k: any, kini: number)
+	self.kit:partikel("kerlip", k.a, 10, V(0, 1, 0), 1)
+	self.sisa:tambah("cincin", kini, { p = k.a, r = 5, arah = V(0, 0, 1), rupa = "es_pusar" })
 end
 
 -- Kilat dan percikan di badan yang terkena. elemen = isi jurusnya
@@ -281,12 +319,44 @@ function Efek.gambar(self: any, kini: number)
 				end
 			end
 			-- kabar habisnya hilang di jalan: jangan menyala selamanya
-			if kini > e.mulai + e.angka.lama + 2 then
+			if kini > e.mulai + (e.lama or e.angka.lama) + 2 then
 				self:buang(e)
 				continue
 			end
 		end
-		local umur = kini - e.mulai
+		local umur = kini - (e.lahirnya or e.mulai)
+		if TINGGAL[e.bentuk] and umur < SEGEL and self.seteru and self.seteru(e.pemilik) then
+			-- masih bersegel: belum bisa dipakai combo oleh kita. Cincinnya menutup lalu pecah saat segelnya lepas
+			local u = umur / SEGEL
+			local r = (e.angka.r or e.angka.lebar / 2) * (1.7 - 0.6 * u)
+			Hiasan.alas(kit, "lingkar_putih", e.letak, r, -kini * 4, 1, 0.5)
+			Hiasan.alas(kit, "lingkar_putih", e.letak, r * 0.86, kini * 5, 0.7, 0.55)
+		end
+		local khas = Khas.cari(e.hasil)
+		if khas then
+			if not e.tutup then
+				khas(kit, e, umur, if e.ubah then math.clamp((kini - e.tampil) / UBAH, 0, 1) else 1, kini)
+				kit:cahaya(e.letak + V(0, 4, 0), Hiasan.CORAK[e.elemen[1]].cahaya, 2.4, 34)
+			end
+			continue
+		end
+		local asliAngka = e.angka
+		if asliAngka.tumbuh or asliAngka.musim then
+			-- area yang melebar, dan lantai yang berganti musim tiap detik
+			e.angka = table.clone(asliAngka)
+			e.angka.r = Khas.jari(asliAngka, umur)
+			if asliAngka.musim then
+				local d = asliAngka.detak
+				local ke = math.max(0, math.floor((umur - asliAngka.tunda) / d[1]))
+				e.semua = e.semua or e.elemen
+				e.elemen = { if ke % 2 == 0 then "api" else "es" }
+				if ke ~= e.musimLalu then
+					e.musimLalu = ke
+					e.catat.tumbuh = nil
+					self.sisa:tambah("cincin", kini, { p = e.letak + V(0, 0.8, 0), r = asliAngka.r, arah = V(0, 1, 0), rupa = Hiasan.CORAK[e.elemen[1]].pusar })
+				end
+			end
+		end
 		local m = if e.ubah then math.clamp((kini - e.tampil) / UBAH, 0, 1) else 1
 		if e.tutup then
 			if e.bentuk == "tornado" then
@@ -312,6 +382,9 @@ function Efek.gambar(self: any, kini: number)
 				local tengah = e.asal + ke / 2
 				kit:sembur(e.id .. "garis", "kobar", hadapDatar(V(tengah.X, kit.tinggi(tengah.X, tengah.Z) + 2.4, tengah.Z), ke), V(1.2, 0.4, ke.Magnitude), ke.Magnitude * 0.55, 0.8)
 			end
+			if e.bentuk == "tornado" and #e.elemen == 2 and table.find(e.elemen, "api") then
+				Khas.intiTornado(kit, e, umur, m, kini)
+			end
 			if e.bentuk == "tornado" then
 				kit:dengung(e.id, e.letak + V(0, 5, 0))
 			end
@@ -320,6 +393,10 @@ function Efek.gambar(self: any, kini: number)
 					kit:cahaya(e.letak + V(0, 3, 0), Hiasan.CORAK[el].cahaya, (if el == "api" then 2.6 + 0.5 * math.sin(kini * 17) + 0.3 * math.sin(kini * 29) else 1.6), 30)
 				end
 			end
+		end
+		e.angka = asliAngka
+		if e.semua then
+			e.elemen = e.semua
 		end
 	end
 	self.sisa:gambar(kit, kini)

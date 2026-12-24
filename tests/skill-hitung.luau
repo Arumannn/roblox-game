@@ -2,6 +2,7 @@
 -- Menghitung beban gambar tiap skill: potongan, segitiga, partikel, dan lampu paling banyak dalam satu bingkai.
 -- Boneka dan api unggun tidak dihitung. Dipakai tes; tabelnya dicetak dengan: lune run skill-hitung
 local process = require("@lune/process")
+local roblox = require("@lune/roblox")
 local Panggung = require("./skill-panggung")
 
 local Hitung = {}
@@ -22,7 +23,7 @@ function Hitung.jalan(akar, kunci)
 	end
 	local h = { potongan = 0, segitiga = 0, partikel = 0, laju = 0, lampu = 0, pemancar = 0 }
 	local hidup = {}
-	local tuju = P.medan.dunia(0, 20)
+	local tuju = P.medan.dunia(0, 20) + roblox.Vector3.new(0, 3, 0)
 	for i = 1, 30 * 9 do
 		local t = i * DT
 		for k, q in kunci do
@@ -66,6 +67,14 @@ function Hitung.jalan(akar, kunci)
 	return h
 end
 
+Hitung.PASANG = {
+	-- di arena: yang pertama berdiri, yang kedua mengenainya
+	{ "api", "tahan", "angin", "serang" }, { "api", "tahan", "es", "area" }, { "angin", "area", "api", "serang" }, { "angin", "area", "es", "serang" }, { "es", "tahan", "api", "serang" }, { "es", "tahan", "angin", "serang" },
+	-- di tangan: simbol terakhir menentukan wujudnya
+	{ "api", "serang", "angin", "serang" }, { "api", "serang", "angin", "tahan" }, { "api", "serang", "angin", "area" }, { "api", "serang", "angin", "gerak" },
+	{ "api", "serang", "es", "serang" }, { "api", "serang", "es", "tahan" }, { "api", "serang", "es", "area" }, { "api", "serang", "es", "gerak" },
+	{ "angin", "serang", "es", "serang" }, { "angin", "serang", "es", "tahan" }, { "angin", "serang", "es", "area" }, { "angin", "serang", "es", "gerak" },
+}
 local function semua(akar)
 	local daftar = {}
 	local P = Panggung.baru(akar)
@@ -74,7 +83,7 @@ local function semua(akar)
 			table.insert(daftar, Hitung.jalan(akar, { { e, r } }))
 		end
 	end
-	for _, k in { { "api", "tahan", "angin", "serang" }, { "angin", "area", "es", "serang" }, { "api", "serang", "es", "serang" } } do
+	for _, k in Hitung.PASANG do
 		table.insert(daftar, Hitung.jalan(akar, { { k[1], k[2] }, { k[3], k[4] } }))
 	end
 	table.insert(daftar, Hitung.jalan(akar, { { "api", "serang" }, { "angin", "serang" }, { "es", "serang" } }))

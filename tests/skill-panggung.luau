@@ -69,6 +69,9 @@ function Panggung.baru(akar, pilihan)
 		local q = P.pemain[id]
 		return q and q.cf
 	end)
+	P.efek.seteru = function(id)
+		return P.saya ~= nil and P.dunia.tim[id] ~= P.dunia.tim[P.saya]
+	end
 	P.boneka = M.butuh(M.client.Boneka).baru(kit, P.medan, pilihan.latihan ~= false)
 	P.Racikan, P.Status = M.butuh(M.client.Racikan), M.butuh(M.client.efek.Status)
 	P.petarung = {} -- darah dan status petarung seperti yang diketahui HP
@@ -157,6 +160,18 @@ function Panggung.terima(P, kabar)
 			local h = P.Racik.dariKode(k.k)
 			q.jurus = { nama = P.Pose.nama(k.k, h.bentuk), t0 = P.tampil }
 			P.lepasTerakhir = { t = P.t, nama = h.nama, k = k.k }
+		elseif k.j == "belok" then
+			P.efek:belok(k)
+		elseif k.j == "bara" or k.j == "cermin" then
+			P.efek[k.j](P.efek, k, P.tampil)
+		elseif k.j == "gema" then
+			P.gema = P.gema or {}
+			P.gema[k.s] = k.n
+		elseif k.j == "perisai" then
+			local b = P.petarung[k.s]
+			if b then
+				b.status.Perisai = if k.n > 0 then k.u else nil
+			end
 		elseif k.j == "petarung" then
 			P.petarung[k.s] = { id = k.s, darah = k.h, status = {} }
 		elseif k.s then
@@ -164,6 +179,9 @@ function Panggung.terima(P, kabar)
 			if b and (k.j == "kena" or k.j == "pulih") then
 				b.darah = k.h
 				P.Status.beri(b, k.st or {}, P.tampil)
+				if k.y then
+					P.pemain[k.s].layang = { t = P.t, v = k.y }
+				end
 			elseif b and (k.j == "jatuh" or k.j == "bangun") then
 				b.darah, b.status = if k.j == "jatuh" then 0 else 100, {}
 			end
@@ -248,6 +266,13 @@ function Panggung.gerakPemain(P, dt)
 					arah = a.Unit
 				end
 			end
+		end
+		if q.layang then
+			-- dilempar ke atas: laju awal v, gravitasi Roblox 196,2
+			local u = P.t - q.layang.t
+			local y = q.layang.v * u - 98.1 * u * u
+			p = V(p.X, P.medan.tinggi(p.X, p.Z) + 3 + math.max(0, y), p.Z)
+			q.layang = if y <= 0 and u > 0.05 then nil else q.layang
 		end
 		local lama = q.cf.LookVector
 		local d = V(lama.X, 0, lama.Z):Lerp(V(arah.X, 0, arah.Z), 1 - math.exp(-dt * 14))

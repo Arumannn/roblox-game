@@ -1,5 +1,5 @@
 --!strict
--- Tombol skill. HP: ketuk = serang, tahan lalu geser = tahan, area, gerak. Komputer: 1 2 3, atau tahan angka lalu Q E R.
+-- Tombol skill. HP: ketuk = serang, tahan lalu geser = lima skill lainnya. Komputer: 1 2 3, atau tahan angka lalu Q E R F G.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
@@ -10,16 +10,22 @@ local Nomor = require(bersama:WaitForChild("Nomor")) :: any
 local buat = (require(script.Parent.Papan) :: any).buat
 
 local TAHAN = 0.18 -- detik sebelum kipas pilihan terbuka
-local UKURAN, JARAK = 66, 104
+local UKURAN, JARAK = 66, 126
 local GELAP, PUTIH = Color3.fromRGB(12, 20, 28), Color3.new(1, 1, 1)
 local WARNA = { api = Color3.fromRGB(226, 88, 24), angin = Color3.fromRGB(116, 158, 146), es = Color3.fromRGB(52, 142, 190) }
 -- gambar di tombol: { nama, { geser x, y, ukuran } ... }
 local GAMBAR = { api = { "ikon_api", { 0, 6, 36 } }, es = { "ikon_es", { 0, 6, 36 } }, angin = { "ikon_angin", { 0, 6, 38 } } }
 -- arah tombol elemen dari tombol lompat, dan arah pilihan dari tombol elemen
 local LINGKAR = { Vector2.new(-112, 6), Vector2.new(-88, -80), Vector2.new(-4, -116) }
-local KIPAS = { { "tahan", Vector2.new(-1, 0.15) }, { "area", Vector2.new(-0.72, -0.70) }, { "gerak", Vector2.new(0.1, -1) } }
+-- pilihan berjajar tiap 30 derajat, mulai dari sudut ini untuk tiap tombol supaya tidak keluar layar
+local KIPAS, JARAK_SUDUT, AWAL = { "tahan", "puncak", "area", "silang", "gerak" }, 30, { 184, 188, 206 }
+local HURUF = { tahan = "Q", area = "E", gerak = "R", puncak = "F", silang = "G" }
+local function arahPilihan(tombol: number, i: number): Vector2
+	local a = math.rad(AWAL[tombol] - (i - 1) * JARAK_SUDUT)
+	return Vector2.new(math.cos(a), -math.sin(a))
+end
 local KUNCI = { [Enum.KeyCode.One] = 1, [Enum.KeyCode.Two] = 2, [Enum.KeyCode.Three] = 3 }
-local PERAN = { [Enum.KeyCode.Q] = "tahan", [Enum.KeyCode.E] = "area", [Enum.KeyCode.R] = "gerak" }
+local PERAN = { [Enum.KeyCode.Q] = "tahan", [Enum.KeyCode.E] = "area", [Enum.KeyCode.R] = "gerak", [Enum.KeyCode.F] = "puncak", [Enum.KeyCode.G] = "silang" }
 
 local Kendali = {}
 Kendali.__index = Kendali
@@ -58,12 +64,12 @@ function Kendali.baru(tekan: (string, string) -> (), waktu: () -> number): any
 	end
 	self.pilihan = {}
 	for i, k in KIPAS do
-		local p = buat("TextLabel", { AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(74, 54), BackgroundColor3 = GELAP, BackgroundTransparency = 0.1, Font = Enum.Font.GothamBold, TextSize = 13, TextWrapped = true, TextColor3 = PUTIH, Text = "", Visible = false, ZIndex = 20 }, gui)
+		local p = buat("TextLabel", { AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(66, 50), BackgroundColor3 = GELAP, BackgroundTransparency = 0.1, Font = Enum.Font.GothamBold, TextSize = 12, TextWrapped = true, TextColor3 = PUTIH, Text = "", Visible = false, ZIndex = 20 }, gui)
 		buat("UICorner", { CornerRadius = UDim.new(0, 14) }, p)
 		local g = buat("UIStroke", { Color = PUTIH, Thickness = 2, Transparency = 0.6, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, p)
-		self.pilihan[i] = { p = p, peran = k[1], arah = k[2].Unit, garis = g }
+		self.pilihan[i] = { p = p, peran = k, nomor = i, garis = g }
 	end
-	self.pesan = buat("TextLabel", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -38), Size = UDim2.fromOffset(250, 28), BackgroundColor3 = GELAP, BackgroundTransparency = 0.25, Font = Enum.Font.GothamMedium, TextSize = 15, TextColor3 = PUTIH, Text = "", Visible = false, ZIndex = 8 }, gui)
+	self.pesan = buat("TextLabel", { Name = "Pesan", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -38), Size = UDim2.fromOffset(250, 28), BackgroundColor3 = GELAP, BackgroundTransparency = 0.25, Font = Enum.Font.GothamMedium, TextSize = 15, TextColor3 = PUTIH, Text = "", Visible = false, ZIndex = 8 }, gui)
 	buat("UICorner", { CornerRadius = UDim.new(0, 8) }, self.pesan)
 
 	UserInputService.InputChanged:Connect(function(input: InputObject)
@@ -116,9 +122,9 @@ function Kendali.tujuan(self: any): any
 	if d.Magnitude < 26 then
 		return nil
 	end
-	local terbaik, nilai = nil, 0.45
+	local terbaik, nilai = nil, 0.75
 	for _, k in self.pilihan do
-		local v = d.Unit:Dot(k.arah)
+		local v = d.Unit:Dot(arahPilihan(g.i, k.nomor))
 		if v > nilai then
 			terbaik, nilai = k, v
 		end
@@ -210,12 +216,12 @@ function Kendali.gambar(self: any)
 		k.p.Visible = buka
 		if buka then
 			local b = self.tombol[g.i]
-			local pos = pusat + LINGKAR[g.i] + k.arah * JARAK
+			local pos = pusat + LINGKAR[g.i] + arahPilihan(g.i, k.nomor) * JARAK
 			k.p.Position = UDim2.fromOffset(pos.X, pos.Y)
 			local s = Data.SKILL[Data.kunci(b.e, k.peran)]
 			local teks = s.nama
 			if g.kunci then
-				teks = ({ tahan = "Q", area = "E", gerak = "R" })[k.peran] .. ": " .. teks
+				teks = HURUF[k.peran] .. ": " .. teks
 			end
 			k.p.Text = teks
 			k.p.BackgroundColor3 = if tujuan == k then WARNA[b.e] else GELAP

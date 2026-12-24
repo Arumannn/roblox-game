@@ -39,6 +39,14 @@ function Petarung.kabar(self: any, k: any, kini: number)
 	end
 end
 
+-- Perisai menyala sampai waktunya habis atau tertembus
+function Petarung.perisai(self: any, k: any)
+	local b = self.daftar[k.s]
+	if b then
+		b.status.Perisai = if k.n > 0 then k.u else nil
+	end
+end
+
 -- Lawan = tim lain. Di latihan semua satu tim, jadi tidak ada lawan.
 function Petarung.lawan(self: any): { any }
 	local saya = self.daftar[self.saya]

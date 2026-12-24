@@ -54,6 +54,10 @@ local efek = Efek.baru(kit, function(id: number): CFrame?
 	return if akar then akar.CFrame else nil
 end)
 local petarung = Petarung.baru(SAYA.UserId)
+efek.seteru = function(id: number): boolean
+	local dia, saya = petarung.daftar[id], petarung.daftar[SAYA.UserId]
+	return dia ~= nil and saya ~= nil and dia.tim ~= saya.tim
+end
 local laju = Laju.baru()
 local papan = Papan.baru()
 local penanda = Penanda.baru(papan.gui)
@@ -193,6 +197,7 @@ local function gantiRuang(k: any)
 	kendali.racik = nil
 	table.clear(kendali.siap)
 	laju:henti()
+	papan:isiGema(0, -9)
 	lagaPapan:kosong()
 	pentas:ganti(medan, k.r)
 end
@@ -289,10 +294,31 @@ function Aksi.kena(k, kini)
 		if k.s == SAYA.UserId and table.find(k.st, "Terpental") then
 			laju:lontar(Vector3.new(k.x, 0, k.z), kini)
 		end
+		if k.s == SAYA.UserId and k.y then
+			laju:angkat(k.y)
+		end
 	end
 	if letak and k.l > 0 then
 		papan:luka(letak + Vector3.new(0, 3, 0), k.l, kini)
 		efek:kena(k.e, letak, k.l)
+	end
+end
+
+function Aksi.belok(k)
+	efek:belok(k)
+end
+function Aksi.bara(k, kini)
+	efek:bara(k, kini)
+end
+function Aksi.cermin(k, kini)
+	efek:cermin(k, kini)
+end
+function Aksi.perisai(k)
+	petarung:perisai(k)
+end
+function Aksi.gema(k, kini)
+	if k.s == SAYA.UserId then
+		papan:isiGema(k.n, kini)
 	end
 end
 
@@ -417,8 +443,8 @@ do
 	buat("UISizeConstraint", { MaxSize = Vector2.new(560, 244) }, isi)
 	buat("UICorner", { CornerRadius = UDim.new(0, 12) }, isi)
 	local CARA = {
-		gambar = "<b>Cara main</b>\nPilih Api, Angin, atau Es, lalu gambar bentuknya di lingkaran kanan.\nGaris menyerang, segitiga menahan, lingkaran untuk area, zigzag untuk bergerak.\n<b>Combo di tangan:</b> garis Api, ganti Es, garis lagi sebelum titik putihnya habis.\n<b>Combo di arena:</b> pasang Tembok Api, lalu tebas dengan Slash Angin.\nLupa bentuknya? Ketuk gambar kecil di atas lingkaran.\n\nKetuk untuk mulai",
-		tombol = "<b>Cara main</b>\nKetuk Api, Angin, atau Es untuk menyerang.\nTahan tombolnya, geser ke pilihan, lalu lepas untuk skill lain.\n<b>Combo di tangan:</b> ketuk elemen lain sebelum lingkaran putih habis.\n<b>Combo di arena:</b> pasang Tembok Api, lalu tebas dengan Slash Angin.\nDi komputer: 1, 2, 3, atau tahan angka lalu Q, E, R.\n\nKetuk untuk mulai",
+		gambar = "<b>Cara main</b>\nPilih Api, Angin, atau Es, lalu gambar bentuknya di lingkaran kanan.\nEnam bentuk, enam skill di tiap elemen. Lupa bentuknya? Ketuk gambar kecil di atas lingkaran.\n<b>Combo di tangan:</b> garis Api, ganti Es, gambar lagi sebelum titik putihnya habis. Bentuk terakhir menentukan jadinya.\n<b>Combo di arena:</b> pasang Tembok Api, lalu tebas dengan Slash Angin.\n\nKetuk untuk mulai",
+		tombol = "<b>Cara main</b>\nKetuk Api, Angin, atau Es untuk menyerang.\nTahan tombolnya, geser ke pilihan, lalu lepas untuk skill lain.\n<b>Combo di tangan:</b> ketuk elemen lain sebelum lingkaran putih habis.\n<b>Combo di arena:</b> pasang Tembok Api, lalu tebas dengan Slash Angin.\nDi komputer: 1, 2, 3, atau tahan angka lalu Q, E, R, F, G.\n\nKetuk untuk mulai",
 	}
 	isi.Text = CARA.gambar
 	isi.Activated:Connect(function()
@@ -521,6 +547,7 @@ RunService:BindToRenderStep("SkillGambar", Enum.RenderPriority.Camera.Value + 2,
 		beku = saya ~= nil and Status.punya(saya, "Beku", kini),
 		lambat = saya ~= nil and Status.punya(saya, "Lambat", kini),
 		licin = saya ~= nil and Status.punya(saya, "Licin", kini),
+		gesit = saya ~= nil and Status.punya(saya, "Gesit", kini),
 		jatuh = saya ~= nil and saya.jatuh ~= nil,
 		tarik = if saya and akar and Status.punya(saya, "Tertarik", kini) then efek:tarikan(akar.Position, SAYA.UserId, kini) else nil,
 	})

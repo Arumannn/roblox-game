@@ -26,6 +26,10 @@ local Partikel: { [string]: Resep } = {
 	kabut = { gambar = "buku_asap", buku = true, warna = { "f4fcff", "cfeefc" }, ukuran = { 3.0, 6, 8.5 }, tembus = { 0.25, 0.3, 0.8 }, umur = { 0.8, 1.5 }, laju = { 2, 7 }, sebar = 80, tarik = -1, rem = 2.4, putar = 20, miring = 180, terang = 0.12, sinar = 0.6 },
 	percik_es = { gambar = "coret", arah = "searah", warna = { "ffffff", "6fd0ff" }, ukuran = { 1.8, 1.2, 0 }, tembus = { 0, 0, 0.4 }, umur = { 0.25, 0.5 }, laju = { 24, 54 }, sebar = 78, tarik = -45, rem = 3, putar = 0, miring = 0, terang = 0.9, sinar = 0 },
 	pijar_es = { gambar = "t_cahaya", ikut = true, warna = { "9fe6ff", "58c0ff" }, ukuran = { 5, 5.4, 5 }, tembus = { 0.5, 0.5, 0.7 }, umur = { 0.1, 0.1 }, laju = { 0, 0 }, sebar = 0, tarik = 0, rem = 0, putar = 0, miring = 0, terang = 1, sinar = 0 },
+	-- uap dan air
+	uap = { gambar = "buku_asap", buku = true, warna = { "fffaf4", "e6ecf2" }, ukuran = { 5, 10, 13 }, tembus = { 0.35, 0.2, 0.85 }, umur = { 1.1, 1.9 }, laju = { 2, 6 }, sebar = 60, tarik = 3, rem = 1.4, putar = 18, miring = 180, terang = 0.08, sinar = 0.75 },
+	busa = { gambar = "buku_asap", buku = true, warna = { "ffffff", "d2f2fc" }, ukuran = { 1.8, 3.6, 4.4 }, tembus = { 0.05, 0.2, 0.9 }, umur = { 0.45, 0.85 }, laju = { 4, 11 }, sebar = 60, tarik = -14, rem = 1.4, putar = 40, miring = 180, terang = 0.15, sinar = 0.5 },
+	tetes = { gambar = "coret", arah = "searah", warna = { "ffffff", "7fd4f4" }, ukuran = { 1.1, 0.9, 0.3 }, tembus = { 0, 0.1, 0.5 }, umur = { 0.5, 0.95 }, laju = { 12, 28 }, sebar = 48, tarik = -70, rem = 0.6, putar = 0, miring = 0, terang = 0.4, sinar = 0.2 },
 	-- hantaman
 	kilat = { gambar = "kilat", warna = { "ffffff", "ffe2a0" }, ukuran = { 7, 12, 9 }, tembus = { 0, 0.05, 1 }, umur = { 0.13, 0.18 }, laju = { 0, 0 }, sebar = 0, tarik = 0, rem = 0, putar = 0, miring = 180, terang = 1, sinar = 0 },
 	kilat_es = { gambar = "kilat", warna = { "ffffff", "8fdcff" }, ukuran = { 7, 12, 9 }, tembus = { 0, 0.05, 1 }, umur = { 0.13, 0.18 }, laju = { 0, 0 }, sebar = 0, tarik = 0, rem = 0, putar = 0, miring = 180, terang = 1, sinar = 0 },

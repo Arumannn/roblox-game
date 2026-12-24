@@ -30,6 +30,17 @@ local Gaya: { [string]: { Rupa } } = {
 	gosong = g("t_gosong", "ffffff", 0.7, "ffffff", 1.0),
 	cahaya_api = g("t_cahaya", "ff7a20", 1.5, "ff6a18", 1.1, 0.25),
 	lingkar_api = g("t_lingkar", "ff8a2a", 1.8, "ff7a20", 1.5),
+	api_inti = g("t_api", "fff0b8", 0.9, "ffe9a8", 1.3),
+	uap = g("t_uap", "ffffff", 0.25, "b4bece", 0.35),
+	angin_tirai = g("t_uap", "ffffff", 0.6, "d4f6ea", 0.75),
+	tirai_salju = g("t_uap", "cdeeff", 0.55, "a8dcf8", 0.7),
+	uap_pusar = g("t_pusar", "f6f8fa", 0.35, "9aa6b8", 0.35),
+	bongkah = g("t_bola", "8a6a58", 0.25, "6a4c40", 0.55),
+	-- air
+	air = g("t_air", "ffffff", 0.22, "ffffff", 0.5),
+	genangan = g("t_cahaya", "2a7fb4", 0.2, "2a6fa8", 0.35, 0.15),
+	busa_tanah = g("t_piring", "ffffff", 0.35, "c4e4f0", 0.45),
+	busa_pusar = g("t_pusar", "e8fbff", 0.5, "b8e6f6", 0.7),
 	-- angin
 	angin_tebas = g("t_tebas_angin", "ffffff", 0.7, "d8fff0", 1.0),
 	angin_pusar = g("t_pusar", "ffffff", 0.6, "cdf5e8", 0.8),

@@ -10,7 +10,7 @@ local PUTAR = CFrame.Angles
 local ATAS = V(0, 1, 0)
 
 local Gambar: { [string]: (kit: any, s: any, u: number, t: number) -> () } = {}
-local UMUR = { api = 0.42, angin = 0.55, es = 0.95, tiang = 0.5, garis = 3, pijak = 3, bekas = 2.8, kumpul = 0.35 }
+local UMUR = { api = 0.42, angin = 0.55, es = 0.95, tiang = 0.5, garis = 3, pijak = 3, bekas = 2.8, kumpul = 0.35, cincin = 0.38, lecut = 1.3, taring = 2.9, mahkota = 1.5, tunas = 1.15, tancap = 1.7, genang = 2.6, batu = 1.1 }
 
 -- lidah api memancar ke segala arah lalu menyusut, di bawah gumpalan ledakannya
 function Gambar.api(kit, s, u, t)
@@ -51,6 +51,14 @@ end
 -- tiang tenaga untuk jurus gabungan: cincin tinggi yang melesat ke atas dan memudar
 function Gambar.tiang(kit, s, u, t)
 	local buka = 1 - (1 - u) ^ 2.5
+	if s.uap then
+		-- semburan uap: dua kepulan yang membuka ke atas, bukan corong
+		for k = 1, 2 do
+			local r = s.r * (0.45 + 0.55 * buka) * (1.15 - 0.3 * k)
+			kit:utuh("tiang", "uap", CFrame.new(s.p) * PUTAR(0, t * (3 + 2 * k) + k * 2, 0), V(r, s.r * (0.25 + 0.42 * buka) * (0.7 + 0.3 * k), r), 1 - lunak((u - 0.2) / 0.8))
+		end
+		return
+	end
 	for k, rupa in s.rupa do
 		local r = s.r * (0.35 + 0.75 * buka) * (1 - 0.22 * (k - 1))
 		kit:utuh("rok", rupa, CFrame.new(s.p) * PUTAR(0, t * (9 + 3 * k), 0), V(r, s.r * (1.4 + 2.0 * buka) * (0.8 + 0.3 * k), r), 1 - lunak((u - 0.25) / 0.75))
@@ -94,6 +102,145 @@ function Gambar.kumpul(kit, s, u, t)
 		alas(kit, rupa, s.p, r, t * (if k % 2 == 0 then -7 else 7), 1 - lunak((u - 0.7) / 0.3), 0.3 + 0.12 * k)
 	end
 	kit:sembur("kumpul" .. s.nomor, "serap", CFrame.new(s.p + V(0, 3, 0)), V(9, 9, 9), 90, 1.5)
+end
+
+-- cincin tekanan yang melebar dan tipis; arah = porosnya
+function Gambar.cincin(kit, s, u, t)
+	local buka = 1 - (1 - u) ^ 3
+	local r = s.r * (0.2 + 0.9 * buka)
+	local d = if s.arah.Magnitude > 0.01 then s.arah.Unit else ATAS
+	local cf = if math.abs(d.Y) > 0.99 then CFrame.new(s.p) else CFrame.lookAt(s.p, s.p + d) * PUTAR(-1.5708, 0, 0)
+	kit:utuh("rok", s.rupa, cf * PUTAR(0, t * 9 + s.benih, 0), V(r, s.r * 0.35 * (1 - 0.5 * u), r), 1 - lunak((u - 0.3) / 0.7))
+end
+
+-- bekas lecutan cambuk: garis menyala di tanah
+function Gambar.lecut(kit, s, u, t)
+	local ke = s.b - s.p
+	local besar = 1 - lunak((u - 0.45) / 0.55)
+	for i = 1, 4 do
+		local q = s.p + ke * ((i - 0.5) / 4)
+		alas(kit, "gosong", q, 2.6 + 0.35 * i, i * 2 + s.benih, besar)
+	end
+	local tengah = s.p + ke / 2 + V(0, 1.3, 0)
+	kit:sembur("lecut" .. s.nomor, "kobar", CFrame.lookAt(tengah, V(s.b.X, tengah.Y, s.b.Z)), V(0.8, 0.3, ke.Magnitude), 26 * besar, 0.5)
+	kit:sembur("lecutbara" .. s.nomor, "bara", CFrame.lookAt(tengah, V(s.b.X, tengah.Y, s.b.Z)), V(0.8, 0.3, ke.Magnitude), 14 * besar, 0.9)
+end
+
+-- barisan taring yang keluar satu per satu, bertahan, lalu pecah berurutan. s.sudah = taring yang sudah keluar.
+function Gambar.taring(kit, s, u, t)
+	local umur = u * UMUR.taring
+	local kanan = V(-s.arah.Z, 0, s.arah.X)
+	local n = math.floor(s.jauh / 3.7)
+	for i = 1, n do
+		local x = i * 3.7 - 1.2
+		local v = umur - x / s.laju
+		if v > 0 then
+			local besar = (4.0 + 4.4 * math.min(1, i / n * 1.1) + 1.4 * acak(i + s.benih)) * Hiasan.kenyal(v / 0.17)
+			local hancur = (v - 0.95) / 0.22
+			local sisi = if i % 2 == 0 then 1 else -1
+			local p = s.p + s.arah * x + kanan * (sisi * (0.6 + 0.9 * acak(i * 3)))
+			p = V(p.X, kit.tinggi(p.X, p.Z), p.Z)
+			if hancur < 1 then
+				local l = besar / 3.1 * (1 - 0.3 * math.max(0, hancur))
+				local dasar = p - V(0, 0.3 + 2 * math.max(0, hancur), 0)
+				kit:utuh("taring", if i % 3 == 0 then "es_terang" else "es", CFrame.lookAt(dasar, dasar + s.arah) * PUTAR(0, 0.5 * (acak(i * 7) - 0.5), 0), V(l * 1.1, l, l * 1.2))
+				-- anak taring yang rebah ke luar, supaya barisannya rapat dan lebar
+				local q = dasar - kanan * (sisi * (2.0 + 0.8 * acak(i + 5))) + s.arah * 1.4
+				local k = l * (0.42 + 0.2 * acak(i + 11)) * Hiasan.kenyal((v - 0.05) / 0.2)
+				if k > 0.1 then
+					kit:utuh("taring", if i % 2 == 0 then "es_terang" else "es", CFrame.lookAt(q, q + s.arah - kanan * (sisi * 1.3)) * PUTAR(-0.25, 0, 0), V(k, k, k))
+				end
+			end
+			if i > s.sudah then
+				s.sudah = i
+				kit:partikel("percik_es", p + V(0, 1.5, 0), 5, ATAS, 0.9)
+				kit:partikel("keping", p + V(0, 1.5, 0), 4, ATAS, 1)
+				if i % 2 == 0 then
+					kit:partikel("debu", p + V(0, 0.5, 0), 2, ATAS, 0.7)
+					alas(kit, "beku", p, 4, i, 1)
+					kit:bunyi("es", p, 0.5)
+				end
+				kit:getar(0.14, p)
+			elseif hancur > 0 and i > (s.pecah or 0) then
+				s.pecah = i
+				kit:partikel("keping", p + V(0, besar * 0.5, 0), 7, ATAS, 1.1)
+				kit:partikel("kabut", p + V(0, 1.2, 0), 1, ATAS, 0.8)
+			end
+			if i % 2 == 1 then
+				alas(kit, "beku", p, 4.2 * lunak(v * 6), i * 1.7, 1 - lunak((v - 1.5) / 0.6), 0.14)
+			end
+		end
+	end
+end
+
+-- mahkota: taring atau lidah api yang mekar ke luar dari satu titik
+function Gambar.mahkota(kit, s, u, t)
+	local umur = u * UMUR.mahkota
+	local n = s.n or 7
+	local elemen = s.elemen or { "es" }
+	for i = 1, n do
+		local w = i / n * 6.283 + s.benih
+		local v = umur - 0.03 * (i % 3)
+		local besar = s.r * (0.75 + 0.4 * acak(i + 2)) * Hiasan.kenyal(v / 0.18) * (1 - lunak((v - 0.95) / 0.4))
+		local d = V(cos(w), 0, sin(w))
+		local q = s.p + d * s.r * 0.34
+		q = V(q.X, kit.tinggi(q.X, q.Z) - 0.3, q.Z)
+		local el = elemen[i % #elemen + 1]
+		if besar > 0.2 then
+			if el == "es" then
+				kit:utuh("taring", if i % 2 == 0 then "es" else "es_terang", CFrame.lookAt(q, q + d) * PUTAR(-0.25, 0, 0), V(besar, besar * 1.05, besar) / 3.1)
+			elseif el == "api" then
+				kit:utuh("lidah", "api", CFrame.lookAt(q, q + d) * PUTAR(-0.5, 0, 0) * PUTAR(0, t * 8 + i, 0), V(besar * 0.9, besar, besar * 0.9) / 2.4)
+			else
+				kit:utuh("rok", "angin_pusar", CFrame.new(q) * PUTAR(0, t * 12 + i, 0), V(besar * 0.45, besar * 0.6, besar * 0.45), 0.8)
+			end
+		end
+	end
+end
+
+-- gugusan kristal kecil yang tumbuh dari embun Sabit Beku
+function Gambar.tunas(kit, s, u, t)
+	local besar = s.r * Hiasan.kenyal(u * 7) * (1 - lunak((u - 0.65) / 0.35))
+	if besar > 0.1 then
+		local cf = CFrame.lookAt(s.p, V(s.p.X + s.arah.X, s.p.Y, s.p.Z + s.arah.Z))
+		kit:utuh("gugus", "es_terang", cf * CFrame.new(0, -0.2, 0) * PUTAR(-0.4, s.benih, 0), V(besar * 0.7, besar, besar * 0.7))
+	end
+end
+
+-- serpihan yang menancap di tanah setelah Slash Serpihan
+function Gambar.tancap(kit, s, u, t)
+	local d = V(s.arah.X, 0, s.arah.Z).Unit
+	local besar = 1 - lunak((u - 0.6) / 0.4)
+	for i = 1, 13 do
+		local w = math.rad(s.sudut) * (acak(i + s.benih) * 2 - 1)
+		local r = s.r * (0.35 + 0.62 * acak(i * 5 + 1))
+		local a = V(d.X * cos(w) - d.Z * sin(w), 0, d.X * sin(w) + d.Z * cos(w))
+		local q = s.p + a * r
+		q = V(q.X, kit.tinggi(q.X, q.Z), q.Z)
+		local b = (0.9 + 1.1 * acak(i + 8)) * besar
+		kit:utuh("serpih", if i % 3 == 0 then "es_terang" else "es", CFrame.lookAt(q + V(0, 0.35 * b, 0), q + a + V(0, -1.1, 0)) * PUTAR(-1.5708, i, 0), V(b, b * 2, b))
+	end
+end
+
+-- genangan air: buih yang berputar pelan lalu meresap
+function Gambar.genang(kit, s, u, t)
+	local pudar = 1 - lunak((u - 0.3) / 0.7)
+	alas(kit, "genangan", s.p, s.r * (0.9 + 0.12 * lunak(u * 4)), s.benih, pudar, 0.12)
+	alas(kit, "busa_tanah", s.p, s.r * 0.85, s.benih + t * 0.4, pudar * 0.55, 0.2)
+end
+
+-- bongkah tanah yang terlempar saat Pilar Api meletus
+function Gambar.batu(kit, s, u, t)
+	local umur = u * UMUR.batu
+	for i = 1, 10 do
+		local w = i * 0.628 + s.benih
+		local laju = s.r * (1.1 + 1.3 * acak(i))
+		local p = s.p + V(cos(w) * (s.r * 0.6 + laju * umur), 1 + (17 + 12 * acak(i + 6)) * umur - 34 * umur * umur, sin(w) * (s.r * 0.6 + laju * umur))
+		if p.Y > s.p.Y - 1 then
+			local b = (0.9 + 1.1 * acak(i + 3)) * (1 - lunak((u - 0.7) / 0.3))
+			kit:utuh("bola", "bongkah", CFrame.new(p) * PUTAR(umur * 9 + i, i, umur * 6), V(b, b * 0.66, b * 0.82) * 0.8)
+		end
+	end
 end
 
 function Sisa.baru(): any

@@ -43,6 +43,9 @@ function Boneka.kabar(self: any, k: any, kini: number)
 		b.darah = k.h
 		Status.beri(b, k.st, kini)
 		b.kejut = kini
+		if k.y then
+			b.lompat = { t = kini, v = k.y }
+		end
 		-- dorongan pegas ke arah pukulan
 		b.laju += V(k.x, 0, k.z) * math.clamp(1.6 + k.l * 0.28, 1.6, 6) / b.skala
 	elseif k.j == "jatuh" then
@@ -63,8 +66,22 @@ function Boneka.kabar(self: any, k: any, kini: number)
 	end
 end
 
+-- tinggi lompatan saat dilempar ke atas
+local function layang(b: any, kini: number): number
+	local l = b.lompat
+	if not l then
+		return 0
+	end
+	local u = kini - l.t
+	local y = l.v * u - 98 * u * u
+	if y < 0 and u > 0 then
+		b.lompat = nil
+	end
+	return math.max(0, y) / math.max(1, b.skala)
+end
+
 function Boneka.kepala(self: any, b: any): Vector3
-	return V(b.x, self.kit.tinggi(b.x, b.z) + 6.6 * b.skala, b.z)
+	return V(b.x, self.kit.tinggi(b.x, b.z) + 6.6 * b.skala + (b.naik or 0), b.z)
 end
 
 function Boneka.gambar(self: any, kini: number, dt: number)
@@ -86,7 +103,8 @@ function Boneka.gambar(self: any, kini: number, dt: number)
 		end
 		local s = b.skala
 		local dasar = V(b.x, kit.tinggi(b.x, b.z), b.z)
-		local cf = CFrame.new(dasar)
+		b.naik = if b.jatuh then 0 else layang(b, kini)
+		local cf = CFrame.new(dasar + V(0, b.naik, 0)) * PUTAR(0.05 * b.naik * math.sin(kini * 9), 0, 0)
 		local tumbang = 0
 		if b.jatuh then
 			-- tumbang ke belakang, memantul kecil di tanah

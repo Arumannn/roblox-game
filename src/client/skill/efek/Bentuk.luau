@@ -29,7 +29,7 @@ local function rCorong(v: number): number
 end
 
 -- ---------- berapa hiasan per elemen ----------
-Bentuk.JUMLAH = { slash = 9, bola = 6, tornado = 12, tembok = 9, lantai = 11, terjang = 6 }
+Bentuk.JUMLAH = { slash = 9, bola = 6, tornado = 12, tembok = 9, lantai = 11, terjang = 6, tugu = 9, gelombang = 9, kipas = 8 }
 
 -- ---------- susunan: tempat hiasan ke-i dari n, dan besarnya ----------
 local Susun: { [string]: (kit: any, e: any, i: number, n: number, umur: number) -> (CFrame, number, boolean) } = {}
@@ -87,6 +87,21 @@ function Susun.terjang(kit, e, i, n, umur)
 	local u = i / n
 	local p = f * CFrame.new(sisi * (0.7 + 0.5 * u) + 0.3 * sin(umur * 9 + i), -1.4 + 2.4 * acak(i), 1 + 4 * u)
 	return p, 1.5 - 0.7 * u, true
+end
+
+-- tiga bentuk ini punya badan sendiri di Khas; susunannya hanya tempat berangkat hiasan saat jurusnya bergabung
+function Susun.tugu(kit, e, i, n, umur)
+	local a, v = i * 2.39996 - umur * 5, (i - 0.5) / n
+	local r = e.angka.r * 0.8
+	return CFrame.new(pijak(kit, e.letak) + V(cos(a) * r, v * e.angka.tinggi * 0.7, sin(a) * r)), 3.4, false
+end
+function Susun.gelombang(kit, e, i, n, umur)
+	local f = hadap(e.letak, e.arah)
+	return CFrame.new(pijak(kit, (f * CFrame.new(((i - 0.5) / n - 0.5) * e.angka.lebar, 0, 0)).Position)) * f.Rotation, e.angka.tinggi * 0.8, false
+end
+function Susun.kipas(kit, e, i, n, umur)
+	local f = hadap(e.asal, e.arah) * PUTAR(0, rad(e.angka.sudut) * (1 - 2 * (i - 0.5) / n), 0)
+	return f * CFrame.new(0, 0, -math.min(e.angka.jarak, e.angka.laju * umur)), 1.8, true
 end
 
 -- ---------- badan ----------
@@ -443,6 +458,12 @@ function Badan.terjang(kit, e, umur, m, t)
 		kit:sembur(e.id .. "keping", "keping", ekor * CFrame.new(0, 0, 1.6), V(2, 0.5, 1.4), 30, 0.9)
 		if rendah and e:tiap("pijak", kit.kini, 0.075) then
 			e.sisa:tambah("pijak", kit.kini, { p = p, r = 2.7, putar = umur * 9 })
+		end
+	end
+	if e.angka.bebas and es then
+		-- Luncur Angin: jalur salju melayang di bawah kaki
+		for k = 1, 3 do
+			kit:utuh("tebas", if k == 2 then "angin_tebas" else "es_tebas", f * CFrame.new(0, -2.4 - 0.3 * k, 1.6 * k) * PUTAR(rad(-10), 0, rad(8 * sin(t * 6 + k))), V(4.6 - 0.7 * k, 5, 5.2 - 0.6 * k), 1 - 0.22 * k)
 		end
 	end
 	if api then

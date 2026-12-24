@@ -8,7 +8,7 @@ Papan.__index = Papan
 
 local GELAP, PUTIH, EMAS = Color3.fromRGB(12, 20, 28), Color3.new(1, 1, 1), Color3.fromRGB(255, 216, 90)
 local ANGKA = 14
-local TULISAN = { Terbakar = "terbakar", Lambat = "lambat", Beku = "beku", Licin = "licin", Retak = "retak" }
+local TULISAN = { Terbakar = "terbakar", Lambat = "lambat", Beku = "beku", Licin = "licin", Retak = "retak", Kabur = "kabur", Basah = "basah", Gesit = "gesit", Perisai = "perisai" }
 
 function Papan.buat(kelas: string, sifat: { [string]: any }, induk: Instance?): any
 	local x = Instance.new(kelas) :: any
@@ -49,14 +49,14 @@ function Papan.baru(): any
 		self.angka[i] = { a = a, p = p, t = t, sejak = -9 }
 	end
 	-- alas gelap di belakang nama combo, supaya tetap terbaca di atas cahaya jurus yang terang
-	self.alasNama = buat("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 34), Size = UDim2.fromOffset(380, 70), BackgroundColor3 = GELAP, BackgroundTransparency = 1, BorderSizePixel = 0 }, gui)
+	self.alasNama = buat("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 64), Size = UDim2.fromOffset(380, 70), BackgroundColor3 = GELAP, BackgroundTransparency = 1, BorderSizePixel = 0 }, gui)
 	buat("UICorner", { CornerRadius = UDim.new(0, 14) }, self.alasNama)
 	self.nama = buat("TextLabel", {
-		AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 38), Size = UDim2.fromOffset(420, 46), BackgroundTransparency = 1,
+		AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 68), Size = UDim2.fromOffset(420, 46), BackgroundTransparency = 1,
 		Font = Enum.Font.GothamBlack, TextSize = 34, TextColor3 = EMAS, TextStrokeTransparency = 0.25, Text = "", TextTransparency = 1,
 	}, gui)
 	self.oleh = buat("TextLabel", {
-		AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 78), Size = UDim2.fromOffset(420, 20), BackgroundTransparency = 1,
+		AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 108), Size = UDim2.fromOffset(420, 20), BackgroundTransparency = 1,
 		Font = Enum.Font.GothamMedium, TextSize = 15, TextColor3 = PUTIH, TextStrokeTransparency = 0.4, Text = "", TextTransparency = 1,
 	}, gui)
 	-- darah sendiri di bawah tengah layar
@@ -66,6 +66,17 @@ function Papan.baru(): any
 	buat("UICorner", { CornerRadius = UDim.new(1, 0) }, isi)
 	local teks = buat("TextLabel", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Font = Enum.Font.GothamBold, TextSize = 13, TextColor3 = PUTIH, TextStrokeTransparency = 0.3, Text = "", ZIndex = 2 }, dasar)
 	self.sendiri = { dasar = dasar, isi = isi, teks = teks }
+	-- Gema: garis emas tipis di bawah darah, terisi tiap combo
+	local g = buat("Frame", { Name = "Gema", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -3), Size = UDim2.fromOffset(220, 6), BackgroundColor3 = GELAP, BackgroundTransparency = 0.25, BorderSizePixel = 0, Visible = false }, gui)
+	buat("UICorner", { CornerRadius = UDim.new(1, 0) }, g)
+	local gi = buat("Frame", { Size = UDim2.fromScale(0, 1), BackgroundColor3 = EMAS, BorderSizePixel = 0 }, g)
+	buat("UICorner", { CornerRadius = UDim.new(1, 0) }, gi)
+	self.gema = { dasar = g, isi = gi, nilai = 0, tampil = 0, sejak = -9 }
+	-- uap Kabut Panas yang menutup pandangan, di bawah semua tombol
+	local layarUap = buat("ScreenGui", { Name = "SkillUap", ResetOnSpawn = false, DisplayOrder = 1, IgnoreGuiInset = true, Enabled = false }, layar)
+	self.uap = buat("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(232, 236, 240), BackgroundTransparency = 1, BorderSizePixel = 0 }, layarUap)
+	buat("UIGradient", { Rotation = 90, Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.1), NumberSequenceKeypoint.new(0.55, 0), NumberSequenceKeypoint.new(1, 0.45) }) }, self.uap)
+	self.layarUap, self.kabut = layarUap, 0
 	return self
 end
 
@@ -83,9 +94,13 @@ function Papan.combo(self: any, nama: string, oleh: string, kini: number)
 	self.nama.Text, self.oleh.Text, self.namaSejak = nama, oleh, kini
 end
 
+function Papan.isiGema(self: any, n: number, kini: number)
+	self.gema.nilai, self.gema.sejak = n, kini
+end
+
 local function statusnya(b: any, kini: number): string
 	local teks = {}
-	for _, nama in { "Beku", "Terbakar", "Lambat", "Retak", "Licin" } do
+	for _, nama in { "Perisai", "Beku", "Terbakar", "Lambat", "Retak", "Licin", "Kabur", "Basah", "Gesit" } do
 		if (b.status[nama] or 0) > kini then
 			table.insert(teks, TULISAN[nama])
 		end
@@ -124,6 +139,16 @@ function Papan.gambar(self: any, kini: number, sasaran: { any }, saya: any)
 		s.isi.Size, s.isi.BackgroundColor3 = UDim2.fromScale(u, 1), warnaDarah(u)
 		s.teks.Text = if saya.jatuh then "Tumbang" elseif t ~= "" then `{math.ceil(saya.darah)}, {t}` else tostring(math.ceil(saya.darah))
 	end
+	local g = self.gema
+	g.dasar.Visible = saya ~= nil
+	g.tampil += (g.nilai - g.tampil) * 0.12
+	g.isi.Size = UDim2.fromScale(math.clamp(g.tampil / 100, 0, 1), 1)
+	g.isi.BackgroundColor3 = EMAS:Lerp(PUTIH, math.clamp(1 - (kini - g.sejak) / 0.6, 0, 1))
+	-- uapnya menebal dan menipis perlahan
+	local tebal = if saya and not saya.jatuh and (saya.status.Kabur or 0) > kini then 0.72 + 0.06 * math.sin(kini * 2.3) else 0
+	self.kabut += (tebal - self.kabut) * 0.08
+	self.layarUap.Enabled = self.kabut > 0.02
+	self.uap.BackgroundTransparency = 1 - self.kabut
 	for _, q in self.angka do
 		if q.p.Enabled then
 			local u = (kini - q.sejak) / 0.8
