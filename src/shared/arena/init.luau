@@ -9,7 +9,7 @@ local Pasang = require(script.Pasang)
 local Suasana = require(script.Suasana)
 
 local Arena = {}
-Arena.DAFTAR = { "hutan" }
+Arena.DAFTAR = { "hutan", "es", "gurun" }
 
 local POLOS = Color3.new(1, 1, 1)
 -- bahan berulang: warna titik mesh dikalikan warna part, jadi partnya putih

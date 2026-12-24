@@ -79,6 +79,12 @@ function Suasana.pasang(part: BasePart, jam: number)
 	local k = Suasana.nyala(jenis, jam)
 	part.Material = if k > 0.3 then Enum.Material.Neon else JENIS[jenis][3]
 	part.Color = siang:Lerp(malam, k)
+	-- cahaya tanpa benda (aurora, kunang-kunang) hilang di siang hari
+	if jenis == "sihir" then
+		part.Transparency = 1 - 0.6 * k
+	elseif jenis == "kunang" then
+		part.Transparency = 1 - k
+	end
 end
 
 return Suasana
