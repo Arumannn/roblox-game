@@ -3,10 +3,12 @@
 -- Contoh:
 --   server: Arena.fisik("hutan", asal).Parent = workspace
 --   HP:     local model = Arena.gambar("hutan", aset, asal); model.Parent = workspace; Arena.aturJam(model, 14)
+--           RunService.PreRender:Connect(function() Arena.gerakkan(model, workspace:GetServerTimeNow()) end)
 --   mulai:  Arena.titikMulai("hutan", asal, "A", 2) -> { CFrame, CFrame }
 --   skill:  Arena.bidang("es", asal, posisi) -> "licin" | "pasir" | nil, Arena.didalam("es", asal, posisi) -> boolean
 local Pasang = require(script.Pasang)
 local Suasana = require(script.Suasana)
+local Gerak = require(script.Gerak)
 
 local Arena = {}
 Arena.DAFTAR = { "hutan", "es", "gurun" }
@@ -20,6 +22,9 @@ local DASAR: { [string]: Enum.Material } = {
 	salju = Enum.Material.Snow, pasir = Enum.Material.Sand, karang = Enum.Material.Limestone,
 }
 local BERBAYANG = { kulit = true, batu = true, bata = true, tudung = true, dedaun = true, sirap = true }
+
+type Bergerak = { part: MeshPart, tempat: CFrame, putaran: CFrame, skala: number, tetap: any, gerak: { any }, terakhir: Vector3 }
+local bergerak: { [Model]: { Bergerak } } = setmetatable({}, { __mode = "k" }) :: any
 
 local function data(nama: string, bagian: string): any
 	return require((script :: any)[nama][bagian]) :: any
@@ -106,20 +111,30 @@ function Arena.gambar(nama: string, aset: Instance, asal: CFrame, pilihan: { rum
 	local model = Instance.new("Model")
 	model.Name = "Arena_" .. nama
 	model:SetAttribute("Arena", nama)
+	local daftarGerak: { Bergerak } = {}
+	bergerak[model] = daftarGerak
 	local function taruh(baris: { any }, wadah: Instance)
 		local tempat = asal * CFrame.new(baris[2], baris[3], baris[4]) * CFrame.Angles(0, math.rad(baris[5]), 0)
 		for _, b in Isi.model[baris[1]] do
 			local t = (templat :: any)[b.mesh]
 			if t then
 				local cf, s = tempat, baris[6]
+				local putaran = CFrame.identity
+				if b.induk then
+					cf *= CFrame.new(Vector3.new(b.induk[1], b.induk[2], b.induk[3]) * s) * CFrame.fromOrientation(math.rad(b.induk[5]), math.rad(b.induk[4]), math.rad(b.induk[6]))
+				end
 				if b.di then
 					local d = b.di
-					cf *= CFrame.new(Vector3.new(d[1], d[2], d[3]) * s) * CFrame.fromOrientation(math.rad(d[5]), math.rad(d[4]), math.rad(d[6]))
-					s *= b.s
+					putaran = CFrame.fromOrientation(math.rad(d[5]), math.rad(d[4]), math.rad(d[6]))
+					cf *= CFrame.new(Vector3.new(d[1], d[2], d[3]) * s)
 				end
 				local part = contoh[b.mesh]:Clone()
-				part.Size = t.ukuran * s
-				part.CFrame = cf * CFrame.new(t.tengah * s) * t.putar
+				local besar = s * (b.s or 1)
+				part.Size = t.ukuran * besar
+				part.CFrame = cf * putaran * CFrame.new(t.tengah * besar) * t.putar
+				if b.gerak then
+					table.insert(daftarGerak, { part = part, tempat = cf, putaran = putaran, skala = s, tetap = { t = t, besar = besar }, gerak = b.gerak, terakhir = Vector3.one })
+				end
 				part.Parent = wadah
 			end
 		end
@@ -145,6 +160,21 @@ function Arena.gambar(nama: string, aset: Instance, asal: CFrame, pilihan: { rum
 		end
 	end
 	return model, kurang
+end
+
+-- Gerakkan hiasan ke keadaannya pada waktu t (detik). Panggil tiap bingkai di HP, atau tidak sama sekali di HP lemah.
+function Arena.gerakkan(model: Model, t: number)
+	for _, g in bergerak[model] or {} do
+		local p, q, s = Gerak.pose(g.putaran, g.gerak, t)
+		local T, besar = g.tetap.t, g.tetap.besar
+		g.part.CFrame = g.tempat * CFrame.new(p * g.skala) * q * CFrame.new(T.tengah * besar * s) * T.putar
+		-- mengganti ukuran lebih mahal daripada memindahkan, jadi hanya kalau bedanya terlihat
+		if (s - g.terakhir).Magnitude > 0.03 then
+			local v = (T.putar :: CFrame):Inverse():VectorToWorldSpace(s)
+			g.part.Size = T.ukuran * besar * Vector3.new(math.abs(v.X), math.abs(v.Y), math.abs(v.Z))
+			g.terakhir = s
+		end
+	end
 end
 
 -- Lantai, pelindung, dan batas tak terlihat. Dibuat di server; semua diam.

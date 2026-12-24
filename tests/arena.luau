@@ -102,6 +102,23 @@ for _, nama in Arena.DAFTAR do
 		jumlah = n
 		if m[1] == 1 then
 			keluar[nama] = daftar
+			local pose, n0 = {}, 0
+			for _, waktu in { 0, 1.7, 12.3 } do
+				Arena.gerakkan(model, waktu)
+				local l = {}
+				for _, p in model:GetDescendants() do
+					if p.ClassName == "MeshPart" then
+						local r = asal:Inverse() * p.CFrame
+						table.insert(l, { p.Name, r.X, r.Y, r.Z, p.Size.X, p.Size.Y, p.Size.Z, { r:GetComponents() } })
+						if waktu == 12.3 and (r.Position - Vector3.new(daftar[#l][2], daftar[#l][3], daftar[#l][4])).Magnitude > 0.05 then
+							n0 += 1
+						end
+					end
+				end
+				pose[tostring(waktu)] = l
+			end
+			keluar[nama .. "-gerak"] = pose
+			cek(nama .. ": hiasan bergerak", n0 > 20, n0)
 			Arena.aturJam(model, 12)
 			local neon = 0
 			local function hitung()

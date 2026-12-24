@@ -28,7 +28,7 @@ Nomor 1 sampai 3 diminta Arman dan sedang dikerjakan bersamaan. Sisanya urutan s
 
 - Berubah: arah game jadi fighting dulu, 1 lawan 1 dan 2 lawan 2 (Arman, 02.54). Arena hutan jadi: lantai batu bundar radius 46 stud, empat batu pelindung, akar dan batu rendah di tepi, pohon induk dan gerbang sebagai pemandangan, rune menyala saat malam.
 - Berkas: `assets/arena/`, `src/shared/arena/`, `scripts/susun-arena.py`, `tests/arena.luau`, dan sambungan di `default.project.json` serta alur "Kirim ke Roblox".
-- Kode lain cukup memakai `src/shared/arena/init.luau`: `muat`, `gambar`, `fisik`, `titikMulai`, `bidang`, `didalam`, `aturJam`.
+- Kode lain cukup memakai `src/shared/arena/init.luau`: `muat`, `gambar`, `fisik`, `titikMulai`, `bidang`, `didalam`, `aturJam`, `gerakkan`.
 - Arena es: danau beku licin di tengah, benteng bersalju, kastil, naga tidur, aurora saat malam. Arena gurun: lambang matahari, dua bidang pasir, piramida, kuil terkubur, ngarai.
 - Berat dari mata pemain: hutan sekitar 107 ribu segitiga, es 73 ribu, gurun 59 ribu. Belum dites di Roblox atau HP.
 - Lanjut: sambungkan ke sistem pertandingan, lalu unggah dan tes di HP setelah Arman setuju.
