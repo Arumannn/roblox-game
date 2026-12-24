@@ -5,6 +5,8 @@
 --   HP:     local model = Arena.gambar("hutan", aset, asal); model.Parent = workspace; Arena.aturJam(model, 14)
 --           RunService.PreRender:Connect(function() Arena.gerakkan(model, workspace:GetServerTimeNow()) end)
 --   mulai:  Arena.titikMulai("hutan", asal, "A", 2) -> { CFrame, CFrame }
+--           Arena.kilauBatas(model, {posisi}, waktu, jam) tiap bingkai: dinding batas berkilau tipis di dekat pemain
+--   aman:   if not Arena.didalam(...) then pindahkan ke Arena.titikAman("hutan", asal, posisi)   (di server)
 --   skill:  Arena.bidang("es", asal, posisi) -> "licin" | "pasir" | nil, Arena.didalam("es", asal, posisi) -> boolean
 local Pasang = require(script.Pasang)
 local Suasana = require(script.Suasana)
@@ -89,6 +91,48 @@ function Arena.muat(nama: string): (Folder?, string)
 	return nil, "gagal: " .. pesan
 end
 
+local RUAS = 40 -- dinding tak terlihat
+local RUAS_KILAU = 72 -- lembar kilau, lebih sempit supaya terangnya memudar halus ke samping
+-- lebar satu ruas pada jarak tertentu dari tengah
+local function lebarRuas(jarak: number, ruas: number): number
+	return 2 * jarak * math.tan(math.pi / ruas)
+end
+
+-- Kilau di dinding batas. Tiap ruas: garis di lantai, lalu lembar yang makin tipis ke atas.
+local LEMBAR = { { 0.05, 0.35, 0.25 }, { 0.4, 2, 0.7 }, { 2.4, 2, 0.8 }, { 4.4, 2, 0.88 }, { 6.4, 2, 0.94 } } -- dasar, tinggi, tembus pandang saat pemain menempel
+local JARAK_KILAU, JARAK_PENUH = 18, 4
+type Ruas = { parts: { Part }, tengah: Vector3, sisi: Vector3, setengah: number, terakhir: number }
+local kilau: { [Model]: { Ruas } } = setmetatable({}, { __mode = "k" }) :: any
+
+local function buatKilau(nama: string, asal: CFrame, model: Model)
+	local R: number = data(nama, "Tanda").radius
+	local wadah = Instance.new("Folder")
+	wadah.Name = "Kilau"
+	wadah.Parent = model
+	local daftar: { Ruas } = {}
+	for i = 1, RUAS_KILAU do
+		local cf = asal * CFrame.Angles(0, (i - 0.5) / RUAS_KILAU * math.pi * 2, 0) * CFrame.new(0, 0, R)
+		local parts = {}
+		for _, l in LEMBAR do
+			local part = Instance.new("Part")
+			part.Name = "Kilau"
+			part.Size = Vector3.new(lebarRuas(R, RUAS_KILAU), l[2], 0.05)
+			part.CFrame = cf * CFrame.new(0, l[1] + l[2] / 2, 0)
+			part.Anchored = true
+			part.CanCollide = false
+			part.CanTouch = false
+			part.CanQuery = false
+			part.CastShadow = false
+			part.Material = Enum.Material.Neon
+			part.Transparency = 1
+			part.Parent = wadah
+			table.insert(parts, part)
+		end
+		table.insert(daftar, { parts = parts, tengah = cf.Position, sisi = cf.RightVector, setengah = lebarRuas(R, RUAS_KILAU) / 2, terakhir = 0 })
+	end
+	kilau[model] = daftar
+end
+
 -- Semua yang terlihat. Dibuat di HP supaya server tidak mengirim ribuan bagian. lapor(0..1) dipanggil sambil jalan.
 function Arena.gambar(nama: string, aset: Instance, asal: CFrame, pilihan: { rumput: boolean?, lapor: ((number) -> ())? }?): (Model?, { string })
 	local Isi, Letak = data(nama, "Isi"), data(nama, "Letak")
@@ -159,6 +203,7 @@ function Arena.gambar(nama: string, aset: Instance, asal: CFrame, pilihan: { rum
 			end
 		end
 	end
+	buatKilau(nama, asal, model)
 	return model, kurang
 end
 
@@ -177,9 +222,11 @@ function Arena.gerakkan(model: Model, t: number)
 	end
 end
 
--- Lantai, pelindung, dan batas tak terlihat. Dibuat di server; semua diam.
+-- Lantai, panggung, pelindung, dan batas tak terlihat. Dibuat di server; semua diam.
+-- Batasnya tertutup rapat: 40 dinding yang saling menindih, lantai, dan atap.
 function Arena.fisik(nama: string, asal: CFrame): Model
 	local T = data(nama, "Tanda")
+	local R: number, tinggi: number = T.radius, T.tinggiBatas
 	local model = Instance.new("Model")
 	model.Name = "ArenaFisik_" .. nama
 	model:SetAttribute("Arena", nama)
@@ -198,20 +245,28 @@ function Arena.fisik(nama: string, asal: CFrame): Model
 		return part
 	end
 	local tegak = CFrame.Angles(0, 0, math.rad(90))
-	bagian("Lantai", Enum.PartType.Cylinder, Vector3.new(4, (T.radius + 6) * 2, (T.radius + 6) * 2), CFrame.new(0, -2, 0) * tegak, true)
-	for i, p in T.pelindung do
-		local tempat = CFrame.new(p.x, 0, p.z) * CFrame.Angles(0, math.rad(p.putar), 0)
-		for _, h in T.halang do
-			bagian("Pelindung" .. i, Enum.PartType.Cylinder, Vector3.new(h[4], h[3] * 2, h[3] * 2), tempat * CFrame.new(h[1], h[4] / 2, h[2]) * tegak, true)
+	local tebal = 8
+	bagian("Lantai", Enum.PartType.Cylinder, Vector3.new(tebal, (R + 12) * 2, (R + 12) * 2), CFrame.new(0, -tebal / 2, 0) * tegak, true)
+	for _, h in T.padat do
+		local tempat = CFrame.new(h.x, 0, h.z) * CFrame.Angles(0, math.rad(h.putar or 0), 0)
+		local namaPart = "Padat_" .. h.jenis
+		if h.bentuk == "silinder" then
+			bagian(namaPart, Enum.PartType.Cylinder, Vector3.new(h.h, h.r * 2, h.r * 2), tempat * CFrame.new(0, h.h / 2, 0) * tegak, true)
+		elseif h.bentuk == "kotak" then
+			bagian(namaPart, Enum.PartType.Block, Vector3.new(h.lebar, h.h, h.dalam), tempat * CFrame.new(0, h.h / 2, 0), true)
+		else
+			-- landaian: papan miring, tinggi di sisi panggung (z negatif setempat), rata lantai di ujung luar
+			local miring = math.atan2(h.h, h.panjang)
+			local papan = math.sqrt(h.h * h.h + h.panjang * h.panjang)
+			bagian(namaPart, Enum.PartType.Block, Vector3.new(h.lebar, 1, papan), tempat * CFrame.new(0, h.h / 2, 0) * CFrame.Angles(miring, 0, 0) * CFrame.new(0, -0.5, 0), true)
 		end
 	end
-	-- batas: 24 dinding lurus. CanQuery mati supaya kamera dan sasaran skill tidak tersangkut di dinding tak terlihat.
-	local n, tebal = 24, 4
-	local lebar = 2 * (T.radius + tebal) * math.tan(math.pi / n)
-	for i = 1, n do
-		local cf = CFrame.Angles(0, (i - 0.5) / n * math.pi * 2, 0) * CFrame.new(0, T.tinggiBatas / 2, T.radius + tebal / 2)
-		bagian("Batas", Enum.PartType.Block, Vector3.new(lebar, T.tinggiBatas, tebal), cf, false)
+	-- CanQuery mati supaya kamera dan sasaran skill tidak tersangkut di dinding tak terlihat
+	for i = 1, RUAS_KILAU do
+		local cf = CFrame.Angles(0, (i - 0.5) / RUAS_KILAU * math.pi * 2, 0) * CFrame.new(0, (tinggi - 4) / 2, R + tebal / 2)
+		bagian("Batas", Enum.PartType.Block, Vector3.new(lebarRuas(R + tebal, RUAS) + 1, tinggi + 8, tebal), cf, false)
 	end
+	bagian("Atap", Enum.PartType.Cylinder, Vector3.new(tebal, (R + 12) * 2, (R + 12) * 2), CFrame.new(0, tinggi + tebal / 2, 0) * tegak, false)
 	for tim, t in T.tim do
 		for _, jumlah in { "satu", "dua" } do
 			for i, p in t[jumlah] do
@@ -221,6 +276,29 @@ function Arena.fisik(nama: string, asal: CFrame): Model
 		end
 	end
 	return model
+end
+
+-- Terangkan ruas batas yang dekat salah satu posisi. Ruas yang jauh tembus pandang penuh, jadi tidak digambar.
+function Arena.kilauBatas(model: Model, posisi: { Vector3 }, t: number, jam: number?)
+	local malam = Suasana.nyala("rune", jam or 12)
+	for i, r in kilau[model] or {} do
+		local jarak = math.huge
+		for _, p in posisi do
+			local d = Vector3.new(p.X - r.tengah.X, 0, p.Z - r.tengah.Z)
+			local u = math.clamp(d:Dot(r.sisi), -r.setengah, r.setengah)
+			jarak = math.min(jarak, (d - r.sisi * u).Magnitude)
+		end
+		local k = math.clamp((JARAK_KILAU - jarak) / (JARAK_KILAU - JARAK_PENUH), 0, 1)
+		if k > 0 or r.terakhir > 0 then
+			local denyut = 0.9 + 0.1 * math.sin(t * 3 + i * 1.7)
+			for n, part in r.parts do
+				-- malam sudah gelap, jadi kilaunya dibuat lebih tipis
+				part.Transparency = 1 - k * denyut * (1 - LEMBAR[n][3]) * (1 - 0.35 * malam)
+				part.Color = Suasana.WARNA_KILAU[model:GetAttribute("Arena") :: string]
+			end
+			r.terakhir = k
+		end
+	end
 end
 
 -- Tempat berdiri satu tim: pemain 1 (1 lawan 1) atau 2 (2 lawan 2). tinggi = jarak tengah badan dari lantai.
@@ -238,9 +316,58 @@ function Arena.didalam(nama: string, asal: CFrame, posisi: Vector3): boolean
 	return p.X * p.X + p.Z * p.Z <= T.radius * T.radius and p.Y > -4 and p.Y < T.tinggiBatas
 end
 
+-- Tempat aman terdekat untuk mengembalikan pemain yang keluar batas atau jatuh ke bawah lantai: di dalam, bebas halangan, menghadap tengah.
+function Arena.titikAman(nama: string, asal: CFrame, posisi: Vector3, tinggi: number?): CFrame
+	local T = data(nama, "Tanda")
+	local p = asal:PointToObjectSpace(posisi)
+	local x, z = p.X, p.Z
+	local r = math.sqrt(x * x + z * z)
+	if r ~= r or r == math.huge then
+		x, z, r = 0, 0, 0
+	end
+	local batas = T.radius - 10
+	if r > batas then
+		x, z = x / r * batas, z / r * batas
+	end
+	for _ = 1, 12 do
+		local geser = false
+		for _, h in T.padat do
+			local jari = (h.r or math.sqrt(h.lebar ^ 2 + (h.panjang or h.dalam) ^ 2) / 2) + 3
+			local dx, dz = x - h.x, z - h.z
+			local d = math.sqrt(dx * dx + dz * dz)
+			if d < jari then
+				-- dorong menjauh dari halangan, condong ke tengah arena supaya tidak kembali ke tepi
+				if d < 0.1 then
+					dx, dz, d = -h.x, -h.z, math.max(0.1, math.sqrt(h.x * h.x + h.z * h.z))
+				end
+				x, z = h.x + dx / d * (jari + 0.5), h.z + dz / d * (jari + 0.5)
+				geser = true
+			end
+		end
+		if not geser then
+			break
+		end
+	end
+	local bebas = math.sqrt(x * x + z * z) <= batas + 0.01
+	for _, h in T.padat do
+		local jari = (h.r or math.sqrt(h.lebar ^ 2 + (h.panjang or h.dalam) ^ 2) / 2) + 2
+		bebas = bebas and math.sqrt((x - h.x) ^ 2 + (z - h.z) ^ 2) >= jari
+	end
+	if not bebas then
+		x, z = 0, 0
+	end
+	local y = tinggi or 3
+	local hadap = if x * x + z * z < 1 then CFrame.identity else CFrame.lookAt(Vector3.zero, Vector3.new(-x, 0, -z))
+	return asal * CFrame.new(x, y, z) * hadap
+end
+
 -- Bidang khusus di bawah satu titik: "licin" (es) atau "pasir", nil untuk lantai biasa
 function Arena.bidang(nama: string, asal: CFrame, posisi: Vector3): string?
 	local p = asal:PointToObjectSpace(posisi)
+	if p.Y > 4.8 then
+		-- sedang di atas panggung atau di udara
+		return nil
+	end
 	local r = math.sqrt(p.X * p.X + p.Z * p.Z)
 	for _, b in data(nama, "Tanda").bidang do
 		if b.bentuk == "lingkaran" then
