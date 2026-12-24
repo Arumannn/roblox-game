@@ -75,11 +75,37 @@ def permukaan():
     s = np.maximum(coretan((w + r * 0.55) % 1, r, 11, 46, 0.030, 0.30), coretan((w + r * 0.55) % 1, r, 12, 80, 0.010, 0.22))
     p = np.clip(s + 0.22 * halus(np.sin((w * 5 + r * 3.6) * TAU) * 0.5 + 0.5, 0.35, 1), 0, 1) * halus(r, 0.05, 0.28) * (1 - halus(r, 0.86, 0.99)); c = 0.82 + 0.18 * s
     tulis("t_piring", np.dstack([c] * 3), p)
-    es(); tanah(); lingkar()
+    es(); air(); uap(); tanah(); lingkar()
     # tirai aurora: sinar tegak yang lebarnya berubah-ubah
     u, v = uv(1024, 512); n = putar_derau(D[0], u, 0, v * 0.25, r=3.4); m = putar_derau(D[1], u, 0, v * 0.12, r=9, okt=2)
     a = np.clip(0.35 + n * 1.3 + m * 0.7, 0, 1) * halus(v, 0, 0.10) * (1 - v) ** 1.25 * 1.7
     tulis("t_aurora", lereng(np.clip(v * 1.15 + n * 0.25, 0, 1), [(0, (200, 255, 214)), (0.18, (70, 246, 168)), (0.5, (54, 190, 226)), (0.8, (150, 92, 246)), (1, (214, 80, 214))]), a)
+
+
+def air():
+    """Ombak: u selebar ombak, v 0..0,41 punggung landai, lewat pucuk, lalu muka. Buih tebal di pucuk, jaring buih di punggung, aliran naik di muka."""
+    u, v = uv(1024, 1024); n = D[0](u * 6, v * 5, 0, 4); h = D[1](u * 26, v * 20, 0, 4)
+    alir = D[2](u * 20 + n * 0.7, v * 2.0, 3, 4); alus = D[3](u * 44, v * 3.0, 5, 3)
+    garis = v + 0.022 * D[3](u * 9, 0 * v, 2, 4) + 0.008 * np.sin(u * TAU * 4)
+    pucuk = np.exp(-((garis - 0.43) / 0.075) ** 2); blk = 1 - halus(v, 0.36, 0.46); jauh = np.abs(garis - 0.43)
+    # jaring buih: garis tempat derau berganti tanda, seperti buih yang pecah di belakang ombak
+    j1 = np.exp(-(D[1](u * 9 + 0.5 * n, v * 13 + 0.4 * n, 7, 3) / 0.055) ** 2); j2 = np.exp(-(D[2](u * 17, v * 24, 9, 3) / 0.07) ** 2)
+    jaring = np.clip(0.85 * j1 + 0.55 * j2 * halus(v, 0.12, 0.40), 0, 1) * (0.35 + 0.65 * halus(v, 0.05, 0.40))
+    luruh = halus(alir + 0.55 * alus, -0.02, 0.42) * np.exp(-(jauh / 0.20) ** 1.7) * (1 - blk) + 0.8 * halus(h + 0.6 * n, 0.0, 0.4) * np.exp(-(jauh / 0.13) ** 2) * blk
+    kaki = halus(garis, 0.90, 0.99) * halus(h, -0.4, 0.2)
+    buih = np.clip(pucuk * (0.85 + 0.8 * halus(h, -0.35, 0.3)) + luruh + 0.8 * jaring * blk + 0.2 * halus(alus, 0.1, 0.5) * (1 - blk) + kaki, 0, 1)
+    q = np.clip(0.24 + 0.72 * np.exp(-(jauh / 0.17) ** 2) + 0.15 * alir * (1 - blk) + 0.16 * n + 0.10 * np.sin(v * 60 + 4 * n) * blk, 0, 1)
+    rgb = lereng(q, [(0, (12, 98, 156)), (0.35, (24, 146, 196)), (0.65, (74, 204, 224)), (1, (190, 248, 244))]); b = buih[..., None]
+    tepi = halus(u, 0.0, 0.07) * (1 - halus(u, 0.93, 1.0))
+    tulis("t_air", rgb * (1 - b) + b * np.array([0.98, 1.0, 1.0]), np.clip(halus(v, 0.0, 0.14) * tepi, 0, 1))
+
+
+def uap():
+    """Kepulan uap untuk lidah dan tiang: u keliling, v dari pangkal ke ujung. Putih bergulung, ujung dan tepinya habis perlahan."""
+    u, v = uv(1024, 1024); g = 0.5 + 0.5 * D[0](u * 6, v * 4, 0, 5); r = D[1](u * 12 + g, v * 7 + g, 2, 5); w = D[2](u * 4, v * 3, 5, 4)
+    rgb = lereng(np.clip(0.55 + 0.6 * r + 0.25 * (g - 0.5), 0, 1), [(0, (176, 188, 202)), (0.5, (226, 233, 240)), (1, (255, 255, 255))])
+    a = halus(g + 0.5 * r, 0.18 + 0.50 * v, 0.62 + 0.55 * v) * halus(v, 0.0, 0.05) * (1 - halus(v + 0.12 * w, 0.72, 1.0))
+    tulis("t_uap", rgb, np.clip(a, 0, 1))
 
 
 def es():

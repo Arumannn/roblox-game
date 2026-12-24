@@ -86,7 +86,9 @@ def kisi(nu, nv, fn, tutup_u=False, warna=None):
 def dua_muka(m, balik=False):
     """Lembar yang kelihatan dari kedua sisi: MeshPart tidak bisa dibuat dua muka dari skrip."""
     b = Mesh(m.p.copy(), m.f[:, ::-1].copy(), m.c.copy(), m.bersegi, m.t.copy()); b.muka = m.muka + 1
-    return gabung(m, b)
+    # sisi dalam digambar lebih dulu daripada sisi luar, jadi lembar bening yang melingkar selalu bertumpuk benar dari arah mana pun
+    a, q, c = (m.p[m.f[:, i]] for i in range(3)); n = np.cross(q - a, c - a); t = (a + q + c) / 3 - np.array([1, 0, 1]) * m.p.mean(0); t[:, 1] = 0
+    return gabung(m, b) if (n * t).sum() < 0 else gabung(b, m)
 
 
 def pipa(garis, jari, sisi=8, gepeng=None, warna=None):
@@ -244,6 +246,84 @@ def retak():
     return gabung(*m)
 
 
+# ---------- bentuk khas tiap skill ----------
+def tiang():
+    """Tiang api: lidah besar yang terpilin naik, kakinya melebar, pucuknya terbelah. Tinggi 6."""
+    def f(u, v):
+        a = u * TAU; r = (0.78 + 0.34 * (1 - halus(v, 0, 0.16)) + 0.10 * np.sin(v * 9)) * (1 - 0.62 * halus(v, 0.45, 1.0)) * (1 + 0.17 * np.sin(3 * a + v * 10))
+        w = a + v * 1.5
+        return V(np.cos(w) * r + 0.20 * np.sin(v * 5.2) * v, v * 6 + 0.55 * np.sin(2 * a) * halus(v, 0.6, 1), -np.sin(w) * r + 0.16 * np.sin(v * 6.1 + 1) * v)
+    return dua_muka(kisi(24, 16, f, True))
+
+
+def taring():
+    """Taring es melengkung ke depan (-Z) seperti cakar yang keluar dari tanah."""
+    b = _prisma(6, [(0, 0.50, 0, 0.10), (0.45, 0.52, 0, 0.04), (1.05, 0.44, 0, 0.0), (1.75, 0.33, 0, -0.14), (2.40, 0.20, 0, -0.42), (2.95, 0.012, 0, -0.86)], 0.16, 8)
+    m = [b]
+    for i, (a, s, c) in enumerate([(0.4, 0.42, 0.55), (2.6, 0.50, 0.50), (4.6, 0.38, 0.62)]):
+        m.append(geser(_prisma(5, [(0, 0.36, 0, 0), (1.4, 0.26, 0.02, 0), (2.3, 0.02, 0.05, 0.03)], 0.2, 20 + i), V(np.cos(a) * 0.46, -0.1, np.sin(a) * 0.46 + 0.1), putar("y", -a) @ putar("z", -c), s))
+    return gabung(*m)
+
+
+def sabit():
+    """Sabit es tebal bersegi, menghadap -Z. Mata pisaunya di luar, punggungnya bergerigi."""
+    A, n = np.radians(98), 14; p, f, t = [], [], []
+    def irisan(k):
+        a = -A + 2 * A * k / n; q = np.cos(a / A * np.pi / 2) ** 0.75; l = 0.52 * q + 0.004; g = 0.10 * q * (1 + 0.8 * (k % 2)); h = 0.12 * q + 0.002
+        titik = [(1.0, 0), (1 - l * 0.42, h), (1 - l - g, 0.0), (1 - l * 0.42, -h)]
+        return [V(np.sin(a) * r, y, -np.cos(a) * r) for r, y in titik]
+    I = [irisan(k) for k in range(n + 1)]
+    for k in range(n):
+        for i in range(4):
+            j = (i + 1) % 4; o = len(p); p += [I[k][i], I[k + 1][i], I[k][j], I[k + 1][j]]
+            u0 = (k % 6) / 6; t += [(u0, 1.0 if i in (0, 3) else 0.35), (u0 + 1 / 6, 1.0 if i in (0, 3) else 0.35), (u0, 0.35 if i in (0, 3) else 0.0), (u0 + 1 / 6, 0.35 if i in (0, 3) else 0.0)]
+            f += [(o, o + 1, o + 2), (o + 2, o + 1, o + 3)]
+    return Mesh(p, f, None, True, t)
+
+
+def ruas():
+    """Satu mata cambuk: butir memanjang di arah Z dengan leher sempit, disambung jadi cambuk."""
+    prof = lengkung([(0.02, -0.62), (0.20, -0.52), (0.40, -0.22), (0.46, 0.05), (0.30, 0.38), (0.15, 0.56), (0.02, 0.64)], 9)
+    m = lathe(prof, 10); m = geser(m, R=putar("x", np.pi / 2)); return m
+
+
+def ombak():
+    """Badan air dengan pucuk yang menggulung ke depan (-Z) dan punggung panjang yang landai. Lebar 2, tinggi 1. v 0..0,41 punggung, sisanya gulungan dan muka."""
+    blk = lengkung([(2.5, 0.0), (2.05, 0.10), (1.6, 0.20), (1.15, 0.36), (0.72, 0.60), (0.34, 0.86), (-0.02, 1.0)], 24)
+    dpn = lengkung([(-0.02, 1.0), (-0.30, 1.0), (-0.52, 0.88), (-0.60, 0.70), (-0.50, 0.55), (-0.36, 0.44), (-0.27, 0.28), (-0.30, 0.12), (-0.42, 0.0)], 24)
+    def titik(prof, t):
+        k = t * (len(prof) - 1); i = min(int(k), len(prof) - 2); return prof[i] * (1 - k + i) + prof[i + 1] * (k - i)
+    def f(u, v):
+        z, y = titik(blk, v / 0.41) if v < 0.41 else titik(dpn, (v - 0.41) / 0.59)
+        x = 2 * u - 1; h = max(0.02, 1 - abs(x) ** 3.0) ** 0.62 * (0.95 + 0.05 * np.sin(x * 5 + 2) + 0.03 * np.sin(x * 11))
+        # alun yang menyusul di punggungnya, supaya dari belakang terbaca air bergulung
+        alun = 0.055 * np.sin(z * 7.5 + 1.2 * np.sin(x * 3)) * halus(z, 0.25, 0.7) * (1 - halus(z, 1.9, 2.45))
+        return V(x * (1 + 0.10 * halus(z, 0.4, 2.4)), max(0, y + alun) * h, z * (0.62 + 0.38 * h) + 0.34 * x * x)
+    m = kisi(24, 26, f); b = Mesh(m.p.copy(), m.f[:, ::-1].copy(), m.c.copy(), m.bersegi, m.t.copy()); b.muka = m.muka + 1
+    return gabung(m, b)  # sisi dalam gulungannya juga kelihatan
+
+
+def roda():
+    """Roda api: pelek bulat, enam jari melengkung, dan pusat. Porosnya X, garis tengah 2."""
+    cincin = kisi(30, 8, lambda u, v: V(0.17 * np.sin(v * TAU), np.sin(u * TAU) * (0.86 + 0.13 * np.cos(v * TAU)), np.cos(u * TAU) * (0.86 + 0.13 * np.cos(v * TAU))), True)
+    m = [cincin]
+    for i in range(6):
+        a = TAU * i / 6; g = [V(0, np.sin(a + 0.9 * (r - 0.15)) * r, np.cos(a + 0.9 * (r - 0.15)) * r) for r in np.linspace(0.14, 0.80, 6)]
+        m.append(pipa(g, lambda v: 0.10 - 0.04 * v, 6, gepeng=(V(1, 0, 0), 0.6)))
+    pusat = geser(bola(), s=0.24); pusat.p[:, 0] *= 0.9; m.append(Mesh(pusat.p, pusat.f, pusat.c, False, pusat.t))
+    return gabung(*m)
+
+
+def heliks():
+    """Dua pita angin yang melilit naik. u sepanjang pita, v lebarnya. Tinggi 6, jari-jari 1."""
+    def pita(awal):
+        def f(u, v):
+            a = awal + u * TAU * 1.35; r = 1.0 - 0.18 * u + 0.05 * (v - 0.5); w = 0.95 * halus(u, 0, 0.22) * (1 - 0.98 * halus(u, 0.62, 1.0)) + 0.01
+            return V(np.cos(a) * r, u * 5.2 + v * w, -np.sin(a) * r)
+        return dua_muka(kisi(36, 2, f))
+    return gabung(pita(0), pita(np.pi))
+
+
 # ---------- umum ----------
 def permata():
     """Batu elemen yang mengitari tokoh saat meracik."""
@@ -322,7 +402,7 @@ def kayubakar():
 
 
 DAFTAR = dict(lidah=lidah, bola=bola, tebas=tebas, corong=corong, rok=rok, piring=piring, alas=alas, kristal=kristal, gugus=gugus, tombak=tombak,
-              serpih=serpih, retak=retak, permata=permata, tirai=tirai, boneka=boneka, kayubakar=kayubakar)
+              serpih=serpih, retak=retak, permata=permata, tirai=tirai, tiang=tiang, taring=taring, sabit=sabit, ruas=ruas, ombak=ombak, roda=roda, heliks=heliks, boneka=boneka, kayubakar=kayubakar)
 BATAS = 3200  # segitiga per mesh
 
 
