@@ -25,7 +25,8 @@ Tanda yang dipakai di bawah:
 | Makhluk bentuk halus | | Es ada klipnya; hutan, langit, gurun baru modelnya | Laut belum dibuat |
 | 353 model dasar dan 41 model isi khas | | Ya, gambar dan sebagian video | |
 | Siang dan malam | | Ya, di video hutan dan makhluk | |
-| 12 skill api, angin, es, dengan 16 combo dua elemen, 1 combo tiga elemen, dan 7 boneka latihan | Belum pernah dijalankan | Ya, 49 tes dan video | |
+| 12 skill api, angin, es, dengan 16 combo dua elemen, 1 combo tiga elemen, dan 7 boneka latihan | Belum pernah dijalankan | Ya, 51 tes dan video | |
+| Mantra digambar dengan jari (4 bentuk) | Belum pernah dijalankan | Ya, 24 tes dan video. Jempolnya buatan komputer | |
 | 16 skill dan combo elemen lain | | | Ya, belum ada kode |
 | Dunia tanpa ujung, monster, PvP, alat, simpan data | | | Ya, belum dimulai |
 
@@ -136,6 +137,26 @@ Dari tujuh elemen ada **112 combo**: 21 dari dua elemen, 35 dari tiga, 35 dari e
 
 Ada di lapangan depan spawn. Isinya empat boneka kecil, satu yang berjalan, satu besar, satu penembak, dan api unggun yang ikut jadi bahan combo. Boneka tumbang, lalu berdiri lagi setelah 3 detik.
 
+Ada dua cara mengeluarkan skill. Tombol kecil **Mantra** di kiri atas menukarnya, jadi keduanya bisa dibandingkan di HP.
+
+**1. Mantra digambar (bawaan, versi coba).** Pilih elemen, lalu gambar bentuknya di lingkaran kanan. Jempol kiri tetap menggerakkan tokoh.
+
+| Bentuk | Peran | Api | Angin | Es |
+|---|---|---|---|---|
+| Garis | Serang | Bola Api | Slash Angin | Tombak Es |
+| Segitiga | Tahan | Tembok Api | Pelindung Angin | Dinding Es |
+| Lingkaran | Area | Hujan Api | Tornado | Duri Es |
+| Zigzag | Gerak | Lompatan Api | Terbang | Seluncur Es |
+
+- Arah, putaran, ukuran, dan titik mulai menggambar bebas. Satu bentuk digambar dengan satu goresan.
+- **Combo:** pilih elemen lain lalu gambar lagi sebelum titik putih di pinggir lingkaran habis. Memilih elemen baru menahan racikan 1,7 detik supaya sempat menggambar.
+- Gambar yang tidak jelas tidak mengeluarkan apa pun dan tidak kena isi ulang. Alasannya ditulis, dan bentuk terdekatnya muncul samar.
+- Lupa bentuknya: ketuk gambar kecil di atas lingkaran untuk memunculkan contohnya.
+- Bintang sudah dikenali tapi disimpan untuk mantra besar.
+- Di komputer: 1, 2, 3 memilih elemen, lalu gambar dengan tetikus.
+
+**2. Tombol tahan-geser.**
+
 | Mau apa | Di HP | Di komputer |
 |---|---|---|
 | Menyerang | Ketuk Api, Angin, atau Es | 1, 2, atau 3 |
@@ -144,7 +165,7 @@ Ada di lapangan depan spawn. Isinya empat boneka kecil, satu yang berjalan, satu
 | Keluar lebih cepat | Ketuk lagi elemen terakhir | Sama |
 | Combo di dunia | Pasang tembok atau tornado, lalu kenai dengan elemen lain. Punya teman juga bisa | Sama |
 
-Arah bidikan mengikuti kamera dan membantu ke boneka terdekat. Server yang memutuskan skill, isi ulang, luka, dan combo. HP hanya mengirim tombol dan arah bidikan.
+Arah bidikan mengikuti kamera dan membantu ke boneka terdekat. Server yang memutuskan skill, isi ulang, luka, dan combo. HP hanya mengirim pilihan elemen, bentuk, dan arah bidikan.
 
 ### Tampilan skill
 
@@ -214,9 +235,9 @@ Panduan lengkap, palet warna, dan jadwal nyala: [PANDUAN-GAYA.md](arsip/referens
 | Tempat | Isi |
 |---|---|
 | `src/server/`, `src/client/`, `src/shared/` | Kode game: gunung, hutan tes, penunjuk FPS, label versi |
-| `src/shared/skill/` | Angka skill, resep, dan aturan combo |
+| `src/shared/skill/` | Angka skill, resep, aturan combo, dan pengenal bentuk gambar (`Goresan`) |
 | `src/server/skill/` | `Dunia` (jurus, luka, combo), `Cast` (racikan dan isi ulang), `Periksa` (pesan dari HP) |
-| `src/client/skill/` | Tombol, pose tokoh, efek, boneka, tulisan. Warna dan nyala ada di `Gaya`, resep partikel di `Partikel`. Elemen baru cukup menambah `Hiasan`, bentuk lamanya dipakai lagi |
+| `src/client/skill/` | Lingkaran gambar (`Lukis`), tombol, pose tokoh, efek, boneka, tulisan. Warna dan nyala ada di `Gaya`, resep partikel di `Partikel`. Elemen baru cukup menambah `Hiasan`, bentuk lamanya dipakai lagi |
 | `assets/skill/` | 1 model berisi 16 bentuk, 26 gambar, 9 suara, semua dibuat dari kode di `sumber/` |
 | `assets/hutan/` | Hutan ringan yang dipakai game: 1 model dan 17 gambar, beserta nomor asetnya di Roblox (`id.json`) |
 | `default.project.json` | Susunan game untuk [Rojo](https://rojo.space). Kode baru harus didaftarkan di sini |
@@ -239,6 +260,7 @@ python3 scripts/susun-aset.py assets/hutan susunan
 python3 scripts/susun-skill.py assets/skill susunan
 rojo build -o game.rbxl
 lune run tests/skill
+lune run tests/goresan
 lune run tests/hutan
 lune run tests/hutan-layar
 ```

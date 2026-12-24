@@ -32,7 +32,7 @@ end
 function Kendali.baru(tekan: (string, string) -> (), waktu: () -> number): any
 	local layar = Players.LocalPlayer:WaitForChild("PlayerGui")
 	local gui = buat("ScreenGui", { Name = "SkillTombol", ResetOnSpawn = false, DisplayOrder = 7, ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets, ZIndexBehavior = Enum.ZIndexBehavior.Sibling }, layar)
-	local self = setmetatable({ tekan = tekan, waktu = waktu, gui = gui, tombol = {}, siap = {}, racik = nil, pegang = nil, pesanSejak = -9 }, Kendali)
+	local self = setmetatable({ tekan = tekan, waktu = waktu, gui = gui, tombol = {}, siap = {}, racik = nil, pegang = nil, pesanSejak = -9, terlihat = true, padaKunci = nil }, Kendali)
 	for i, e in Data.ELEMEN do
 		local t = buat("TextButton", { Name = e, AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(UKURAN, UKURAN), BackgroundColor3 = WARNA[e], BackgroundTransparency = 0.12, AutoButtonColor = false, Text = "", ZIndex = 2 }, gui)
 		bulatkan(t)
@@ -85,7 +85,9 @@ function Kendali.baru(tekan: (string, string) -> (), waktu: () -> number): any
 			return
 		end
 		local i = KUNCI[input.KeyCode]
-		if i and self.tombol[i] then
+		if i and self.padaKunci then
+			self.padaKunci(i)
+		elseif i and self.tombol[i] then
 			self.pegang = { i = i, mulai = os.clock(), kunci = input.KeyCode }
 		elseif PERAN[input.KeyCode] and self.pegang and self.pegang.kunci then
 			local g = self.pegang
@@ -141,21 +143,41 @@ function Kendali.beriPesan(self: any, teks: string)
 	self.pesan.Text, self.pesan.Visible, self.pesanSejak = teks, true, os.clock()
 end
 
--- pusat tombol lompat bawaan Roblox, supaya tombol skill melingkarinya di semua ukuran layar
-local function pusatLompat(self: any): Vector2
+-- pusat dan jari-jari tombol lompat bawaan Roblox, supaya tombol skill mengikutinya di semua ukuran layar
+function Kendali.lompat(self: any): (Vector2, number)
 	local g = self.gui
 	local asal = g.AbsolutePosition
 	local t = Players.LocalPlayer.PlayerGui:FindFirstChild("TouchGui")
 	local j = t and t:FindFirstChild("JumpButton", true)
 	if j and j:IsA("GuiObject") and j.AbsoluteSize.X > 0 then
-		return j.AbsolutePosition + j.AbsoluteSize / 2 - asal
+		return j.AbsolutePosition + j.AbsoluteSize / 2 - asal, j.AbsoluteSize.Y / 2
 	end
-	return g.AbsoluteSize - Vector2.new(60, 56)
+	return g.AbsoluteSize - Vector2.new(60, 56), 35
+end
+
+-- Tombol tahan-geser bisa disembunyikan saat mantranya digambar; pesan di bawah layar tetap jalan.
+-- padaKunci(i) menerima tombol angka komputer selama tombolnya disembunyikan
+function Kendali.sembunyi(self: any, ya: boolean, padaKunci: ((number) -> ())?)
+	self.pegang = nil
+	self.padaKunci = if ya then padaKunci else nil
+	self.terlihat = not ya
+	for _, b in self.tombol do
+		b.t.Visible = not ya
+	end
+	for _, k in self.pilihan do
+		k.p.Visible = false
+	end
 end
 
 function Kendali.gambar(self: any)
 	local kini = self.waktu()
-	local pusat = pusatLompat(self)
+	if self.pesan.Visible and os.clock() - self.pesanSejak > 1.6 then
+		self.pesan.Visible = false
+	end
+	if not self.terlihat then
+		return
+	end
+	local pusat = self:lompat()
 	local sesudah = if self.racik and kini < self.racik.u then self.racik else nil
 	for i, b in self.tombol do
 		local p = pusat + LINGKAR[i]
@@ -199,9 +221,6 @@ function Kendali.gambar(self: any)
 			k.p.BackgroundColor3 = if tujuan == k then WARNA[b.e] else GELAP
 			k.garis.Transparency = if tujuan == k then 0 else 0.6
 		end
-	end
-	if self.pesan.Visible and os.clock() - self.pesanSejak > 1.6 then
-		self.pesan.Visible = false
 	end
 end
 

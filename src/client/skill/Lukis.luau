@@ -1,0 +1,408 @@
+--!strict
+-- Mengeluarkan mantra dengan menggambar: pilih elemen, lalu gambar bentuknya di lingkaran kanan. Jempol kiri tetap menggerakkan tokoh.
+-- HP hanya mengenali bentuk dan mengirim pilihannya; boleh atau tidaknya keluar tetap ditentukan server.
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
+local bersama = ReplicatedStorage:WaitForChild("Skill")
+local Data = require(bersama:WaitForChild("Data")) :: any
+local Racik = require(bersama:WaitForChild("Racik")) :: any
+local Nomor = require(bersama:WaitForChild("Nomor")) :: any
+local Goresan = require(bersama:WaitForChild("Goresan")) :: any
+local buat = (require(script.Parent.Papan) :: any).buat
+
+local GELAP, PUTIH, EMAS, ABU = Color3.fromRGB(12, 20, 28), Color3.new(1, 1, 1), Color3.fromRGB(255, 224, 122), Color3.fromRGB(150, 158, 166)
+local WARNA = { api = Color3.fromRGB(255, 122, 40), angin = Color3.fromRGB(168, 236, 214), es = Color3.fromRGB(104, 204, 255) }
+local TOMBOL = { api = Color3.fromRGB(226, 88, 24), angin = Color3.fromRGB(116, 158, 146), es = Color3.fromRGB(52, 142, 190) }
+local TITIK = 28 -- titik waktu di pinggir lingkaran gambar
+local U_TOMBOL = 54
+local KEPING = Vector2.new(66, 54) -- ukuran satu petunjuk bentuk
+local CELAH = 5
+
+local Lukis = {}
+Lukis.__index = Lukis
+
+-- ---------- pena: garis patah dari potongan yang ujungnya bulat ----------
+local Pena = {}
+Pena.__index = Pena
+local function pena(induk: Instance, z: number): any
+	return setmetatable({ induk = induk, z = z, isi = {} :: { any }, pakai = 0 }, Pena)
+end
+function Pena.gambar(self: any, p: { Vector2 }, warna: Color3, tebal: number, tembus: number)
+	local n = if tembus < 1 then #p - 1 else 0
+	for i = 1, n do
+		local f = self.isi[i]
+		if not f then
+			f = buat("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), BorderSizePixel = 0, ZIndex = self.z }, self.induk)
+			buat("UICorner", { CornerRadius = UDim.new(1, 0) }, f)
+			self.isi[i] = f
+		end
+		local a, b = p[i], p[i + 1]
+		local d, c = b - a, (a + b) / 2
+		f.Position = UDim2.fromOffset(c.X, c.Y)
+		f.Size = UDim2.fromOffset(d.Magnitude + tebal, tebal)
+		f.Rotation = math.deg(math.atan2(d.Y, d.X))
+		f.BackgroundColor3 = warna
+		f.BackgroundTransparency = tembus
+		f.Visible = true
+	end
+	for i = n + 1, self.pakai do
+		self.isi[i].Visible = false
+	end
+	self.pakai = n
+end
+
+-- bentuk rapi di sekitar titik c
+local function rapi(bentuk: string, c: Vector2, r: number): { Vector2 }
+	local h = {}
+	for i, q in Goresan.RAPI[bentuk] do
+		h[i] = c + q * r
+	end
+	return h
+end
+
+local function bulatkan(x: Instance, jari: UDim?)
+	buat("UICorner", { CornerRadius = jari or UDim.new(1, 0) }, x)
+end
+
+-- Hanya jari yang benar-benar baru menyentuh di sini, bukan yang tergeser masuk dari tempat lain
+local function ditekan(input: InputObject): boolean
+	return input.UserInputState == Enum.UserInputState.Begin and (input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1)
+end
+
+-- ---------- susunan ----------
+-- minta("tekan", elemen, peran) atau minta("gambar"); kendali memegang isi ulang dan racikan yang sedang jalan
+function Lukis.baru(kendali: any, minta: (string, string?, string?) -> (), waktu: () -> number): any
+	local layar = Players.LocalPlayer:WaitForChild("PlayerGui")
+	local gui = buat("ScreenGui", { Name = "SkillLukis", ResetOnSpawn = false, DisplayOrder = 7, ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets, ZIndexBehavior = Enum.ZIndexBehavior.Sibling }, layar)
+	local self = setmetatable({
+		gui = gui, kendali = kendali, minta = minta, waktu = waktu, elemen = Data.ELEMEN[1], tombol = {}, keping = {}, titik = {},
+		tengah = Vector2.zero, jari = 86, gores = nil, sisa = nil, contoh = nil, ketSampai = 0, berhasil = 0, layar = Vector2.zero, aktif = true,
+	}, Lukis)
+
+	-- tombol, supaya sentuhan di sini tidak ikut memutar kamera
+	local alas = buat("TextButton", { Name = "Alas", AnchorPoint = Vector2.new(0.5, 0.5), BackgroundColor3 = GELAP, BackgroundTransparency = 0.5, AutoButtonColor = false, Text = "", ZIndex = 1 }, gui)
+	bulatkan(alas)
+	self.garis = buat("UIStroke", { Color = WARNA.api, Thickness = 2, Transparency = 0.35, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, alas)
+	self.alas = alas
+	for i = 1, TITIK do
+		local t = buat("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(5, 5), BackgroundColor3 = PUTIH, BorderSizePixel = 0, Visible = false, ZIndex = 3 }, gui)
+		bulatkan(t)
+		self.titik[i] = t
+	end
+	self.panduan, self.pijar, self.inti = pena(gui, 4), pena(gui, 5), pena(gui, 6)
+	self.ket = buat("TextLabel", { Name = "Ket", AnchorPoint = Vector2.new(0.5, 1), Size = UDim2.fromOffset(146, 36), BackgroundColor3 = GELAP, BackgroundTransparency = 0.25, Font = Enum.Font.GothamBold, TextSize = 13, TextWrapped = true, TextColor3 = PUTIH, Text = "", Visible = false, ZIndex = 8 }, gui)
+	bulatkan(self.ket, UDim.new(0, 8))
+
+	for i, e in Data.ELEMEN do
+		local t = buat("TextButton", { Name = e, AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(U_TOMBOL, U_TOMBOL), BackgroundColor3 = TOMBOL[e], BackgroundTransparency = 0.12, AutoButtonColor = false, Text = "", ZIndex = 2 }, gui)
+		bulatkan(t)
+		local garis = buat("UIStroke", { Color = PUTIH, Thickness = 2, Transparency = 0.6, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, t)
+		local id = Nomor.gambar["ikon_" .. e]
+		if id then
+			buat("ImageLabel", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 5), Size = UDim2.fromOffset(28, 28), BackgroundTransparency = 1, Image = "rbxassetid://" .. id, ZIndex = 3 }, t)
+		end
+		buat("TextLabel", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -5), Size = UDim2.new(1, 0, 0, 15), BackgroundTransparency = 1, Font = Enum.Font.GothamBold, TextSize = 13, TextColor3 = PUTIH, TextStrokeTransparency = 0.6, Text = Data.NAMA_ELEMEN[e], ZIndex = 3 }, t)
+		local tutup = buat("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = GELAP, BackgroundTransparency = 0.35, Visible = false, ZIndex = 4 }, t)
+		bulatkan(tutup)
+		local hitung = buat("TextLabel", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Font = Enum.Font.GothamBold, TextSize = 20, TextColor3 = PUTIH, Text = "", ZIndex = 5 }, tutup)
+		self.tombol[i] = { e = e, t = t, garis = garis, tutup = tutup, hitung = hitung }
+		t.InputBegan:Connect(function(input: InputObject)
+			if ditekan(input) then
+				self:pilih(i)
+			end
+		end)
+	end
+	for i, bentuk in Goresan.DAFTAR do
+		local t = buat("TextButton", { Name = bentuk, Size = UDim2.fromOffset(KEPING.X, KEPING.Y), BackgroundColor3 = GELAP, BackgroundTransparency = 0.35, AutoButtonColor = false, Text = "", ZIndex = 2 }, gui)
+		bulatkan(t, UDim.new(0, 10))
+		local garis = buat("UIStroke", { Color = PUTIH, Thickness = 1, Transparency = 0.8, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, t)
+		local nama = buat("TextLabel", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -3), Size = UDim2.new(1, -4, 0, 28), BackgroundTransparency = 1, Font = Enum.Font.GothamBold, TextSize = 12, TextWrapped = true, TextColor3 = PUTIH, Text = "", ZIndex = 3 }, t)
+		local gambar = pena(t, 3)
+		self.keping[i] = { bentuk = bentuk, peran = Goresan.PERAN[bentuk], t = t, garis = garis, nama = nama, gambar = gambar, menyala = -9 }
+		-- mengetuk petunjuk menampilkan bentuknya samar di lingkaran, untuk ditiru
+		t.Activated:Connect(function()
+			self.contoh = { bentuk = bentuk, sampai = os.clock() + 5, lama = 5, tiru = true }
+		end)
+	end
+
+	alas.InputBegan:Connect(function(input: InputObject)
+		if ditekan(input) then
+			self:mulai(input)
+		end
+	end)
+	local function sama(input: InputObject): boolean
+		local g = self.gores
+		return g ~= nil and (input == g.input or (g.input.UserInputType == Enum.UserInputType.MouseButton1 and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.MouseButton1)))
+	end
+	UserInputService.InputChanged:Connect(function(input: InputObject)
+		if sama(input) then
+			self:gerak(input.Position)
+		end
+	end)
+	UserInputService.InputEnded:Connect(function(input: InputObject)
+		if sama(input) and input.UserInputType ~= Enum.UserInputType.MouseMovement then
+			self:selesai()
+		end
+	end)
+	return self
+end
+
+function Lukis.pakai(self: any, ya: boolean)
+	self.aktif = ya
+	self.gui.Enabled = ya
+	self.gores = nil
+end
+
+function Lukis.tulis(self: any, teks: string, lama: number)
+	self.ket.Text, self.ketSampai = teks, os.clock() + lama
+end
+
+local function racikan(self: any): any
+	local r = self.kendali.racik
+	return if r and self.waktu() < r.u then r else nil
+end
+
+function Lukis.pilih(self: any, i: number)
+	if not self.aktif then
+		return
+	end
+	local e = self.tombol[i].e
+	local r = racikan(self)
+	if r and table.find(r.elemen, e) then
+		if r.elemen[#r.elemen] == e then
+			self.minta("tekan", e, "serang") -- mengetuk elemen terakhir lagi: keluar sekarang
+		end
+		self.elemen = e
+		return
+	end
+	self.elemen = e
+	if r and #r.elemen < Data.ATURAN.MAKS_ELEMEN then
+		self.minta("gambar") -- minta racikannya ditahan sebentar selama menggambar
+	end
+end
+
+-- letak jari dalam koordinat layar gambar ini
+local function letak(self: any, p: Vector3): Vector2
+	return Vector2.new(p.X, p.Y) - self.gui.AbsolutePosition
+end
+
+function Lukis.mulai(self: any, input: InputObject)
+	local p = letak(self, input.Position)
+	if not self.aktif or self.gores or (p - self.tengah).Magnitude > self.jari * 1.15 then
+		return
+	end
+	self.gores = { input = input, p = { p } }
+	self.sisa = nil
+	self.ketSampai = 0
+end
+
+function Lukis.gerak(self: any, posisi: Vector3)
+	local g = self.gores
+	local p = letak(self, posisi)
+	if (p - g.p[#g.p]).Magnitude >= 3 and #g.p < 240 then
+		table.insert(g.p, p)
+	end
+end
+
+local ALASAN = { kecil = function()
+	return "Kekecilan, gambar lebih besar"
+end, antara = function(h: any)
+	return `Antara {Goresan.NAMA[h.mirip]} dan {Goresan.NAMA[h.kedua]}`
+end, asing = function(h: any)
+	return `Belum jelas.\nMaksudnya {Goresan.NAMA[h.mirip]}?`
+end } :: { [string]: (any) -> string }
+
+function Lukis.selesai(self: any)
+	local g = self.gores
+	self.gores = nil
+	local h = Goresan.kenali(g.p, self.jari)
+	local kini = os.clock()
+	local e = self.elemen
+	local gagal: string? = nil
+	if not h.nama then
+		gagal = ALASAN[h.alasan](h)
+		if h.mirip and h.mirip ~= "bintang" then
+			-- perlihatkan bentuk terdekatnya untuk dibandingkan
+			self.contoh = { bentuk = h.mirip, sampai = kini + 2, lama = 2 }
+		end
+	elseif not Goresan.PERAN[h.nama] then
+		gagal = "Bintang untuk mantra besar nanti"
+	else
+		local r = racikan(self)
+		if r and table.find(r.elemen, e) then
+			gagal = "Pilih elemen lain untuk combo"
+		elseif (self.kendali.siap[e] or 0) > self.waktu() + Data.ATURAN.TOLERANSI then
+			gagal = `{Data.NAMA_ELEMEN[e]} masih mengisi ulang`
+		end
+	end
+	self.sisa = { p = g.p, sejak = kini, warna = if gagal then ABU else WARNA[e], bentuk = if gagal then nil else h.nama }
+	if gagal then
+		self:tulis(gagal, 2.2)
+		return
+	end
+	local peran = Goresan.PERAN[h.nama :: string]
+	for _, k in self.keping do
+		if k.peran == peran then
+			k.menyala = kini
+			self:tulis(k.nama.Text, 1)
+		end
+	end
+	self.contoh = nil
+	self.berhasil += 1
+	self.minta("tekan", e, peran)
+end
+
+-- ---------- tata letak dan gambar ----------
+local function tata(self: any)
+	local ukuran = self.gui.AbsoluteSize
+	local pusat, jari = self.kendali:lompat()
+	if ukuran == self.layar and pusat == self.lompat then
+		return
+	end
+	self.layar, self.lompat = ukuran, pusat
+	-- di atas tombol lompat, di bawah petunjuk bentuk
+	local atas, bawah = KEPING.Y + 14, pusat.Y - jari - 8
+	local r = math.clamp((bawah - atas) / 2, 70, 120)
+	self.jari = r
+	self.tengah = Vector2.new(ukuran.X - r - 18, bawah - r)
+	local c = self.tengah
+	self.alas.Position, self.alas.Size = UDim2.fromOffset(c.X, c.Y), UDim2.fromOffset(r * 2, r * 2)
+	self.ket.Position = UDim2.fromOffset(c.X, c.Y + r - 14)
+	for i, t in self.titik do
+		local a = (i - 1) / TITIK * 2 * math.pi - math.pi / 2
+		t.Position = UDim2.fromOffset(c.X + math.cos(a) * r, c.Y + math.sin(a) * r)
+	end
+	-- elemen melengkung mengikuti sisi kiri lingkaran
+	for i, b in self.tombol do
+		local a = math.rad(180 + (i - 2) * -30)
+		local p = c + Vector2.new(math.cos(a), math.sin(a)) * (r + U_TOMBOL / 2 + 13)
+		b.t.Position = UDim2.fromOffset(p.X, p.Y)
+	end
+	local lebar = #self.keping * (KEPING.X + CELAH) - CELAH
+	local kiri = math.min(c.X - lebar / 2, ukuran.X - lebar - 8)
+	for i, k in self.keping do
+		k.t.Position = UDim2.fromOffset(kiri + (i - 1) * (KEPING.X + CELAH), c.Y - r - KEPING.Y - 9)
+	end
+end
+
+local function gambarTombol(self: any, r: any, kini: number, jam: number)
+	for _, b in self.tombol do
+		local sisa = (self.kendali.siap[b.e] or 0) - kini
+		local dalam = r and table.find(r.elemen, b.e)
+		local pilih = b.e == self.elemen
+		b.tutup.Visible = sisa > 0 and not dalam
+		if sisa > 0 then
+			b.hitung.Text = tostring(math.ceil(sisa))
+		end
+		-- saat meracik, elemen yang masih bisa ditambahkan berdenyut
+		local ajak = r and not dalam and sisa <= 0 and #r.elemen < Data.ATURAN.MAKS_ELEMEN
+		local u = U_TOMBOL * (if pilih then 1.12 elseif ajak then 1.04 + 0.05 * math.sin(jam * 11) else 1)
+		b.t.Size = UDim2.fromOffset(u, u)
+		b.garis.Color = if dalam then EMAS else PUTIH
+		b.garis.Thickness = if pilih or dalam then 4 else 2
+		b.garis.Transparency = if pilih or dalam then 0 elseif ajak then 0.2 else 0.6
+	end
+end
+
+local function gambarKeping(self: any, r: any, jam: number)
+	local e = self.elemen
+	local gabung = r and not table.find(r.elemen, e)
+	-- isinya hanya berubah kalau elemen atau racikannya berganti
+	local tanda = e .. (if gabung then table.concat(r.k, "+") else "")
+	for _, k in self.keping do
+		if self.tandaKeping ~= tanda then
+			local nama = Data.SKILL[Data.kunci(e, k.peran)].nama
+			if gabung then
+				local coba = table.clone(r.k)
+				table.insert(coba, Data.kunci(e, k.peran))
+				local h = Racik.hasil(coba)
+				nama = if h then h.nama else nama
+			end
+			k.nama.Text = nama
+			k.nama.TextColor3 = if gabung then EMAS else PUTIH
+			k.gambar:gambar(rapi(k.bentuk, Vector2.new(KEPING.X / 2, 14), if k.bentuk == "lingkaran" then 8 else 10), WARNA[e], 2.5, 0)
+		end
+		local u = math.clamp((jam - k.menyala) / 0.6, 0, 1)
+		k.t.BackgroundColor3 = WARNA[e]:Lerp(GELAP, u)
+		k.garis.Transparency = 0.8 * u
+	end
+	self.tandaKeping = tanda
+end
+
+local function gambarGoresan(self: any, jam: number)
+	local g, s, c = self.gores, self.sisa, self.contoh
+	-- panduan samar: diminta lewat petunjuk, atau bentuk terdekat setelah gagal
+	if c and jam < c.sampai then
+		local u = math.min(1, (c.sampai - jam) / 0.4)
+		self.panduan:gambar(rapi(c.bentuk, self.tengah, self.jari * 0.62), WARNA[self.elemen], 5, 1 - 0.5 * u)
+	else
+		self.contoh = nil
+		self.panduan:gambar({}, PUTIH, 1, 1)
+	end
+	if g then
+		self.pijar:gambar(g.p, WARNA[self.elemen], 13, 0.62)
+		self.inti:gambar(g.p, PUTIH, 4.5, 0)
+	elseif s then
+		local v = jam - s.sejak
+		if s.bentuk then
+			-- goresannya berganti jadi bentuk rapi yang menyala, mengembang, lalu hilang
+			local u = math.clamp(v / 0.55, 0, 1)
+			local besar = self.jari * (0.5 + 0.16 * math.min(1, v / 0.12) + 0.25 * u * u)
+			local p = rapi(s.bentuk, self.tengah, besar)
+			self.pijar:gambar(p, s.warna, 16, 0.45 + 0.55 * u)
+			self.inti:gambar(p, PUTIH, 5.5, u * u)
+			if u >= 1 then
+				self.sisa = nil
+			end
+		else
+			-- tidak dikenali: bergoyang, meredup, hilang
+			local u = math.clamp(v / 0.7, 0, 1)
+			local dx = Vector2.new(6 * math.sin(v * 42) * (1 - math.min(1, v / 0.3)), 0)
+			local p = {}
+			for i, q in s.p do
+				p[i] = q + dx
+			end
+			self.pijar:gambar({}, s.warna, 1, 1)
+			self.inti:gambar(p, s.warna, 4.5, 0.2 + 0.8 * u)
+			if u >= 1 then
+				self.sisa = nil
+			end
+		end
+	else
+		self.pijar:gambar({}, PUTIH, 1, 1)
+		self.inti:gambar({}, PUTIH, 1, 1)
+	end
+end
+
+function Lukis.gambar(self: any)
+	if not self.aktif then
+		return
+	end
+	tata(self)
+	local kini, jam = self.waktu(), os.clock()
+	local r = racikan(self)
+	gambarTombol(self, r, kini, jam)
+	gambarKeping(self, r, jam)
+	gambarGoresan(self, jam)
+	-- titik di pinggir padam satu per satu sampai jurusnya keluar
+	if r and r.u ~= self.akhir then
+		self.akhir, self.awal = r.u, kini
+	end
+	local menyala = if r then math.ceil((r.u - kini) / math.max(0.1, r.u - self.awal) * TITIK) else 0
+	for i, t in self.titik do
+		t.Visible = r ~= nil
+		t.BackgroundTransparency = if i <= menyala then 0 else 0.8
+	end
+	self.garis.Color = WARNA[self.elemen]
+	self.garis.Thickness = if self.gores then 4 else 2
+	self.garis.Transparency = if self.gores then 0.05 else 0.35
+	self.alas.BackgroundTransparency = if self.gores then 0.35 else 0.5
+	local teks = jam < self.ketSampai
+	if not teks and self.berhasil == 0 and not self.gores and not self.contoh then
+		self.ket.Text, teks = "Gambar di sini", true
+	end
+	self.ket.Visible = teks
+end
+
+return Lukis

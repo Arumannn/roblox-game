@@ -8,8 +8,8 @@ Ingatan proyek: apa yang sudah berubah, kenapa, dan apa langkah berikutnya. Penj
 
 ## Lanjut dari sini
 
-1. **Tes arena boneka latihan di HP Arman.** Kodenya sudah ada, belum pernah jalan di Roblox. Yang harus dilihat: gambar dan nyala skill muncul, tepi api dan kabut di tanah, tombol enak ditekan, pose tokoh, suara, dan FPS saat combo besar.
-2. **Arena lebih luas** (jari-jari sekitar 80 stud) dengan batas supaya tidak keluar map. Jangkauan dan laju skill ikut disesuaikan, lawan jauh ditandai di pinggir layar.
+1. **Tes arena boneka latihan dan mantra gambar di HP Arman.** Kodenya sudah ada, belum pernah jalan di Roblox. Yang harus dilihat: gambar dan nyala skill muncul, tepi api dan kabut di tanah, tombol enak ditekan, pose tokoh, suara, dan FPS saat combo besar.
+2. **Arena lebih luas**, sudah setengah jalan di cabang lokal `arena-luas-setengah` (salinannya di Duet, bukan di repo): jari-jari sekitar 80 stud, dengan batas supaya tidak keluar map. Jangkauan dan laju skill ikut disesuaikan, lawan jauh ditandai di pinggir layar.
 3. **Pertandingan.** 1 lawan 1 melawan bot (ronde, skor, main lagi), lalu 2 lawan 2 dengan bot mengisi tempat kosong, lalu pemain lawan pemain. Arenanya hutan, es, dan gurun.
 4. **Elemen berikutnya:** alam, air, tanah, petir. Bahannya `arsip/desain/skill/`.
 
@@ -45,6 +45,7 @@ Di bawah ini ditunda sampai game bertarungnya jadi:
 | Pengubah model ke gaya halus | Setengah jadi, baru dicoba di hutan | Belum |
 | 353 model dasar, 41 isi khas | Jadi dalam gaya bersegi lama, harus dihaluskan | Belum |
 | 12 skill api, angin, es, combonya, dan arena boneka | Kode, aset, dan video simulasi jadi | Belum |
+| Mantra digambar dengan jari | Kode dan video simulasi jadi | Belum |
 | Skill alam, air, tanah, petir | Rancangan dan data jadi | Belum |
 | Dunia tanpa ujung, monster, PvP, alat, simpan data | Belum dimulai | Belum |
 
@@ -95,6 +96,7 @@ Kata-katanya ditulis seperti di chat. Jam dalam WIB.
 | 25 Des 03.18 | "mending lebih puasin lagi arena nya biar enak kesana sini", lalu "Terus kasih batas biar ga keluar map" | Arena diperluas dan diberi batas |
 | 25 Des 03.27 | "Bagusin efeknya dulu", lalu "Bagusin dulu si elementalnya buat jadi keren dan indah" | Efek skill dirombak sebelum dikirim |
 | 25 Des 02.35 | "lanjutin aja dari repo tadi", lalu "Kirim ke main" | Tidak ada repo baru, arsip dan catatan masuk ke `main` |
+| 25 Des 04.14 | "harus pilih dulu element nya apa, jadi ketika gambar bintang di api dan di es itu hasilnya beda", lalu 04.16 "Oke, buat" | Mantra digambar di lingkaran kanan; dibuat versi cobanya di arena boneka |
 
 ## Yang perlu diingat
 
@@ -123,6 +125,15 @@ Kata-katanya ditulis seperti di chat. Jam dalam WIB.
 ```
 
 ## Riwayat
+
+### 25 Des 2026: mantra digambar dengan jari (versi coba)
+- Berubah: skill bisa dikeluarkan dengan memilih elemen lalu menggambar bentuk di lingkaran kanan: garis, segitiga, lingkaran, zigzag. Satu bentuk berarti peran yang sama di semua elemen. Combo dalam satu racikan dibuat dengan mengganti elemen lalu menggambar lagi. Bentuknya ikut muncul di lingkaran sihir di depan tokoh, jadi pemain lain melihatnya. Cara lama tetap ada lewat tombol kecil "Mantra".
+- Alasan: ide Arman, "gambar bintang di api dan di es itu hasilnya beda", supaya slot sihirnya bisa banyak.
+- Cara kerja: HP mengenali bentuknya (`Goresan`, cara Protractor dengan gambar yang diregangkan dulu, sekitar 1 milidetik di komputer), lalu mengirim elemen dan peran seperti tombol biasa. Server tetap yang memutuskan. Memilih elemen baru saat meracik menahan racikan 1,7 detik, paling banyak sekali per elemen (`Cast.tahan`), karena 1,2 detik terlalu sempit untuk mengganti elemen dan menggambar.
+- Juga berubah: nama combo punya alas gelap supaya terbaca di atas cahaya terang.
+- Berkas: `src/shared/skill/Goresan.luau`, `src/client/skill/Lukis.luau`, `Kendali`, `Racikan`, `Papan`, `src/server/skill/Cast.luau`, `tests/goresan*.luau`, `tests/lukis-rekam.luau`
+- Tes: 51 tes skill dan 24 tes gambar lulus di Lune. Pengenalnya diukur dengan 2.000 gambar per bentuk dari **jempol buatan komputer**: goyang 99,6 sampai 100%, sangat asal 94 sampai 100%. Coretan acak 24% masih jadi mantra. **Belum pernah digambar jempol sungguhan dan belum pernah jalan di Roblox.**
+- Lanjut: coba di HP. Yang harus dilihat: kamera tidak ikut berputar saat menggambar, garisnya mengikuti jari tanpa tertinggal, ukuran lingkaran pas di jempol, dan 1,7 detik cukup untuk combo. Setelah itu tentukan cara mana yang dipakai. Bintang sudah dikenali untuk mantra besar nanti.
 
 ### 25 Des 2026: efek skill dirombak supaya keren dan indah
 - Berubah: semua skill dan combo memakai gambar permukaan yang menyala sendiri, partikel 16 gambar, lingkaran sihir, bekas di tanah, kilat, gelombang, dan jeda hantaman. Bentuk lama yang polos dibuang. Angka luka, isi ulang, dan aturan combo tidak berubah.

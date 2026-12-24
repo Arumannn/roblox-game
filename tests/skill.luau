@@ -246,6 +246,11 @@ local function semuaTeks(player)
 	end
 	return table.concat(t, "|")
 end
+cek("mulai dengan mode gambar, tombol tahan-geser disembunyikan", a.PlayerGui.SkillLukis.Enabled and a.PlayerGui.SkillTombol.api.Visible == false)
+for _, p in { a, b } do
+	U.tombolKecil(p, "Mantra")
+end
+cek("mode bisa ditukar ke tombol", a.PlayerGui.SkillLukis.Enabled == false and a.PlayerGui.SkillTombol.api.Visible)
 -- kamera menghadap barisan boneka
 for _, p in { a, b } do
 	U.hp[p].ws.CurrentCamera.CFrame = roblox.CFrame.lookAt(V(-9, 14, 388 + 70), V(-11, 4, 388 + 31))

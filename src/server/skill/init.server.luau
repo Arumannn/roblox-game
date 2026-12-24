@@ -119,7 +119,16 @@ Minta.OnServerEvent:Connect(function(player: Player, perintah: any, elemen: any,
 		end
 		return
 	end
-	if perintah ~= "tekan" or not batasMinta.boleh(player, t) then
+	if not batasMinta.boleh(player, t) then
+		return
+	end
+	if perintah == "gambar" then
+		if d.cast:tahan(t) then
+			local r = d.cast.racik
+			Kabar:FireAllClients({ { j = "racik", p = player.UserId, k = r.skill, t = r.mulai, u = r.keluar, lanjut = true } })
+		end
+		return
+	elseif perintah ~= "tekan" then
 		return
 	end
 	local e, p = Periksa.tekan(elemen, peran)

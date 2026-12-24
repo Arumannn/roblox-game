@@ -1,11 +1,36 @@
 --!strict
 -- Ancang-ancang: lingkaran sihir di kaki, tenaga elemen yang terkumpul mengitari badan, dan lingkaran waktu yang mengecil.
 local Hiasan = require(script.Parent.efek.Hiasan) :: any
+local Goresan = require(game:GetService("ReplicatedStorage"):WaitForChild("Skill"):WaitForChild("Goresan")) :: any
 local lunak, kenyal, alas = Hiasan.lunak, Hiasan.kenyal, Hiasan.alas
 local V = Vector3.new
 local PUTAR = CFrame.Angles
 
 local Racikan = {}
+
+local TINTA = { api = "retak_api", angin = "putih", es = "retak_es" } :: { [string]: string }
+
+-- Bentuk mantranya melayang di depan dada, jadi semua orang melihat apa yang baru digambar
+local function mantra(kit: any, kunci: string, cf: CFrame, r: number, putar: number)
+	local e, peran = string.match(kunci, "^(%a+):(%a+)$")
+	local bentuk = Goresan.DARI_PERAN[peran :: string]
+	local c = Hiasan.CORAK[e :: string]
+	if r < 0.15 then
+		return
+	end
+	kit:utuh("alas", c.lingkar, cf * PUTAR(math.pi / 2, 0, 0) * PUTAR(0, putar, 0), V(r * 1.35, 1, r * 1.35), 0.9)
+	if bentuk == "lingkaran" then
+		-- lingkaran di dalam lingkaran
+		kit:utuh("alas", "lingkar_putih", cf * CFrame.new(0, 0, 0.1) * PUTAR(math.pi / 2, 0, 0) * PUTAR(0, -putar * 1.6, 0), V(r * 0.8, 1, r * 0.8), 1)
+		return
+	end
+	local p = Goresan.RAPI[bentuk]
+	for i = 2, #p do
+		local a, b = cf * V(p[i - 1].X * r, -p[i - 1].Y * r, 0.08), cf * V(p[i].X * r, -p[i].Y * r, 0.08)
+		-- goresan kuas: tebal di tengah, meruncing di ujung
+		kit:utuh("bola", TINTA[e :: string], CFrame.lookAt((a + b) / 2, b), V(0.09, 0.09, (b - a).Magnitude / 2 + 0.07))
+	end
+end
 
 -- r: { k = daftar kunci skill, t = mulai, u = saat keluar, tambah = waktu tiap elemen masuk }, cf = badan tokoh, id = pemain
 function Racikan.gambar(kit: any, r: any, cf: CFrame, kini: number, id: any)
@@ -42,6 +67,11 @@ function Racikan.gambar(kit: any, r: any, cf: CFrame, kini: number, id: any)
 		-- satu lingkaran sihir per elemen, yang baru membuka di luar yang lama
 		alas(kit, c.lingkar, kaki, (3.4 + 1.1 * (i - 1)) * kenyal((kini - r.tambah[i]) / 0.3), kini * (if i % 2 == 0 then -1.4 else 1.4), 0.95, 0.05 + 0.08 * i)
 		kit:cahaya(p, c.cahaya, 1.4, 14)
+	end
+	local arah = V(cf.LookVector.X, 0, cf.LookVector.Z)
+	if arah.Magnitude > 0.01 then
+		local depan = cf.Position + arah.Unit * 2.4 + V(0, 2.1 - rapat * 1.2, 0)
+		mantra(kit, r.k[n], CFrame.lookAt(depan, depan + arah), 1.5 * kenyal((kini - r.tambah[n]) / 0.3) * (1 - rapat), kini * 1.2)
 	end
 	kit:sembur("racik" .. tostring(id) .. "serap", "serap", cf, V(8, 8, 8), 22 + 26 * (1 - sisa), 1)
 	-- lingkaran waktu mengecil sampai jurusnya keluar

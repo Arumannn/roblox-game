@@ -51,6 +51,17 @@ function Cast.tekan(self: any, elemen: string, peran: string, kini: number): (st
 	return "tambah"
 end
 
+-- Pemain memilih elemen berikutnya dan mulai menggambar: racikannya ditahan sebentar, paling banyak sekali per elemen.
+function Cast.tahan(self: any, kini: number): boolean
+	local r = self.racik
+	if not r or r.cepat or #r.elemen >= A.MAKS_ELEMEN or r.tahan == #r.elemen then
+		return false
+	end
+	r.tahan = #r.elemen
+	r.keluar = math.max(r.keluar, kini + A.GAMBAR)
+	return true
+end
+
 -- Dipanggil tiap langkah; mengembalikan jurus kalau sudah waktunya keluar.
 function Cast.maju(self: any, kini: number): any?
 	local r = self.racik

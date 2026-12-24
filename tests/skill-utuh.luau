@@ -323,6 +323,46 @@ function U.sentuh(player, elemen, geser, tahan)
 	end
 	uis.InputEnded:api(input, false)
 end
+-- tombol kecil di kiri atas, dicari dari awal tulisannya
+function U.tombolKecil(player, awal)
+	for _, x in player.PlayerGui.SkillPapan:GetDescendants() do
+		if x.ClassName == "TextButton" and string.sub(x.Text, 1, #awal) == awal then
+			x.Activated:api()
+			return x
+		end
+	end
+	error("tombol tidak ada: " .. awal)
+end
+-- memilih elemen di mode gambar
+function U.pilih(player, elemen)
+	local input = T.baru("InputObject")
+	input.UserInputType, input.UserInputState = roblox.Enum.UserInputType.Touch, roblox.Enum.UserInputState.Begin
+	player.PlayerGui.SkillLukis[elemen].InputBegan:api(input)
+end
+-- menggambar dengan satu jari: titik = letak dari pusat lingkaran gambar; tiap = titik per bingkai
+function U.lukis(player, titik, tiap, saat)
+	local alas = player.PlayerGui.SkillLukis.Alas
+	local uis = U.hp[player].layanan.UserInputService
+	local p = alas.Position
+	local input = T.baru("InputObject")
+	input.UserInputType, input.UserInputState = roblox.Enum.UserInputType.Touch, roblox.Enum.UserInputState.Begin
+	local function taruh(q)
+		input.Position = V(p.X.Offset + q.X, p.Y.Offset + 58 + q.Y, 0)
+	end
+	taruh(titik[1])
+	alas.InputBegan:api(input)
+	for i = 2, #titik do
+		taruh(titik[i])
+		uis.InputChanged:api(input, false)
+		if i % (tiap or 1) == 0 then
+			U.maju(1 / 60)
+			if saat then
+				saat()
+			end
+		end
+	end
+	uis.InputEnded:api(input, false)
+end
 function U.kunci(player, nama, turun)
 	local uis = U.hp[player].layanan.UserInputService
 	local input = T.baru("InputObject")

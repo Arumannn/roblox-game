@@ -109,6 +109,15 @@ function Panggung.tekan(P, id, elemen, peran, tuju)
 	return jadi, alasan
 end
 
+-- pemain memilih elemen berikutnya untuk digambar
+function Panggung.tahan(P, id)
+	local q = P.pemain[id]
+	if q.cast:tahan(P.t) then
+		local r = q.cast.racik
+		P.dunia:kirim({ j = "racik", p = id, k = r.skill, t = r.mulai, u = r.keluar, lanjut = true })
+	end
+end
+
 function Panggung.langkahServer(P, dt)
 	P.t += dt
 	for id, q in P.pemain do

@@ -22,6 +22,7 @@ local Irama = require(script.Irama) :: any
 local Laju = require(script.Laju) :: any
 local Papan = require(script.Papan) :: any
 local Kendali = require(script.Kendali) :: any
+local Lukis = require(script.Lukis) :: any
 
 local SAYA = Players.LocalPlayer
 local saluran = ReplicatedStorage:WaitForChild(Skill.SALURAN)
@@ -97,6 +98,24 @@ kendali = Kendali.baru(function(elemen: string, peran: string)
 		Minta:FireServer("tekan", table.find(Data.ELEMEN, elemen), table.find(Data.PERAN, peran), tuju)
 	end
 end, waktu)
+-- mantra yang digambar memakai pesan yang sama, ditambah "gambar" untuk menahan racikan selama menggambar elemen berikutnya
+local lukis = Lukis.baru(kendali, function(perintah: string, elemen: string?, peran: string?)
+	if perintah == "gambar" then
+		Minta:FireServer("gambar")
+		return
+	end
+	local tuju = bidikan()
+	if tuju then
+		Minta:FireServer("tekan", table.find(Data.ELEMEN, elemen), table.find(Data.PERAN, peran), tuju)
+	end
+end, waktu)
+local function pakaiGambar(ya: boolean)
+	lukis:pakai(ya)
+	kendali:sembunyi(ya, function(i: number)
+		lukis:pilih(i)
+	end)
+end
+pakaiGambar(true)
 
 -- ---------- kabar dari server ----------
 local ALASAN = { ["isi ulang"] = "masih mengisi ulang", ["sudah dipakai"] = "sudah ada di racikan", ["penuh"] = "racikan sudah penuh", ["tidak ada resep"] = "belum bisa digabung" }
@@ -156,7 +175,7 @@ end
 function Aksi.racik(k, kini)
 	tokoh:racik(k.p, k.k, k.t, k.u)
 	local _, akar = Tokoh.badan(k.p)
-	if akar then
+	if akar and not k.lanjut then
 		kit:bunyi("racik", akar.Position, 0.6)
 	end
 	if k.p == SAYA.UserId then
@@ -248,10 +267,10 @@ local malam = 0
 do
 	local buat = Papan.buat
 	local gui = papan.gui
-	local baris = buat("Frame", { Position = UDim2.new(0, 8, 0, 62), Size = UDim2.fromOffset(300, 44), BackgroundTransparency = 1 }, gui)
+	local baris = buat("Frame", { Position = UDim2.new(0, 8, 0, 62), Size = UDim2.fromOffset(440, 44), BackgroundTransparency = 1 }, gui)
 	buat("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder }, baris)
-	local function tombol(teks: string, urutan: number, tekan: (any) -> ())
-		local t = buat("TextButton", { LayoutOrder = urutan, Size = UDim2.fromOffset(92, 44), BackgroundColor3 = Color3.fromRGB(12, 20, 28), BackgroundTransparency = 0.3, TextColor3 = Color3.new(1, 1, 1), Font = Enum.Font.GothamBold, TextSize = 14, Text = teks }, baris)
+	local function tombol(teks: string, urutan: number, tekan: (any) -> (), lebar: number?)
+		local t = buat("TextButton", { LayoutOrder = urutan, Size = UDim2.fromOffset(lebar or 92, 44), BackgroundColor3 = Color3.fromRGB(12, 20, 28), BackgroundTransparency = 0.3, TextColor3 = Color3.new(1, 1, 1), Font = Enum.Font.GothamBold, TextSize = 14, Text = teks }, baris)
 		buat("UICorner", { CornerRadius = UDim.new(0, 8) }, t)
 		t.Activated:Connect(function()
 			tekan(t)
@@ -274,15 +293,26 @@ do
 	end)
 	local depan = buat("ScreenGui", { Name = "SkillCara", ResetOnSpawn = false, DisplayOrder = 9, ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets }, gui.Parent)
 	local isi = buat("TextButton", {
-		AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(1, -40, 0, 232), BackgroundColor3 = Color3.fromRGB(12, 20, 28), BackgroundTransparency = 0.08, AutoButtonColor = false,
+		AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(1, -40, 0, 244), BackgroundColor3 = Color3.fromRGB(12, 20, 28), BackgroundTransparency = 0.08, AutoButtonColor = false,
 		TextColor3 = Color3.new(1, 1, 1), Font = Enum.Font.GothamMedium, TextSize = 16, TextWrapped = true, LineHeight = 1.25, RichText = true,
-		Text = "<b>Cara main</b>\nKetuk Api, Angin, atau Es untuk menyerang.\nTahan tombolnya, geser ke pilihan, lalu lepas untuk skill lain.\n<b>Combo:</b> ketuk elemen lain sebelum lingkaran putih habis.\nAtau pasang Tembok Api dulu, lalu tebas dengan Slash Angin.\nDi komputer: 1, 2, 3, atau tahan angka lalu Q, E, R.\n\nKetuk untuk mulai",
+		Text = "",
 	}, depan)
-	buat("UISizeConstraint", { MaxSize = Vector2.new(560, 232) }, isi)
+	buat("UISizeConstraint", { MaxSize = Vector2.new(560, 244) }, isi)
 	buat("UICorner", { CornerRadius = UDim.new(0, 12) }, isi)
+	local CARA = {
+		gambar = "<b>Cara main</b>\nPilih Api, Angin, atau Es, lalu gambar bentuknya di lingkaran kanan.\nGaris menyerang, segitiga menahan, lingkaran untuk area, zigzag untuk bergerak.\n<b>Combo:</b> pilih elemen lain lalu gambar lagi sebelum titik putihnya habis.\nAtau pasang Tembok Api dulu, lalu tebas dengan Slash Angin.\nLupa bentuknya? Ketuk gambar kecil di atas lingkaran.\n\nKetuk untuk mulai",
+		tombol = "<b>Cara main</b>\nKetuk Api, Angin, atau Es untuk menyerang.\nTahan tombolnya, geser ke pilihan, lalu lepas untuk skill lain.\n<b>Combo:</b> ketuk elemen lain sebelum lingkaran putih habis.\nAtau pasang Tembok Api dulu, lalu tebas dengan Slash Angin.\nDi komputer: 1, 2, 3, atau tahan angka lalu Q, E, R.\n\nKetuk untuk mulai",
+	}
+	isi.Text = CARA.gambar
 	isi.Activated:Connect(function()
 		isi.Visible = false
 	end)
+	tombol("Mantra: gambar", 4, function(t)
+		local ya = not lukis.aktif
+		pakaiGambar(ya)
+		t.Text = if ya then "Mantra: gambar" else "Mantra: tombol"
+		isi.Text = if ya then CARA.gambar else CARA.tombol
+	end, 128)
 	tombol("Cara main", 3, function()
 		isi.Visible = not isi.Visible
 	end)
@@ -354,6 +384,7 @@ RunService:BindToRenderStep("SkillGambar", Enum.RenderPriority.Camera.Value + 2,
 	kit:selesai()
 	papan:gambar(kini)
 	kendali:gambar()
+	lukis:gambar()
 
 	local _, akar, h = Tokoh.badan(SAYA.UserId)
 	local milik = tokoh.isi[SAYA.UserId]

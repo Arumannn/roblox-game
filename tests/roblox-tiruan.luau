@@ -168,6 +168,10 @@ function META.__index(d, k)
 		r.acara[k] = r.acara[k] or sinyal()
 		return r.acara[k]
 	end
+	if k == "TextBounds" then
+		-- kira-kira saja: lebar huruf tebal sekitar 0,6 tingginya
+		return roblox.Vector2.new(#d.Text * d.TextSize * 0.6, d.TextSize)
+	end
 	if k == "WorldPosition" or k == "WorldCFrame" then
 		local cf = r.Parent.CFrame * (r.nilai.CFrame or CF.identity)
 		return if k == "WorldCFrame" then cf else cf.Position

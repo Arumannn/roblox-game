@@ -77,6 +77,7 @@ Data.STATUS = {
 
 Data.ATURAN = {
 	JENDELA = 1.2, -- waktu menambah elemen
+	GAMBAR = 1.7, -- waktu menggambar elemen berikutnya, dihitung sejak elemennya dipilih
 	CAST_MIN = { 0.4, 0.9, 1.8 },
 	ISI_ULANG = { 5, 6, 8 },
 	MAKS_ELEMEN = 3, -- empat dan lima elemen menyusul

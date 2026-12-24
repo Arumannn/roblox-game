@@ -41,6 +41,9 @@ function Papan.baru(boneka: any): any
 		local t = buat("TextLabel", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, TextStrokeTransparency = 0.2, Font = Enum.Font.GothamBlack, TextSize = 26, Text = "" }, p)
 		self.angka[i] = { a = a, p = p, t = t, sejak = -9 }
 	end
+	-- alas gelap di belakang nama combo, supaya tetap terbaca di atas cahaya jurus yang terang
+	self.alasNama = buat("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 108), Size = UDim2.fromOffset(380, 70), BackgroundColor3 = GELAP, BackgroundTransparency = 1, BorderSizePixel = 0 }, gui)
+	buat("UICorner", { CornerRadius = UDim.new(0, 14) }, self.alasNama)
 	self.nama = buat("TextLabel", {
 		AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 112), Size = UDim2.fromOffset(420, 46), BackgroundTransparency = 1,
 		Font = Enum.Font.GothamBlack, TextSize = 34, TextColor3 = EMAS, TextStrokeTransparency = 0.25, Text = "", TextTransparency = 1,
@@ -106,6 +109,8 @@ function Papan.gambar(self: any, kini: number)
 	end
 	local v = kini - self.namaSejak
 	local pudar = if v < 1.6 then math.clamp((v - 1.2) / 0.4, 0, 1) else 1
+	self.alasNama.Size = UDim2.fromOffset(math.max(180, self.nama.TextBounds.X) + 48, 70)
+	self.alasNama.BackgroundTransparency = 0.45 + 0.55 * pudar
 	self.nama.TextTransparency, self.oleh.TextTransparency = pudar, pudar
 	self.nama.TextStrokeTransparency, self.oleh.TextStrokeTransparency = 0.25 + 0.75 * pudar, 0.4 + 0.6 * pudar
 	self.nama.TextSize = 34 * (1 + 0.35 * math.max(0, 1 - v * 6))
