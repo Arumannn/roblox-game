@@ -281,6 +281,7 @@ end
 -- Terangkan ruas batas yang dekat salah satu posisi. Ruas yang jauh tembus pandang penuh, jadi tidak digambar.
 function Arena.kilauBatas(model: Model, posisi: { Vector3 }, t: number, jam: number?)
 	local malam = Suasana.nyala("rune", jam or 12)
+	local pekat = Suasana.PEKAT_KILAU[model:GetAttribute("Arena") :: string] or 1
 	for i, r in kilau[model] or {} do
 		local jarak = math.huge
 		for _, p in posisi do
@@ -293,7 +294,7 @@ function Arena.kilauBatas(model: Model, posisi: { Vector3 }, t: number, jam: num
 			local denyut = 0.9 + 0.1 * math.sin(t * 3 + i * 1.7)
 			for n, part in r.parts do
 				-- malam sudah gelap, jadi kilaunya dibuat lebih tipis
-				part.Transparency = 1 - k * denyut * (1 - LEMBAR[n][3]) * (1 - 0.35 * malam)
+				part.Transparency = 1 - k * denyut * math.min(0.8, (1 - LEMBAR[n][3]) * pekat) * (1 - 0.35 * malam)
 				part.Color = Suasana.WARNA_KILAU[model:GetAttribute("Arena") :: string]
 			end
 			r.terakhir = k

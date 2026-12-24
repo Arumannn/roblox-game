@@ -3,6 +3,8 @@
 local Suasana = {}
 
 Suasana.WARNA_KILAU = { hutan = Color3.fromRGB(120, 255, 224), es = Color3.fromRGB(58, 155, 255), gurun = Color3.fromRGB(130, 255, 236) } :: { [string]: Color3 }
+-- salju terang menelan warna tipis, jadi kilau di arena es dibuat dua kali lebih pekat
+Suasana.PEKAT_KILAU = { es = 2 } :: { [string]: number }
 
 -- jenis: jam mulai menyala, jam menyala penuh, bahan siang
 local JENIS: { [string]: { any } } = {
