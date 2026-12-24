@@ -2,3 +2,6 @@
 *.rbxlx
 *.rbxl.lock
 *.rbxlx.lock
+# dibuat oleh scripts/susun-aset.py
+/susunan/
+__pycache__/

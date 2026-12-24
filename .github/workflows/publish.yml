@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write # hanya untuk menyimpan nomor aset (id.json) setelah unggah
 
 concurrency:
   group: publish-roblox
@@ -18,6 +18,16 @@ jobs:
       ROJO_VERSION: 7.8.1
     steps:
       - uses: actions/checkout@v7
+
+      - name: Unggah aset yang belum ada di Roblox
+        env:
+          ROBLOX_API_KEY: ${{ secrets.ROBLOX_API_KEY }}
+        run: python3 scripts/unggah-aset.py assets/hutan
+
+      # Dijalankan juga kalau unggahan berhenti di tengah, supaya yang sudah masuk tidak diunggah dua kali.
+      - name: Simpan nomor aset
+        if: ${{ !cancelled() }}
+        run: ./scripts/simpan-id.sh assets/hutan/id.json
 
       - uses: actions/cache@v6
         id: rojo
@@ -32,6 +42,7 @@ jobs:
       - name: Susun file game
         run: |
           printf 'return "%s"\n' "${GITHUB_SHA::7}" > src/shared/Build.luau
+          python3 scripts/susun-aset.py assets/hutan susunan
           rojo build -o game.rbxl
 
       - name: Publish ke Roblox

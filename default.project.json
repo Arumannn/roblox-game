@@ -3,17 +3,30 @@
   "tree": {
     "$className": "DataModel",
     "ReplicatedStorage": {
-      "Build": { "$path": "src/shared/Build.luau" }
+      "Build": { "$path": "src/shared/Build.luau" },
+      "Hutan": {
+        "$path": "src/shared/hutan",
+        "Nomor": { "$path": "susunan/Nomor.luau" },
+        "Tampilan": { "$path": "susunan/Tampilan.model.json" }
+      }
     },
     "ServerScriptService": {
-      "Mountain": { "$path": "src/server/Mountain.server.luau" }
+      "Mountain": { "$path": "src/server/Mountain.server.luau" },
+      "Hutan": { "$path": "src/server/Hutan.server.luau" }
     },
     "StarterPlayer": {
       "StarterPlayerScripts": {
-        "BuildLabel": { "$path": "src/client/BuildLabel.client.luau" }
+        "BuildLabel": { "$path": "src/client/BuildLabel.client.luau" },
+        "Hutan": { "$path": "src/client/hutan" }
       }
     },
+    "MaterialService": { "$path": "susunan/Bahan.model.json" },
     "Workspace": {
+      "$properties": {
+        "StreamingEnabled": true,
+        "StreamingMinRadius": 256,
+        "StreamingTargetRadius": 1024
+      },
       "Baseplate": {
         "$className": "Part",
         "$properties": {
@@ -28,8 +41,9 @@
         "$className": "SpawnLocation",
         "$properties": {
           "Anchored": true,
-          "Size": [8, 1, 8],
-          "Position": [0, 0.5, 0]
+          "Size": [14, 1, 14],
+          "Position": [-5, 1, 462],
+          "Transparency": 1
         }
       }
     },

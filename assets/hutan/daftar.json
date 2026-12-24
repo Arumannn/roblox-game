@@ -1,0 +1,15 @@
+{
+  "nama": "Hutan ringan",
+  "berkas": {
+    "hutan.glb": "Model",
+    "kasar.png": "Image",
+    "kulit-warna.png": "Image", "kulit-normal.png": "Image",
+    "lumut-warna.png": "Image", "lumut-normal.png": "Image",
+    "batu-warna.png": "Image", "batu-normal.png": "Image",
+    "tudung-warna.png": "Image", "tudung-normal.png": "Image",
+    "batang-warna.png": "Image", "batang-normal.png": "Image",
+    "insang-warna.png": "Image", "insang-normal.png": "Image",
+    "daun-warna.png": "Image", "daun-normal.png": "Image",
+    "rune-warna.png": "Image", "rune-normal.png": "Image"
+  }
+}
