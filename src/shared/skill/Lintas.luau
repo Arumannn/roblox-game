@@ -1,0 +1,74 @@
+--!strict
+-- Letak skill dari waktu. Server dan HP menghitung dengan rumus yang sama, jadi letaknya tidak perlu dikirim terus.
+local Lintas = {}
+
+export type Tinggi = (number, number) -> number
+
+local TANAH = { slash = true, tornado = true }
+
+-- e: { a = asal, d = arah, t = waktu mulai }, angka: sifat jurusnya
+function Lintas.letak(bentuk: string, angka: any, asal: Vector3, arah: Vector3, umur: number, tinggi: Tinggi): Vector3
+	local laju = angka.laju
+	if laju == 0 or bentuk == "terjang" then
+		return asal
+	end
+	local p = asal + arah * (laju * math.max(0, umur))
+	if TANAH[bentuk] then
+		return Vector3.new(p.X, tinggi(p.X, p.Z), p.Z)
+	end
+	return p
+end
+
+-- arah kanan mendatar dari arah hadap (jadi garis lebar slash dan tembok)
+function Lintas.kanan(arah: Vector3): Vector3
+	local x, z = arah.X, arah.Z
+	local p = math.sqrt(x * x + z * z)
+	if p < 1e-4 then
+		return Vector3.xAxis
+	end
+	return Vector3.new(-z / p, 0, x / p)
+end
+
+-- jarak dua ruas garis mendatar (x, z)
+local function jepit(v: number): number
+	return if v < 0 then 0 elseif v > 1 then 1 else v
+end
+local function titikRuas(px: number, pz: number, ax: number, az: number, bx: number, bz: number): number
+	local dx, dz = bx - ax, bz - az
+	local p = dx * dx + dz * dz
+	local t = if p < 1e-9 then 0 else jepit(((px - ax) * dx + (pz - az) * dz) / p)
+	local x, z = ax + dx * t - px, az + dz * t - pz
+	return math.sqrt(x * x + z * z)
+end
+Lintas.titikRuas = titikRuas
+
+export type Ruas = { number } -- { ax, az, bx, bz, jari }
+function Lintas.jarak(p: Ruas, q: Ruas): number
+	local ax, az, bx, bz = p[1], p[2], p[3], p[4]
+	local cx, cz, dx, dz = q[1], q[2], q[3], q[4]
+	local function sisi(x1: number, z1: number, x2: number, z2: number, x: number, z: number): number
+		return (x2 - x1) * (z - z1) - (z2 - z1) * (x - x1)
+	end
+	local s1, s2 = sisi(ax, az, bx, bz, cx, cz), sisi(ax, az, bx, bz, dx, dz)
+	local s3, s4 = sisi(cx, cz, dx, dz, ax, az), sisi(cx, cz, dx, dz, bx, bz)
+	if s1 * s2 < 0 and s3 * s4 < 0 then
+		return 0
+	end
+	return math.min(
+		titikRuas(ax, az, cx, cz, dx, dz),
+		titikRuas(bx, bz, cx, cz, dx, dz),
+		titikRuas(cx, cz, ax, az, bx, bz),
+		titikRuas(dx, dz, ax, az, bx, bz)
+	)
+end
+
+-- jejak jurus di tanah sebagai ruas berjari-jari
+function Lintas.ruas(bentuk: string, angka: any, p: Vector3, arah: Vector3): Ruas
+	if bentuk == "slash" or bentuk == "tembok" then
+		local k = Lintas.kanan(arah) * (angka.lebar / 2)
+		return { p.X - k.X, p.Z - k.Z, p.X + k.X, p.Z + k.Z, 0.9 }
+	end
+	return { p.X, p.Z, p.X, p.Z, angka.r or 1 }
+end
+
+return Lintas

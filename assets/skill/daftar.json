@@ -1,0 +1,9 @@
+{
+  "nama": "Skill",
+  "berkas": {
+    "skill.glb": "Model",
+    "asap.png": "Image", "daun.png": "Image", "gores.png": "Image", "keping.png": "Image", "nyala.png": "Image", "percik.png": "Image",
+    "racik.ogg": "Audio", "gabung.ogg": "Audio", "api.ogg": "Audio", "ledak.ogg": "Audio", "angin.ogg": "Audio",
+    "pusar.ogg": "Audio", "es.ogg": "Audio", "pecah.ogg": "Audio", "kena.ogg": "Audio"
+  }
+}

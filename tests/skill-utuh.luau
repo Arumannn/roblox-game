@@ -1,0 +1,321 @@
+--!nocheck
+-- Menjalankan arena skill seutuhnya: skrip server dan dua HP yang asli, disusun menurut default.project.json,
+-- di atas Roblox tiruan. Dipakai tes dan pemeriksa tata letak tombol.
+local fs = require("@lune/fs")
+local luau = require("@lune/luau")
+local serde = require("@lune/serde")
+local roblox = require("@lune/roblox")
+local T = require("./roblox-tiruan")
+local V, CF = roblox.Vector3.new, roblox.CFrame
+
+local U = { T = T }
+local AKAR = if fs.isFile("default.project.json") then "." else ".."
+local BERKAS = {}
+local NOMOR = 'return { model = 77, gambar = { nyala = 1, gores = 2, keping = 3, asap = 4, daun = 5, percik = 6 }, suara = { racik = 11, gabung = 12, api = 13, ledak = 14, angin = 15, pusar = 16, es = 17, pecah = 18, kena = 19 } }'
+
+-- ---------- susunan game ----------
+local function modul(kelas, nama, berkas)
+	local x = T.baru(kelas)
+	x.Name = nama
+	-- dibaca sekarang: fs.readFile menunggu lewat penjadwal Lune, bukan penjadwal tiruan
+	BERKAS[x] = berkas and { berkas, fs.readFile(berkas) }
+	return x
+end
+local function dariJalur(jalur, nama)
+	if fs.isDir(jalur) then
+		local x
+		for _, i in { { "init.luau", "ModuleScript" }, { "init.server.luau", "Script" }, { "init.client.luau", "LocalScript" } } do
+			if fs.isFile(jalur .. "/" .. i[1]) then
+				x = modul(i[2], nama, jalur .. "/" .. i[1])
+			end
+		end
+		x = x or modul("Folder", nama)
+		for _, f in fs.readDir(jalur) do
+			if not string.match(f, "^init%.") then
+				local anak = dariJalur(jalur .. "/" .. f, string.match(f, "^([^%.]+)"))
+				if anak then
+					anak.Parent = x
+				end
+			end
+		end
+		return x
+	end
+	if string.match(jalur, "%.server%.luau$") then
+		return modul("Script", nama, jalur)
+	elseif string.match(jalur, "%.client%.luau$") then
+		return modul("LocalScript", nama, jalur)
+	elseif string.match(jalur, "%.luau$") then
+		return modul("ModuleScript", nama, jalur)
+	end
+	return modul("Folder", nama) -- berkas model tidak dipakai di sini
+end
+local function susun(simpul, nama)
+	local x = if simpul["$path"] then dariJalur(AKAR .. "/" .. simpul["$path"], nama) else T.baru("Folder")
+	x.Name = nama
+	for k, v in simpul do
+		if string.sub(k, 1, 1) ~= "$" and type(v) == "table" then
+			susun(v, k).Parent = x
+		end
+	end
+	return x
+end
+
+local proyek = serde.decode("json", fs.readFile(AKAR .. "/default.project.json")).tree
+local RS = susun(proyek.ReplicatedStorage, "ReplicatedStorage")
+local SSS = susun(proyek.ServerScriptService, "ServerScriptService")
+local SPS = susun(proyek.StarterPlayer.StarterPlayerScripts, "StarterPlayerScripts")
+U.RS = RS
+
+-- ---------- bentuk hasil unggahan tiruan: skala dan arahnya sengaja diacak ----------
+local ISI = luau.load(fs.readFile(AKAR .. "/src/shared/skill/Isi.luau"))()
+local function asetTiruan()
+	local skala, putar = 0.37, CF.Angles(0, 1.3, 0)
+	local m = T.baru("Model")
+	m.Name = "Model"
+	local function tambah(nama, ukuran, tengah)
+		local p = T.baru("MeshPart")
+		p.Name = nama
+		p.Size = ukuran * skala
+		p.CFrame = putar * CF.new(tengah * skala)
+		p.Parent = m
+	end
+	tambah("patok_0", V(1, 1, 1), V(0, 0, 0))
+	tambah("patok_x", V(1, 1, 1), V(40, 0, 0))
+	tambah("patok_z", V(1, 1, 1), V(0, 0, 80))
+	for nama, i in ISI do
+		tambah("s_" .. nama, V(table.unpack(i.ukuran)), V(table.unpack(i.tengah)))
+	end
+	return m
+end
+
+-- ---------- pemain ----------
+local Players = T.baru("Players")
+local semua = {}
+T.players = semua
+local tubuh = T.baru("Folder")
+tubuh.Name = "Tubuh"
+local SENDI = { "LowerTorso", "UpperTorso", "Head", "RightUpperArm", "RightLowerArm", "RightHand", "LeftUpperArm", "LeftLowerArm", "LeftHand", "RightUpperLeg", "RightLowerLeg", "RightFoot", "LeftUpperLeg", "LeftLowerLeg", "LeftFoot" }
+
+function U.pemain(id, nama, p, sendiBaru)
+	local player = T.baru("Player")
+	local r = rawget(player, "__r")
+	player.Name = nama
+	r.nilai.UserId, r.nilai.DisplayName = id, nama
+	local c = T.baru("Model")
+	c.Name = nama
+	local akar = T.baru("Part")
+	akar.Name = "HumanoidRootPart"
+	akar.CFrame = CF.new(p)
+	akar.Parent = c
+	local h = T.baru("Humanoid")
+	rawget(h, "__r").nilai.FloorMaterial = roblox.Enum.Material.Grass
+	h.MaxHealth, h.Health = 100, 100
+	h.Parent = c
+	for _, n in SENDI do
+		local b = T.baru("MeshPart")
+		b.Name = n
+		b.Parent = c
+		if sendiBaru then
+			local a = T.baru("Attachment")
+			a.Parent = b
+			local j = T.baru("AnimationConstraint")
+			j.Attachment1 = a
+			j.Parent = b
+		else
+			local j = T.baru("Motor6D")
+			j.Part1 = b
+			j.Parent = b
+		end
+	end
+	c.Parent = tubuh
+	r.nilai.Character = c
+	local gui = T.baru("PlayerGui")
+	gui.Parent = player
+	player.Parent = Players
+	table.insert(semua, player)
+	return player
+end
+local function layananPemain(saya)
+	return setmetatable({}, { __index = function(_, k)
+		if k == "LocalPlayer" then
+			return saya
+		elseif k == "GetPlayerByUserId" then
+			return function(_, id)
+				for _, p in semua do
+					if p.UserId == id then
+						return p
+					end
+				end
+				return nil
+			end
+		elseif k == "GetPlayers" then
+			return function()
+				return table.clone(semua)
+			end
+		end
+		return Players[k]
+	end })
+end
+
+-- ---------- lingkungan skrip ----------
+local function mesin(saya, tambahan)
+	local ws = T.baru("Workspace")
+	if saya then
+		local k = T.baru("Camera")
+		k.Name = "Camera"
+		k.CFrame = CF.new(0, 30, 480)
+		k.Parent = ws
+		ws.CurrentCamera = k
+	end
+	local gambar = {}
+	local rs = T.baru("RunService")
+	local layanan = {
+		ReplicatedStorage = RS, Workspace = ws, Players = layananPemain(saya), Lighting = T.baru("Lighting"),
+		RunService = setmetatable({}, { __index = function(_, k)
+			if k == "BindToRenderStep" then
+				return function(_, nama, _, f)
+					table.insert(gambar, f)
+				end
+			end
+			return rs[k]
+		end }),
+		UserInputService = T.baru("UserInputService"),
+		InsertService = { LoadAsset = function(_, id)
+			assert(id == 77)
+			task = T.task
+			T.task.wait(0.5)
+			return asetTiruan()
+		end },
+	}
+	local sudah, env = {}, nil
+	local function butuh(m)
+		assert(m.ClassName == "ModuleScript", "bukan ModuleScript: " .. m.Name)
+		if sudah[m] == nil then
+			sudah[m] = env(m)()
+		end
+		return sudah[m]
+	end
+	function env(s)
+		local e = {
+			script = s, require = butuh, task = T.task, workspace = ws, warn = function(...)
+				table.insert(T.galat, table.concat({ ... }, " "))
+			end,
+			game = { GetService = function(_, n)
+				return layanan[n] or error("layanan tidak ditiru: " .. n)
+			end },
+			os = setmetatable({ clock = function()
+				return T.jam.t
+			end }, { __index = os }),
+			Instance = { new = T.baru },
+			typeof = function(v)
+				return if getmetatable(v) == T.META then "Instance" else (roblox.typeof or typeof)(v)
+			end,
+		}
+		for _, k in { "Vector3", "Vector2", "CFrame", "Color3", "Enum", "UDim", "UDim2", "NumberSequence", "NumberSequenceKeypoint", "ColorSequence", "ColorSequenceKeypoint", "NumberRange" } do
+			e[k] = roblox[k]
+		end
+		for k, v in tambahan or {} do
+			e[k] = v
+		end
+		local isi = if s.Name == "Nomor" and s.Parent.Name == "Skill" then NOMOR else BERKAS[s][2]
+		return luau.load(isi, { debugName = BERKAS[s][1], environment = setmetatable(e, { __index = _G }), injectGlobals = true })
+	end
+	return { ws = ws, rs = rs, layanan = layanan, gambar = gambar, butuh = butuh, jalan = function(s)
+		T.sebagai(saya, env(s))
+	end }
+end
+
+U.server = mesin(nil)
+U.hp = {}
+function U.mulaiServer()
+	U.server.jalan(SSS.Skill)
+end
+function U.mulaiHP(player)
+	-- isi hutan tiruan: satu rumput di lapangan, satu di luar
+	local m = mesin(player)
+	local hutan = T.baru("Folder")
+	hutan.Name = "Hutan"
+	for _, n in { "rumput", "sebar" } do
+		local f = T.baru("Folder")
+		f.Name = n
+		f.Parent = hutan
+		for i, x in { 0, 160 } do
+			local p = T.baru("Part")
+			p.Name = "p" .. i
+			p.CFrame = CF.new(x, 0, 388 + 33)
+			p.Parent = f
+		end
+	end
+	hutan.Parent = m.ws
+	local tes = T.baru("ScreenGui")
+	tes.Name = "TesHutan"
+	T.baru("Frame").Parent = tes
+	tes.Parent = player:FindFirstChildOfClass("PlayerGui")
+	rawget(player:FindFirstChildOfClass("PlayerGui"), "__r").Name = "PlayerGui"
+	-- layar 873 x 393 dengan tombol lompat bawaan
+	local sentuh = T.baru("ScreenGui")
+	sentuh.Name = "TouchGui"
+	local j = T.baru("ImageButton")
+	j.Name = "JumpButton"
+	rawget(j, "__r").nilai.AbsoluteSize = roblox.Vector2.new(70, 70)
+	rawget(j, "__r").nilai.AbsolutePosition = roblox.Vector2.new(873 - 95, 393 - 90)
+	j.Parent = sentuh
+	sentuh.Parent = player.PlayerGui
+	U.hp[player] = m
+	m.jalan(SPS.Skill)
+	for _, g in player.PlayerGui:GetChildren() do
+		if g.ClassName == "ScreenGui" then
+			local r = rawget(g, "__r").nilai
+			r.AbsoluteSize, r.AbsolutePosition = roblox.Vector2.new(873, 393 - 58), roblox.Vector2.new(0, 58)
+		end
+	end
+	return m
+end
+
+-- satu bingkai 1/60 detik: fisika seadanya, server, lalu tiap HP
+function U.maju(detik)
+	for _ = 1, math.max(1, math.floor(detik * 60 + 0.5)) do
+		local dt = 1 / 60
+		T.maju(dt)
+		for player, m in U.hp do
+			local akar = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+			local v = akar and akar:FindFirstChild("LinearVelocity")
+			if v and v.Enabled then
+				local g = if tostring(v.VelocityConstraintMode) == tostring(roblox.Enum.VelocityConstraintMode.Plane) then V(v.PlaneVelocity.X, 0, v.PlaneVelocity.Y) else v.VectorVelocity
+				akar.CFrame += g * dt
+			end
+			m.rs.PreSimulation:api(dt)
+		end
+		U.server.rs.Heartbeat:api(dt)
+		for player, m in U.hp do
+			for _, f in m.gambar do
+				T.sebagai(player, f, dt)
+			end
+		end
+	end
+end
+
+-- menekan lewat tombol layar yang asli; geser = Vector2 atau nil
+function U.sentuh(player, elemen, geser, tahan)
+	local t = player.PlayerGui.SkillTombol[elemen]
+	local p = t.Position
+	local pos = V(p.X.Offset, p.Y.Offset + 58, 0)
+	local uis = U.hp[player].layanan.UserInputService
+	local input = T.baru("InputObject")
+	input.UserInputType, input.Position = roblox.Enum.UserInputType.Touch, pos
+	t.InputBegan:api(input)
+	U.maju(tahan or 0.06)
+	if geser then
+		input.Position = pos + V(geser.X, geser.Y, 0)
+		uis.InputChanged:api(input, false)
+		U.maju(0.05)
+	end
+	uis.InputEnded:api(input, false)
+end
+function U.kunci(player, nama, turun)
+	local uis = U.hp[player].layanan.UserInputService
+	local input = T.baru("InputObject")
+	input.UserInputType, input.KeyCode = roblox.Enum.UserInputType.Keyboard, roblox.Enum.KeyCode[nama]
+	uis[if turun then "InputBegan" else "InputEnded"]:api(input, false)
+end
+return U

@@ -1,0 +1,208 @@
+--!strict
+-- Tombol skill. HP: ketuk = serang, tahan lalu geser = tahan, area, gerak. Komputer: 1 2 3, atau tahan angka lalu Q E R.
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
+local bersama = ReplicatedStorage:WaitForChild("Skill")
+local Data = require(bersama:WaitForChild("Data")) :: any
+local Racik = require(bersama:WaitForChild("Racik")) :: any
+local Nomor = require(bersama:WaitForChild("Nomor")) :: any
+local buat = (require(script.Parent.Papan) :: any).buat
+
+local TAHAN = 0.18 -- detik sebelum kipas pilihan terbuka
+local UKURAN, JARAK = 66, 104
+local GELAP, PUTIH = Color3.fromRGB(12, 20, 28), Color3.new(1, 1, 1)
+local WARNA = { api = Color3.fromRGB(226, 88, 24), angin = Color3.fromRGB(116, 158, 146), es = Color3.fromRGB(52, 142, 190) }
+-- gambar di tombol: { nama, { geser x, y, ukuran } ... }; angin memakai tiga garis
+local GAMBAR = { api = { "nyala", { 0, 6, 32 } }, es = { "keping", { 0, 6, 32 } }, angin = { "gores", { 3, -6, 38 }, { -4, 3, 46 }, { 5, 17, 36 } } }
+-- arah tombol elemen dari tombol lompat, dan arah pilihan dari tombol elemen
+local LINGKAR = { Vector2.new(-112, 6), Vector2.new(-88, -80), Vector2.new(-4, -116) }
+local KIPAS = { { "tahan", Vector2.new(-1, 0.15) }, { "area", Vector2.new(-0.72, -0.70) }, { "gerak", Vector2.new(0.1, -1) } }
+local KUNCI = { [Enum.KeyCode.One] = 1, [Enum.KeyCode.Two] = 2, [Enum.KeyCode.Three] = 3 }
+local PERAN = { [Enum.KeyCode.Q] = "tahan", [Enum.KeyCode.E] = "area", [Enum.KeyCode.R] = "gerak" }
+
+local Kendali = {}
+Kendali.__index = Kendali
+
+local function bulatkan(x: Instance)
+	buat("UICorner", { CornerRadius = UDim.new(1, 0) }, x)
+end
+
+-- tekan(elemen, peran) dipanggil saat pilihan sudah pasti
+function Kendali.baru(tekan: (string, string) -> (), waktu: () -> number): any
+	local layar = Players.LocalPlayer:WaitForChild("PlayerGui")
+	local gui = buat("ScreenGui", { Name = "SkillTombol", ResetOnSpawn = false, DisplayOrder = 7, ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets, ZIndexBehavior = Enum.ZIndexBehavior.Sibling }, layar)
+	local self = setmetatable({ tekan = tekan, waktu = waktu, gui = gui, tombol = {}, siap = {}, racik = nil, pegang = nil, pesanSejak = -9 }, Kendali)
+	for i, e in Data.ELEMEN do
+		local t = buat("TextButton", { Name = e, AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(UKURAN, UKURAN), BackgroundColor3 = WARNA[e], BackgroundTransparency = 0.12, AutoButtonColor = false, Text = "", ZIndex = 2 }, gui)
+		bulatkan(t)
+		local garis = buat("UIStroke", { Color = PUTIH, Thickness = 2, Transparency = 0.45, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, t)
+		local id = Nomor.gambar[GAMBAR[e][1]]
+		for j, g in GAMBAR[e] do
+			if id and j > 1 then
+				buat("ImageLabel", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, g[1], 0, g[2]), Size = UDim2.fromOffset(g[3], g[3]), BackgroundTransparency = 1, Image = "rbxassetid://" .. id, ZIndex = 3 }, t)
+			end
+		end
+		local nama = buat("TextLabel", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -8), Size = UDim2.new(1, 0, 0, 16), BackgroundTransparency = 1, Font = Enum.Font.GothamBold, TextSize = 14, TextColor3 = PUTIH, TextStrokeTransparency = 0.6, Text = Data.NAMA_ELEMEN[e], ZIndex = 3 }, t)
+		local tutup = buat("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = GELAP, BackgroundTransparency = 0.35, Visible = false, ZIndex = 4 }, t)
+		bulatkan(tutup)
+		local hitung = buat("TextLabel", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Font = Enum.Font.GothamBold, TextSize = 22, TextColor3 = PUTIH, Text = "", ZIndex = 5 }, tutup)
+		local jadi = buat("TextLabel", { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(0, -4, if i == 3 then 0.16 else 0.5, 0), Size = UDim2.fromOffset(124, 24), BackgroundColor3 = GELAP, BackgroundTransparency = 0.25, Font = Enum.Font.GothamBold, TextSize = 14, TextColor3 = Color3.fromRGB(255, 224, 122), Text = "", Visible = false, ZIndex = 6 }, t)
+		buat("UICorner", { CornerRadius = UDim.new(0, 8) }, jadi)
+		self.tombol[i] = { e = e, t = t, garis = garis, nama = nama, tutup = tutup, hitung = hitung, jadi = jadi }
+		t.InputBegan:Connect(function(input: InputObject)
+			if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
+				self:mulaiPegang(i, input)
+			end
+		end)
+	end
+	self.pilihan = {}
+	for i, k in KIPAS do
+		local p = buat("TextLabel", { AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(74, 54), BackgroundColor3 = GELAP, BackgroundTransparency = 0.1, Font = Enum.Font.GothamBold, TextSize = 13, TextWrapped = true, TextColor3 = PUTIH, Text = "", Visible = false, ZIndex = 20 }, gui)
+		buat("UICorner", { CornerRadius = UDim.new(0, 14) }, p)
+		local g = buat("UIStroke", { Color = PUTIH, Thickness = 2, Transparency = 0.6, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, p)
+		self.pilihan[i] = { p = p, peran = k[1], arah = k[2].Unit, garis = g }
+	end
+	self.pesan = buat("TextLabel", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -14), Size = UDim2.fromOffset(250, 28), BackgroundColor3 = GELAP, BackgroundTransparency = 0.25, Font = Enum.Font.GothamMedium, TextSize = 15, TextColor3 = PUTIH, Text = "", Visible = false, ZIndex = 8 }, gui)
+	buat("UICorner", { CornerRadius = UDim.new(0, 8) }, self.pesan)
+
+	UserInputService.InputChanged:Connect(function(input: InputObject)
+		local g = self.pegang
+		if g and g.input and (input == g.input or (g.input.UserInputType == Enum.UserInputType.MouseButton1 and input.UserInputType == Enum.UserInputType.MouseMovement)) then
+			g.kini = Vector2.new(input.Position.X, input.Position.Y)
+		end
+	end)
+	UserInputService.InputEnded:Connect(function(input: InputObject)
+		local g = self.pegang
+		if g and g.input and (input == g.input or (g.input.UserInputType == Enum.UserInputType.MouseButton1 and input.UserInputType == Enum.UserInputType.MouseButton1)) then
+			self:lepasPegang()
+		elseif g and g.kunci and input.KeyCode == g.kunci then
+			self:lepasPegang()
+		end
+	end)
+	UserInputService.InputBegan:Connect(function(input: InputObject, dipakai: boolean)
+		if dipakai then
+			return
+		end
+		local i = KUNCI[input.KeyCode]
+		if i and self.tombol[i] then
+			self.pegang = { i = i, mulai = os.clock(), kunci = input.KeyCode }
+		elseif PERAN[input.KeyCode] and self.pegang and self.pegang.kunci then
+			local g = self.pegang
+			self.pegang = nil
+			self.tekan(self.tombol[g.i].e, PERAN[input.KeyCode])
+		end
+	end)
+	return self
+end
+
+function Kendali.mulaiPegang(self: any, i: number, input: InputObject)
+	if self.pegang then
+		return -- satu jari satu skill
+	end
+	local p = Vector2.new(input.Position.X, input.Position.Y)
+	self.pegang = { i = i, mulai = os.clock(), input = input, awal = p, kini = p }
+end
+
+-- pilihan yang sedang dituju jari, dihitung dari arah gesernya
+function Kendali.tujuan(self: any): any
+	local g = self.pegang
+	if not g or not g.input then
+		return nil
+	end
+	local d = g.kini - g.awal
+	if d.Magnitude < 26 then
+		return nil
+	end
+	local terbaik, nilai = nil, 0.45
+	for _, k in self.pilihan do
+		local v = d.Unit:Dot(k.arah)
+		if v > nilai then
+			terbaik, nilai = k, v
+		end
+	end
+	return terbaik
+end
+
+function Kendali.lepasPegang(self: any)
+	local g = self.pegang
+	local tujuan = self:tujuan()
+	self.pegang = nil
+	local e = self.tombol[g.i].e
+	if tujuan then
+		self.tekan(e, tujuan.peran)
+	elseif os.clock() - g.mulai < TAHAN + 0.12 then
+		self.tekan(e, "serang")
+	end
+	-- ditahan lalu dilepas tanpa memilih = batal
+end
+
+function Kendali.beriPesan(self: any, teks: string)
+	self.pesan.Text, self.pesan.Visible, self.pesanSejak = teks, true, os.clock()
+end
+
+-- pusat tombol lompat bawaan Roblox, supaya tombol skill melingkarinya di semua ukuran layar
+local function pusatLompat(self: any): Vector2
+	local g = self.gui
+	local asal = g.AbsolutePosition
+	local t = Players.LocalPlayer.PlayerGui:FindFirstChild("TouchGui")
+	local j = t and t:FindFirstChild("JumpButton", true)
+	if j and j:IsA("GuiObject") and j.AbsoluteSize.X > 0 then
+		return j.AbsolutePosition + j.AbsoluteSize / 2 - asal
+	end
+	return g.AbsoluteSize - Vector2.new(60, 56)
+end
+
+function Kendali.gambar(self: any)
+	local kini = self.waktu()
+	local pusat = pusatLompat(self)
+	local sesudah = if self.racik and kini < self.racik.u then self.racik else nil
+	for i, b in self.tombol do
+		local p = pusat + LINGKAR[i]
+		b.t.Position = UDim2.fromOffset(p.X, p.Y)
+		local sisa = (self.siap[b.e] or 0) - kini
+		local dalam = sesudah and table.find(sesudah.elemen, b.e)
+		b.tutup.Visible = sisa > 0 and not dalam
+		if sisa > 0 then
+			b.hitung.Text = tostring(math.ceil(sisa))
+		end
+		-- sedang meracik: tombol lain menunjukkan jurus yang akan terjadi
+		local nama = ""
+		if sesudah and not dalam and sisa <= 0 then
+			local coba = table.clone(sesudah.k)
+			table.insert(coba, Data.kunci(b.e, "serang"))
+			local h = Racik.hasil(coba)
+			nama = if h then h.nama else ""
+		elseif sesudah and dalam == #sesudah.elemen then
+			nama = "Ketuk lagi: keluar"
+		end
+		b.jadi.Visible = nama ~= "" and self.pegang == nil
+		b.jadi.Text = nama
+		b.garis.Transparency = if dalam then 0 else 0.45
+		b.garis.Thickness = if dalam then 4 else 2
+	end
+	local g = self.pegang
+	local buka = g ~= nil and (os.clock() - g.mulai > TAHAN or self:tujuan() ~= nil)
+	local tujuan = if buka then self:tujuan() else nil
+	for _, k in self.pilihan do
+		k.p.Visible = buka
+		if buka then
+			local b = self.tombol[g.i]
+			local pos = pusat + LINGKAR[g.i] + k.arah * JARAK
+			k.p.Position = UDim2.fromOffset(pos.X, pos.Y)
+			local s = Data.SKILL[Data.kunci(b.e, k.peran)]
+			local teks = s.nama
+			if g.kunci then
+				teks = ({ tahan = "Q", area = "E", gerak = "R" })[k.peran] .. ": " .. teks
+			end
+			k.p.Text = teks
+			k.p.BackgroundColor3 = if tujuan == k then WARNA[b.e] else GELAP
+			k.garis.Transparency = if tujuan == k then 0 else 0.6
+		end
+	end
+	if self.pesan.Visible and os.clock() - self.pesanSejak > 1.6 then
+		self.pesan.Visible = false
+	end
+end
+
+return Kendali

@@ -8,16 +8,22 @@
         "$path": "src/shared/hutan",
         "Nomor": { "$path": "susunan/Nomor.luau" },
         "Tampilan": { "$path": "susunan/Tampilan.model.json" }
+      },
+      "Skill": {
+        "$path": "src/shared/skill",
+        "Nomor": { "$path": "susunan/NomorSkill.luau" }
       }
     },
     "ServerScriptService": {
       "Mountain": { "$path": "src/server/Mountain.server.luau" },
-      "Hutan": { "$path": "src/server/Hutan.server.luau" }
+      "Hutan": { "$path": "src/server/Hutan.server.luau" },
+      "Skill": { "$path": "src/server/skill" }
     },
     "StarterPlayer": {
       "StarterPlayerScripts": {
         "BuildLabel": { "$path": "src/client/BuildLabel.client.luau" },
-        "Hutan": { "$path": "src/client/hutan" }
+        "Hutan": { "$path": "src/client/hutan" },
+        "Skill": { "$path": "src/client/skill" }
       }
     },
     "MaterialService": { "$path": "susunan/Bahan.model.json" },

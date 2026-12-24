@@ -2,6 +2,8 @@
 
 Game Roblox buatan Arman. **Game ini belum punya nama.** Status: **sedang dikerjakan.**
 
+**Yang dikerjakan sekarang [PUTUSAN]:** game bertarung dulu dengan beberapa arena, bukan RPG dulu, untuk 1 lawan 1 dan 2 lawan 2. Penjelajahan dunianya menyusul.
+
 Kamu menjelajahi dunia fantasi yang luas dan tenang, lalu bertarung dengan sihir elemen yang bisa digabung di tengah pertarungan. Tembok api ditebas angin jadi slash api, tornado kena es jadi tornado beku.
 
 - **Mau lanjut kerja?** Baca [memory.md](memory.md), bagian "Lanjut dari sini".
@@ -23,7 +25,8 @@ Tanda yang dipakai di bawah:
 | Makhluk bentuk halus | | Es ada klipnya; hutan, langit, gurun baru modelnya | Laut belum dibuat |
 | 353 model dasar dan 41 model isi khas | | Ya, gambar dan sebagian video | |
 | Siang dan malam | | Ya, di video hutan dan makhluk | |
-| 28 skill dan 112 combo | | | Ya, belum ada kode |
+| 12 skill api, angin, es, dengan 16 combo dua elemen, 1 combo tiga elemen, dan 7 boneka latihan | Belum pernah dijalankan | Ya, 45 tes dan video | |
+| 16 skill dan combo elemen lain | | | Ya, belum ada kode |
 | Dunia tanpa ujung, monster, PvP, alat, simpan data | | | Ya, belum dimulai |
 
 "Simulasi" artinya digambar atau dihitung di komputer dengan three.js atau Lune, **bukan** di Roblox. Warna, cahaya, dan kelancarannya bisa berbeda.
@@ -129,6 +132,20 @@ Dari tujuh elemen ada **112 combo**: 21 dari dua elemen, 35 dari tiga, 35 dari e
 
 **[USULAN]** Aturan bentuk, jeda 1,2 detik, angka luka, tombol di HP, dan isi arena tes ada di [RANCANGAN-SKILL.md](arsip/desain/skill/RANCANGAN-SKILL.md). Arman sudah minta arena tesnya dibuat, tapi empat pertanyaan di akhir dokumen belum dia jawab, dan semua angkanya belum dites. Datanya siap dibaca kode: `arsip/desain/skill/combo-elemen.json`.
 
+### Arena latihan
+
+Ada di lapangan depan spawn. Isinya empat boneka kecil, satu yang berjalan, satu besar, satu penembak, dan api unggun yang ikut jadi bahan combo. Boneka tumbang, lalu berdiri lagi setelah 3 detik.
+
+| Mau apa | Di HP | Di komputer |
+|---|---|---|
+| Menyerang | Ketuk Api, Angin, atau Es | 1, 2, atau 3 |
+| Skill tahan, area, gerak | Tahan tombolnya, geser ke pilihan, lepas | Tahan angkanya, lalu Q, E, atau R |
+| Combo dalam satu racikan | Ketuk elemen lain sebelum 1,2 detik habis | Sama |
+| Keluar lebih cepat | Ketuk lagi elemen terakhir | Sama |
+| Combo di dunia | Pasang tembok atau tornado, lalu kenai dengan elemen lain. Punya teman juga bisa | Sama |
+
+Arah bidikan mengikuti kamera dan membantu ke boneka terdekat. Server yang memutuskan skill, isi ulang, luka, dan combo. HP hanya mengirim tombol dan arah bidikan.
+
 ## Lawan: monster dan PvP
 
 **[PUTUSAN]** Pemain melawan monster, dan ada arena PvP.
@@ -166,6 +183,10 @@ Panduan lengkap, palet warna, dan jadwal nyala: [PANDUAN-GAYA.md](arsip/referens
 | Tempat | Isi |
 |---|---|
 | `src/server/`, `src/client/`, `src/shared/` | Kode game: gunung, hutan tes, penunjuk FPS, label versi |
+| `src/shared/skill/` | Angka skill, resep, dan aturan combo |
+| `src/server/skill/` | `Dunia` (jurus, luka, combo), `Cast` (racikan dan isi ulang), `Periksa` (pesan dari HP) |
+| `src/client/skill/` | Tombol, pose tokoh, efek, boneka, tulisan. Elemen baru cukup menambah `Hiasan`, bentuk lamanya dipakai lagi |
+| `assets/skill/` | 1 model berisi 18 bentuk, 6 gambar, 9 suara, semua dibuat dari kode di `sumber/` |
 | `assets/hutan/` | Hutan ringan yang dipakai game: 1 model dan 17 gambar, beserta nomor asetnya di Roblox (`id.json`) |
 | `default.project.json` | Susunan game untuk [Rojo](https://rojo.space). Kode baru harus didaftarkan di sini |
 | `scripts/` | Pengunggah aset, penyusun bahan, dan pengirim ke Roblox |
@@ -184,7 +205,9 @@ Perlu Rojo 7.8.1, Python 3, dan [Lune](https://lune-org.github.io/docs).
 
 ```
 python3 scripts/susun-aset.py assets/hutan susunan
+python3 scripts/susun-skill.py assets/skill susunan
 rojo build -o game.rbxl
+lune run tests/skill
 lune run tests/hutan
 lune run tests/hutan-layar
 ```
@@ -209,6 +232,9 @@ Setelah itu:
 - Setiap kiriman mengganti **seluruh isi** game Roblox tujuan dengan isi repo ini. Objek yang dibuat langsung di Studio akan hilang.
 - Folder `arsip/` tidak pernah ikut ke game. Hanya yang terdaftar di `default.project.json` yang dikirim.
 - Hutan memakai aset yang sudah ada di akun Roblox Arman. Nomornya di `assets/hutan/id.json`, jadi tidak diunggah ulang selama berkasnya tidak berubah.
+
+- Bentuk, gambar, dan suara skill diunggah otomatis pada **Run workflow** pertama sesudah kodenya masuk ke `main`. Nomornya disimpan di `assets/skill/id.json`.
+- Roblox membatasi 10 unggahan suara per bulan untuk akun yang belum verifikasi identitas. Kalau suaranya ditolak, game tetap terkirim tanpa suara itu.
 
 Nilai kunci jangan pernah ditulis di repo, catatan, atau chat.
 

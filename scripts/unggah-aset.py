@@ -3,14 +3,19 @@
 
 Pakai: unggah-aset.py assets/hutan
 Berkas yang isinya sama dengan catatan terakhir dilewati, jadi menjalankan ulang tidak mengunggah dua kali.
+Suara yang ditolak hanya jadi peringatan: Roblox membatasi jumlah suara per bulan, dan game tetap jalan tanpanya.
 """
 import hashlib, json, os, sys, time, urllib.error, urllib.request, uuid
 from pathlib import Path
 
 API = os.environ.get("ROBLOX_API_BASE", "https://apis.roblox.com")
 KEY = os.environ.get("ROBLOX_API_KEY", "")
-JENIS = {".glb": "model/gltf-binary", ".png": "image/png"}
+JENIS = {".glb": "model/gltf-binary", ".png": "image/png", ".ogg": "audio/ogg"}
 JEDA = float(os.environ.get("JEDA_CEK", "4"))
+
+
+class Tolak(Exception):
+    """Satu berkas tidak bisa diunggah."""
 
 
 def gagal(pesan):
@@ -33,8 +38,8 @@ def kirim(metode, jalur, data=None, tipe=None, ulang=5):
                 time.sleep(float(e.headers.get("retry-after") or 2 ** coba * JEDA))
                 continue
             if e.code in (401, 403):
-                gagal(f"Roblox menolak kunci ({e.code}). Pastikan API key punya izin Assets dengan Read dan Write. {isi}")
-            gagal(f"Roblox menjawab {e.code} untuk {jalur}: {isi}")
+                raise Tolak(f"Roblox menolak kunci ({e.code}). Pastikan API key punya izin Assets dengan Read dan Write. {isi}")
+            raise Tolak(f"Roblox menjawab {e.code} untuk {jalur}: {isi}")
         except urllib.error.URLError as e:
             gagal(f"Tidak bisa menghubungi Roblox: {e.reason}")
 
@@ -59,15 +64,13 @@ def badan(permintaan, berkas):
     return isi + berkas.read_bytes() + f"\r\n--{batas}--\r\n".encode(), f"multipart/form-data; boundary={batas}"
 
 
-def tunggu(operasi, nama):
+def tunggu(operasi):
     for _ in range(90):
         hasil = kirim("GET", f"/assets/v1/{operasi}")
         if hasil.get("done"):
-            if hasil.get("error"):
-                gagal(f"{nama} gagal diproses Roblox: {hasil['error']}")
-            return hasil["response"]
+            return hasil
         time.sleep(JEDA)
-    gagal(f"{nama} belum selesai diproses Roblox. Jalankan lagi nanti; operasinya {operasi}.")
+    raise Tolak(f"Belum selesai diproses Roblox. Jalankan lagi nanti; operasinya {operasi}.")
 
 
 def main(folder):
@@ -81,12 +84,14 @@ def main(folder):
         catatan.write_text(json.dumps(id_, indent=2, sort_keys=True) + "\n")
 
     pengguna = None
-    for nama, jenis in daftar["berkas"].items():
+
+    def unggah(nama, jenis):
+        nonlocal pengguna
         berkas = folder / nama
         sidik = hashlib.sha256(berkas.read_bytes()).hexdigest()
         lama = id_.get(nama)
         if lama and lama["sha256"] == sidik and lama.get("id"):
-            continue
+            return
         pengguna = pengguna or pemilik()
         operasi = lama.get("operasi") if lama and lama["sha256"] == sidik else None
         if not operasi:
@@ -102,14 +107,29 @@ def main(folder):
             # dicatat sebelum menunggu, supaya kalau terputus tidak diunggah dua kali
             id_[nama] = {"sha256": sidik, "operasi": operasi}
             simpan()
-        hasil = tunggu(operasi, nama)
+        hasil = tunggu(operasi)
+        if hasil.get("error"):
+            # dilupakan supaya jalan berikutnya mencoba mengunggah lagi
+            del id_[nama]
+            simpan()
+            raise Tolak(f"{nama} gagal diproses Roblox: {hasil['error']}")
+        hasil = hasil["response"]
         status = (hasil.get("moderationResult") or {}).get("moderationState", "?")
         id_[nama] = {"sha256": sidik, "id": int(hasil["assetId"]), "moderasi": status}
         simpan()
         print(f"{nama}: {hasil['assetId']} ({status})")
         if "reject" in status.lower():
-            gagal(f"{nama} ditolak moderasi Roblox.")
-    print(f"::notice::{len(id_)} aset hutan siap.")
+            raise Tolak(f"{nama} ditolak moderasi Roblox.")
+
+    for nama, jenis in daftar["berkas"].items():
+        try:
+            unggah(nama, jenis)
+        except Tolak as e:
+            if jenis != "Audio":
+                gagal(e)
+            print(f"::warning::{nama} dilewati, game jalan tanpa suara ini. {' '.join(str(e).split())}")
+    siap = sum(1 for v in id_.values() if v.get("id"))
+    print(f"::notice::{daftar['nama']}: {siap} dari {len(daftar['berkas'])} aset siap.")
 
 
 if __name__ == "__main__":
