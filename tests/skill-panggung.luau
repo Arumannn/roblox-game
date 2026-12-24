@@ -80,6 +80,14 @@ function Panggung.tambahPemain(P, id, x, z, hadap, tim)
 	return P.pemain[id]
 end
 
+-- bot yang asli; badannya digerakkan di sini, bukan oleh Humanoid
+function Panggung.tambahBot(P, id, x, z, hadap, tim, benih)
+	local q = P:tambahPemain(id, x, z, hadap, tim)
+	q.bot = P.M.butuh(P.M.server.Bot).baru(id, benih or 1)
+	P.ruang.anggota[id].bot = q.bot
+	return q
+end
+
 -- jalan ke titik (koordinat arena) dengan laju tertentu
 function Panggung.ke(P, id, x, z, laju)
 	local q = P.pemain[id]
@@ -103,9 +111,17 @@ function Panggung.langkahServer(P, dt)
 	P.t += dt
 	for id, q in P.pemain do
 		local a = P.ruang.anggota[id]
-		a.letak, a.hadap, a.tuju = q.cf.Position, q.cf.LookVector, q.tuju
+		a.letak, a.hadap = q.cf.Position, q.cf.LookVector
+		if not q.bot then
+			a.tuju = q.tuju
+		end
 	end
 	P.ruang:langkah(dt, P.t)
+	for id, q in P.pemain do
+		if q.bot then
+			q.tuju = P.ruang.anggota[id].tuju or q.tuju
+		end
+	end
 	local kabar = P.dunia:ambilKabar()
 	for _, s in P.dunia.sasaran do
 		P.boneka:geser(s.id, s.x, s.z)
@@ -177,6 +193,33 @@ function Panggung.gerakPemain(P, dt)
 			q.terjang = nil
 			local jatuh = math.max(tanah, p.Y - 26 * dt)
 			p = V(p.X, jatuh, p.Z)
+			local sasaran = q.bot and P.dunia:cari(q.id)
+			local beku = sasaran and (sasaran.jatuh or (sasaran.status.Beku and sasaran.status.Beku.sampai > P.t))
+			if q.bot and q.bot.arah.Magnitude > 0 and not beku then
+				-- laju dan pelindung seperti di game: 16 stud per detik, batu tidak bisa ditembus
+				q.kecepatan = if sasaran.status.Lambat and sasaran.status.Lambat.sampai > P.t then 9.6 else 16
+				p += q.bot.arah * (q.kecepatan * dt)
+				arah = q.bot.arah
+				for _, h in P.medan.penghalang() do
+					local d = V(p.X - h[1], 0, p.Z - h[2])
+					if d.Magnitude < h[3] + 1 then
+						local tepi = d.Unit * (h[3] + 1)
+						p = V(h[1] + tepi.X, p.Y, h[2] + tepi.Z)
+					end
+				end
+				p = P.medan.batasi(p, 1)
+				if q.bot.lompat and p.Y <= tanah + 0.05 then
+					q.naik = P.t
+				end
+			end
+			if q.naik then
+				-- lompatan setinggi 7,2 stud selama 0,54 detik
+				local u = (P.t - q.naik) / 0.54
+				p = V(p.X, math.max(P.medan.tinggi(p.X, p.Z) + 3 + 28.8 * u * (1 - u), p.Y - 26 * dt), p.Z)
+				q.naik = if u >= 1 then nil else q.naik
+			elseif q.bot then
+				p = V(p.X, math.max(P.medan.tinggi(p.X, p.Z) + 3, p.Y - 26 * dt), p.Z)
+			end
 			if q.jalan then
 				local ke = V(q.jalan[1].X - p.X, 0, q.jalan[1].Z - p.Z)
 				local l = q.jalan[2] * dt

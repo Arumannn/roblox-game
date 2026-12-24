@@ -22,8 +22,9 @@ local Penanda = require(script.Penanda) :: any
 local Tokoh = require(script.Tokoh) :: any
 local Racikan = require(script.Racikan) :: any
 local Irama = require(script.Irama) :: any
-local Laju = require(script.Laju) :: any
+local Laju = require(bersama:WaitForChild("Laju")) :: any
 local Papan = require(script.Papan) :: any
+local LagaPapan = require(script.LagaPapan) :: any
 local Kendali = require(script.Kendali) :: any
 local Lukis = require(script.Lukis) :: any
 
@@ -56,6 +57,9 @@ local petarung = Petarung.baru(SAYA.UserId)
 local laju = Laju.baru()
 local papan = Papan.baru()
 local penanda = Penanda.baru(papan.gui)
+local lagaPapan = LagaPapan.baru(papan.gui.Parent, SAYA.UserId, function(perintah: string)
+	Minta:FireServer(perintah)
+end)
 
 -- ---------- ruang ----------
 -- medan nil berarti server belum memberi tahu sedang di arena mana
@@ -189,6 +193,7 @@ local function gantiRuang(k: any)
 	kendali.racik = nil
 	table.clear(kendali.siap)
 	laju:henti()
+	lagaPapan:kosong()
 	pentas:ganti(medan, k.r)
 end
 
@@ -198,6 +203,16 @@ local Aksi: { [string]: (any, number) -> () } = {}
 -- server mengembalikan badan ke dalam arena
 function Aksi.kembali()
 	laju:henti()
+end
+
+function Aksi.laga(k)
+	lagaPapan:kabar(k)
+end
+function Aksi.tunggu()
+	lagaPapan:menunggu()
+end
+function Aksi.gagal()
+	lapor("Bot gagal dibuat, coba lagi")
 end
 
 function Aksi.lahir(k, kini)
@@ -340,8 +355,9 @@ do
 	local menu = buat("TextButton", { Name = "Menu", Position = UDim2.fromOffset(8, 8), Size = UDim2.fromOffset(76, 44), BackgroundColor3 = Color3.fromRGB(12, 20, 28), BackgroundTransparency = 0.3, TextColor3 = Color3.new(1, 1, 1), Font = Enum.Font.GothamBold, TextSize = 15, Text = "Menu", ZIndex = 9 }, gui)
 	buat("UICorner", { CornerRadius = UDim.new(0, 8) }, menu)
 	fps = buat("TextLabel", { Name = "FPS", Position = UDim2.fromOffset(92, 8), Size = UDim2.fromOffset(64, 44), BackgroundTransparency = 1, TextColor3 = Color3.new(1, 1, 1), TextStrokeTransparency = 0.5, TextXAlignment = Enum.TextXAlignment.Left, Font = Enum.Font.GothamMedium, TextSize = 14, Text = "" }, gui)
-	local baris = buat("Frame", { Name = "IsiMenu", Position = UDim2.fromOffset(8, 58), Size = UDim2.fromOffset(150, 264), BackgroundTransparency = 1, Visible = false, ZIndex = 9 }, gui)
-	buat("UIListLayout", { FillDirection = Enum.FillDirection.Vertical, Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }, baris)
+	local baris = buat("Frame", { Name = "IsiMenu", Position = UDim2.fromOffset(8, 58), Size = UDim2.fromOffset(306, 214), BackgroundTransparency = 1, Visible = false, ZIndex = 9 }, gui)
+	-- dua kolom supaya semuanya muat di layar pendek
+	buat("UIGridLayout", { CellSize = UDim2.fromOffset(150, 44), CellPadding = UDim2.fromOffset(6, 6), SortOrder = Enum.SortOrder.LayoutOrder }, baris)
 	menu.Activated:Connect(function()
 		baris.Visible = not baris.Visible
 	end)
@@ -353,7 +369,24 @@ do
 		end)
 		return t
 	end
-	local tArena = tombol("Arena", 1, function()
+	local tDuel, tDuel2
+	local function mintaDuel(per: number)
+		baris.Visible = false
+		lapor("Menyiapkan pertandingan...")
+		Minta:FireServer("duel", per)
+	end
+	tDuel = tombol("Duel lawan bot", 1, function()
+		mintaDuel(1)
+	end)
+	tDuel2 = tombol("2 lawan 2", 2, function()
+		mintaDuel(2)
+	end)
+	local tPulang = tombol("Kembali latihan", 1, function()
+		baris.Visible = false
+		Minta:FireServer("latihan")
+	end)
+	tPulang.Visible = false
+	local tArena = tombol("Arena", 3, function()
 		if medan then
 			local i = table.find(Medan.DAFTAR, medan.nama) or 0
 			Minta:FireServer("arena", Medan.DAFTAR[i % #Medan.DAFTAR + 1])
@@ -362,15 +395,16 @@ do
 	Aksi.ruang = function(k)
 		gantiRuang(k)
 		tArena.Text = "Arena: " .. Medan.NAMA[k.n]
+		tArena.Visible, tDuel.Visible, tDuel2.Visible, tPulang.Visible = k.latihan, k.latihan, k.latihan, not k.latihan
 	end
-	tombol("Siang", 2, function(t)
+	tombol("Siang", 4, function(t)
 		malam = 1 - malam
 		t.Text = if malam == 1 then "Malam" else "Siang"
 		-- hanya di HP ini, untuk melihat skill dan arena di dua cahaya
 		pentas:aturJam(if malam == 1 then 20 else 14)
 		kit:aturMalam(malam)
 	end)
-	tombol("Getar: ya", 3, function(t)
+	tombol("Getar: ya", 5, function(t)
 		kit.bolehGetar = not kit.bolehGetar
 		t.Text = if kit.bolehGetar then "Getar: ya" else "Getar: tidak"
 	end)
@@ -390,13 +424,13 @@ do
 	isi.Activated:Connect(function()
 		isi.Visible = false
 	end)
-	tombol("Mantra: gambar", 4, function(t)
+	tombol("Mantra: gambar", 6, function(t)
 		local ya = not lukis.aktif
 		pakaiGambar(ya)
 		t.Text = if ya then "Mantra: gambar" else "Mantra: tombol"
 		isi.Text = if ya then CARA.gambar else CARA.tombol
 	end)
-	tombol("Cara main", 5, function()
+	tombol("Cara main", 7, function()
 		baris.Visible = false
 		isi.Visible = not isi.Visible
 	end)
@@ -465,6 +499,8 @@ RunService:BindToRenderStep("SkillGambar", Enum.RenderPriority.Camera.Value + 2,
 		end
 	end
 	papan:gambar(kini, tertera, saya)
+	lagaPapan:gambar(waktu())
+	laju.boleh = lagaPapan:boleh()
 	pentas:gambar(semuaLetak, waktu())
 	kendali:gambar()
 	lukis:gambar()

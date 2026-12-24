@@ -389,6 +389,32 @@ function metode.WorldToScreenPoint(d, p)
 	local f = 393 / 2 / math.tan(math.rad(70) / 2)
 	return V3.new(873 / 2 + q.X / math.max(0.01, math.abs(q.Z)) * f, 393 / 2 - q.Y / math.max(0.01, math.abs(q.Z)) * f, -q.Z), true
 end
+-- tokoh buatan server
+function metode.Move(d, arah, kamera)
+	assert(d.ClassName == "Humanoid" and kamera == false)
+	rawget(d, "__r").nilai.MoveDirection = arah
+end
+function metode.SetNetworkOwner(d, player)
+	assert(rawget(d, "__r").bagian and player == nil and d.Parent and d.Parent.Parent, "SetNetworkOwner: badannya harus sudah di Workspace")
+end
+function metode.GetAppliedDescription(d)
+	assert(d.ClassName == "Humanoid")
+	return baru("HumanoidDescription")
+end
+T.animasi = {}
+function metode.LoadAnimation(d, a)
+	assert(d.ClassName == "Animator" and a.ClassName == "Animation" and string.match(a.AnimationId, "^rbxassetid://%d+$"))
+	local id = a.AnimationId
+	local t = { Priority = nil, Looped = nil }
+	function t:Play()
+		T.animasi[id] = (T.animasi[id] or 0) + 1
+	end
+	function t:Stop() end
+	function t:AdjustSpeed(n)
+		assert(n == n and n >= 0)
+	end
+	return t
+end
 function metode.TakeDamage(d, n)
 	d.Health = math.max(0, d.Health - n)
 end

@@ -72,6 +72,7 @@ function Muat.baru(akar, tambahan)
 			for _, k in { "Vector3", "Vector2", "CFrame", "Color3", "Enum", "UDim", "UDim2", "NumberSequence", "NumberSequenceKeypoint", "ColorSequence", "ColorSequenceKeypoint", "NumberRange", "Instance" } do
 				env[k] = roblox[k]
 			end
+			env.Random = require("./acak")
 			env.typeof = roblox.typeof or typeof
 			for k, v in tambahan and tambahan.env or {} do
 				env[k] = v

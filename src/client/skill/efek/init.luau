@@ -98,16 +98,13 @@ function Efek.lahir(self: any, k: any, kini: number): any?
 	return e
 end
 
--- Tarikan tornado lawan terdekat pada badan di titik p: ke dalam sambil ikut berputar, sama dengan tarikan boneka di server
+-- Tarikan tornado lawan pada badan di titik p
 function Efek.tarikan(self: any, p: Vector3, saya: number, kini: number): Vector3?
 	for _, e in self.urut do
 		if e.bentuk == "tornado" and e.pemilik ~= saya then
-			local q = self:letak(e, kini)
-			local ke = V(q.X - p.X, 0, q.Z - p.Z)
-			local d = ke.Magnitude
-			if d > 0.5 and d < e.angka.r + 2 then
-				local u = ke / d
-				return u * (if d > e.angka.r * 0.35 then 11 else 0) + V(-u.Z, 0, u.X) * 8
+			local tarik = Lintas.tarik(self:letak(e, kini), e.angka.r, p)
+			if tarik then
+				return tarik
 			end
 		end
 	end

@@ -12,7 +12,7 @@ Medan.NAMA = { hutan = "Hutan", es = "Es", gurun = "Gurun" } :: { [string]: stri
 export type Boneka = { id: number, jenis: string, x: number, z: number, darah: number, skala: number, hadap: number, jalan: { number }? }
 
 -- Boneka latihan, stud dari tengah arena. jenis: kecil, besar, jalan (bolak-balik), penembak
--- Nomornya di bawah -100 supaya tidak pernah sama dengan pemain (positif) atau bot (-1, -2, ...)
+-- Nomornya di bawah -100 supaya tidak pernah sama dengan pemain (positif) atau bot (-1000 ke bawah)
 Medan.BONEKA = {
 	{ id = -101, jenis = "kecil", x = -17, z = 24, darah = 18, skala = 1, hadap = 180 },
 	{ id = -102, jenis = "kecil", x = -7, z = 19, darah = 18, skala = 1, hadap = 180 },

@@ -130,11 +130,7 @@ local tubuh = T.baru("Folder")
 tubuh.Name = "Tubuh"
 local SENDI = { "LowerTorso", "UpperTorso", "Head", "RightUpperArm", "RightLowerArm", "RightHand", "LeftUpperArm", "LeftLowerArm", "LeftHand", "RightUpperLeg", "RightLowerLeg", "RightFoot", "LeftUpperLeg", "LeftLowerLeg", "LeftFoot" }
 
-function U.pemain(id, nama, p, sendiBaru)
-	local player = T.baru("Player")
-	local r = rawget(player, "__r")
-	player.Name = nama
-	r.nilai.UserId, r.nilai.DisplayName = id, nama
+local function tokoh(nama, p, sendiBaru)
 	local c = T.baru("Model")
 	c.Name = nama
 	local akar = T.baru("Part")
@@ -161,6 +157,14 @@ function U.pemain(id, nama, p, sendiBaru)
 			j.Parent = b
 		end
 	end
+	return c
+end
+function U.pemain(id, nama, p, sendiBaru)
+	local player = T.baru("Player")
+	local r = rawget(player, "__r")
+	player.Name = nama
+	r.nilai.UserId, r.nilai.DisplayName = id, nama
+	local c = tokoh(nama, p, sendiBaru)
 	c.Parent = tubuh
 	r.nilai.Character = c
 	local gui = T.baru("PlayerGui")
@@ -185,6 +189,14 @@ local function layananPemain(saya)
 		elseif k == "GetPlayers" then
 			return function()
 				return table.clone(semua)
+			end
+		elseif k == "CreateHumanoidModelFromDescriptionAsync" then
+			return function(_, d, jenis)
+				assert(saya == nil and d.ClassName == "HumanoidDescription" and jenis == roblox.Enum.HumanoidRigType.R15)
+				T.task.wait(0.4)
+				U.gagalBot = (U.gagalBot or 0) - 1
+				assert(U.gagalBot < 0, "tokoh gagal dimuat")
+				return tokoh("Bot", V(0, 0, 0), true)
 			end
 		end
 		return Players[k]
@@ -243,7 +255,14 @@ local function mesin(saya, tambahan)
 			os = setmetatable({ clock = function()
 				return T.jam.t
 			end }, { __index = os }),
-			Instance = { new = T.baru },
+			Instance = { new = function(kelas, induk)
+				local x = T.baru(kelas)
+				if induk then
+					x.Parent = induk
+				end
+				return x
+			end },
+			Random = require("./acak"),
 			typeof = function(v)
 				return if getmetatable(v) == T.META then "Instance" else (roblox.typeof or typeof)(v)
 			end,
@@ -297,6 +316,39 @@ function U.mulaiHP(player)
 	return m
 end
 
+-- yang dibuat atau dibongkar server di tengah jalan terlihat juga di tiap HP
+local function samakan()
+	for _, m in U.hp do
+		local ada = {}
+		for _, x in U.server.ws:GetChildren() do
+			ada[x.Name] = true
+			if string.match(x.Name, "^Ruang") and not m.ws:FindFirstChild(x.Name) then
+				x:Clone().Parent = m.ws
+			elseif x.Name == "SkillBot" and not m.ws:FindFirstChild("SkillBot") then
+				local w = T.baru("Folder")
+				w.Name = "SkillBot"
+				rawget(w, "__r").anak = rawget(x, "__r").anak
+				w.Parent = m.ws
+			end
+		end
+		for _, x in m.ws:GetChildren() do
+			if string.match(x.Name, "^Ruang") and not ada[x.Name] then
+				x:Destroy()
+			end
+		end
+	end
+end
+local function gerakBot(dt)
+	local w = U.server.ws:FindFirstChild("SkillBot")
+	for _, c in w and w:GetChildren() or {} do
+		local akar, h = c:FindFirstChild("HumanoidRootPart"), c:FindFirstChildOfClass("Humanoid")
+		local v = akar:FindFirstChild("LinearVelocity")
+		local g = if v and v.Enabled then V(v.PlaneVelocity.X, 0, v.PlaneVelocity.Y) else (h.MoveDirection or V(0, 0, 0)) * h.WalkSpeed
+		akar.AssemblyLinearVelocity = g
+		akar.CFrame += g * dt
+	end
+end
+
 -- satu bingkai 1/60 detik: fisika seadanya, server, lalu tiap HP
 function U.maju(detik)
 	for _ = 1, math.max(1, math.floor(detik * 60 + 0.5)) do
@@ -311,7 +363,9 @@ function U.maju(detik)
 			end
 			m.rs.PreSimulation:api(dt)
 		end
+		gerakBot(dt)
 		U.server.rs.Heartbeat:api(dt)
+		samakan()
 		for player, m in U.hp do
 			for _, f in m.gambar do
 				T.sebagai(player, f, dt)

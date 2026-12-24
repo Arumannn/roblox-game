@@ -55,6 +55,16 @@ function Ruang.keluar(self: any, id: number, kini: number)
 	self.dunia:kirim({ j = "pergi", s = id })
 end
 
+-- Darah penuh, isi ulang kosong, dan tidak sedang meracik: untuk awal ronde
+function Ruang.segarkan(self: any, id: number)
+	self:batal(id)
+	local a, s = self.anggota[id], self.dunia:cari(id)
+	if a and s then
+		a.cast = Cast.baru()
+		self.dunia:segar(s)
+	end
+end
+
 function Ruang.batal(self: any, id: number)
 	local a = self.anggota[id]
 	if a and a.cast.racik then
@@ -99,6 +109,9 @@ function Ruang.langkah(self: any, dt: number, kini: number)
 		dunia.pemain[id] = a.letak
 		if not a.letak then
 			continue
+		end
+		if a.bot then
+			a.bot:langkah(self, kini)
 		end
 		if a.cast.racik and not dunia:bisaMeracik(id, kini) then
 			self:batal(id) -- beku atau tumbang memutus racikan

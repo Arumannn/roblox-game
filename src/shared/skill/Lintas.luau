@@ -72,4 +72,15 @@ function Lintas.ruas(bentuk: string, angka: any, p: Vector3, arah: Vector3): Rua
 	return { p.X, p.Z, p.X, p.Z, angka.r or 1 }
 end
 
+-- Tarikan tornado di q (jari-jari r) pada badan di p: ke dalam sambil ikut berputar, sama dengan tarikan boneka di server
+function Lintas.tarik(q: Vector3, r: number, p: Vector3): Vector3?
+	local ke = Vector3.new(q.X - p.X, 0, q.Z - p.Z)
+	local d = ke.Magnitude
+	if d <= 0.5 or d >= r + 2 then
+		return nil
+	end
+	local u = ke / d
+	return u * (if d > r * 0.35 then 11 else 0) + Vector3.new(-u.Z, 0, u.X) * 8
+end
+
 return Lintas

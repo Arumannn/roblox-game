@@ -13,6 +13,9 @@ local Nomor = require(bersama:WaitForChild("Nomor")) :: any
 local Arena = require(ReplicatedStorage:WaitForChild("Arena")) :: any
 local Ruang = require(script.Ruang) :: any
 local Periksa = require(script.Periksa) :: any
+local Laga = require(script.Laga) :: any
+local Bot = require(script.Bot) :: any
+local BotBadan = require(script.BotBadan) :: any
 
 local LANGKAH = 1 / 30
 local PERIKSA_BATAS = 0.25 -- detik antar pemeriksaan pemain keluar arena
@@ -54,7 +57,8 @@ local function muatArena(nama: string)
 end
 
 -- ---------- ruang ----------
-type Isi = { ruang: any, fisik: Model, pemain: { [Player]: boolean } }
+-- letak = tempat mulai tiap petarung; bot = badan bot menurut nomornya; setuju = yang sudah menekan main lagi
+type Isi = { ruang: any, fisik: Model, pemain: { [Player]: boolean }, letak: { [number]: CFrame }, bot: { [number]: any }, setuju: { [Player]: boolean } }
 local semua: { [number]: Isi } = {}
 local latihan: { [string]: number } = {} -- nama arena -> nomor ruang latihannya
 
@@ -82,8 +86,20 @@ local function buatRuang(nama: string, untukLatihan: boolean): number
 		part.Parent = fisik
 	end
 	fisik.Parent = Workspace
-	semua[n] = { ruang = ruang, fisik = fisik, pemain = {} }
+	semua[n] = { ruang = ruang, fisik = fisik, pemain = {}, letak = {}, bot = {}, setuju = {} }
 	return n
+end
+
+-- Ruang pertandingan yang sudah kosong dibongkar; ruang latihan tetap
+local function rapikan(n: number)
+	local isi = semua[n]
+	if isi and not isi.ruang.latihan and not next(isi.pemain) then
+		for _, b in isi.bot do
+			b:buang()
+		end
+		isi.fisik:Destroy()
+		semua[n] = nil
+	end
 end
 
 local function ruangLatihan(nama: string): number
@@ -98,7 +114,7 @@ local function kirim(isi: Isi, kabar: { any })
 end
 
 -- ---------- pemain ----------
-type Pemain = { n: number?, siap: boolean }
+type Pemain = { n: number?, siap: boolean, sibuk: boolean? } -- sibuk = pertandingannya sedang disiapkan
 local pemain: { [Player]: Pemain } = {}
 local batasMinta = Periksa.pembatas(8, 8)
 local batasBidik = Periksa.pembatas(20, 20)
@@ -128,12 +144,18 @@ local function pindah(player: Player, n: number, tim: string, cf: CFrame)
 	local lama = d.n and semua[d.n]
 	if lama then
 		lama.pemain[player] = nil
+		lama.setuju[player] = nil
+		if lama.ruang.laga then
+			lama.ruang.laga:keluar(player.UserId, kini())
+		end
 		lama.ruang:keluar(player.UserId, kini())
+		rapikan(d.n :: number)
 	end
 	local isi = semua[n]
 	d.n = n
 	isi.ruang:masuk(player.UserId, tim)
 	isi.pemain[player] = true
+	isi.letak[player.UserId] = cf
 	taruh(player, cf)
 	if d.siap then
 		Kabar:FireClient(player, isi.ruang:potret())
@@ -156,7 +178,7 @@ local function masuk(player: Player)
 		local d = pemain[player]
 		local isi = d and d.n and semua[d.n]
 		if isi then
-			taruh(player, isi.ruang.medan.mulai("A", 1)[1])
+			taruh(player, isi.letak[player.UserId])
 		end
 	end
 	player.CharacterAdded:Connect(badanBaru)
@@ -185,9 +207,90 @@ Players.PlayerRemoving:Connect(function(player)
 	batasPindah.lupa(player)
 	if isi then
 		isi.pemain[player] = nil
+		isi.setuju[player] = nil
+		if isi.ruang.laga then
+			isi.ruang.laga:keluar(player.UserId, kini())
+		end
 		isi.ruang:keluar(player.UserId, kini())
+		rapikan(d.n :: number)
 	end
 end)
+
+-- ---------- pertandingan ----------
+local nomorBot = -1000
+local TIM = { "A", "B" }
+
+-- orang = pemain tiap tim; tempat yang kosong diisi bot sampai per orang. Menunggu selama tokoh bot dibuat.
+local function mulaiLaga(orang: { [string]: { Player } }, per: number, nama: string)
+	for _, tim in TIM do
+		for _, player in orang[tim] do
+			pemain[player].sibuk = true
+		end
+	end
+	local n = buatRuang(nama, false)
+	local isi = semua[n]
+	local ruang = isi.ruang
+	local badanBot: { [string]: { any } } = { A = {}, B = {} }
+	local utuh = true
+	for _, tim in TIM do
+		for i = #orang[tim] + 1, per do
+			nomorBot -= 1
+			local b = BotBadan.baru(nomorBot, orang.A[(i - 1) % #orang.A + 1])
+			if b then
+				isi.bot[b.id] = b
+				table.insert(badanBot[tim], b)
+			else
+				utuh = false
+			end
+		end
+	end
+	task.wait(0.5) -- lantai ruangnya sampai dulu di HP
+
+	local sisi, namaPetarung, adaOrang = { A = {}, B = {} } :: { [string]: { number } }, {}, false
+	for _, tim in TIM do
+		local tempat = ruang.medan.mulai(tim, per)
+		for i, b in badanBot[tim] do
+			local cf = tempat[#tempat - i + 1]
+			isi.letak[b.id] = cf
+			b:taruh(cf)
+			local a = ruang:masuk(b.id, tim)
+			a.bot = Bot.baru(b.id, -b.id)
+			table.insert(sisi[tim], b.id)
+			namaPetarung[b.id] = if per > 1 then `Bot {i}` else "Bot"
+		end
+	end
+	for _, tim in TIM do
+		local tempat = ruang.medan.mulai(tim, per)
+		for i, player in orang[tim] do
+			local d = pemain[player]
+			if d then
+				d.sibuk = nil
+				if utuh then
+					pindah(player, n, tim, tempat[i])
+					table.insert(sisi[tim], 1, player.UserId)
+					namaPetarung[player.UserId] = player.DisplayName
+					adaOrang = true
+				else
+					Kabar:FireClient(player, { { j = "gagal" } })
+				end
+			end
+		end
+	end
+	if not adaOrang then
+		rapikan(n)
+		return
+	end
+	Laga.baru(ruang, sisi, namaPetarung, function()
+		table.clear(isi.setuju)
+		for _, b in isi.bot do
+			b:taruh(isi.letak[b.id])
+		end
+		for player in isi.pemain do
+			taruh(player, isi.letak[player.UserId])
+			Kabar:FireClient(player, { { j = "kembali" } })
+		end
+	end, kini())
+end
 
 -- ---------- permintaan dari HP ----------
 local Perintah: { [string]: (Player, any, any, any, any) -> () } = {}
@@ -221,9 +324,41 @@ function Perintah.gambar(player, d)
 end
 
 function Perintah.arena(player, d, nama)
-	if type(nama) == "string" and table.find(Medan.DAFTAR, nama) and semua[d.n].ruang.latihan and batasPindah.boleh(player, kini()) then
+	if type(nama) == "string" and table.find(Medan.DAFTAR, nama) and semua[d.n].ruang.latihan and not d.sibuk and batasPindah.boleh(player, kini()) then
 		keLatihan(player, nama)
 	end
+end
+
+-- bertanding melawan bot di arena yang sedang dipakai latihan
+function Perintah.duel(player, d, per)
+	local ruang = semua[d.n].ruang
+	if (per == 1 or per == 2) and ruang.latihan and not d.sibuk and batasPindah.boleh(player, kini()) then
+		mulaiLaga({ A = { player }, B = {} }, per, ruang.nama)
+	end
+end
+
+function Perintah.latihan(player, d)
+	local ruang = semua[d.n].ruang
+	if not ruang.latihan then
+		keLatihan(player, ruang.nama)
+	end
+end
+
+-- main lagi begitu semua pemain di ruang ini mau
+function Perintah.lagi(player, d)
+	local isi = semua[d.n]
+	local laga = isi.ruang.laga
+	if not laga or laga.fase ~= "selesai" or #laga.sisi.A == 0 or #laga.sisi.B == 0 then
+		return
+	end
+	isi.setuju[player] = true
+	for lain in isi.pemain do
+		if not isi.setuju[lain] then
+			Kabar:FireClient(player, { { j = "tunggu" } })
+			return
+		end
+	end
+	laga:ulang(kini())
 end
 
 Minta.OnServerEvent:Connect(function(player: Player, perintah: any, a: any, b: any, c: any)
@@ -281,7 +416,14 @@ RunService.Heartbeat:Connect(function(dt: number)
 				a.letak = if akar then akar.Position else nil
 				a.hadap = if akar then akar.CFrame.LookVector else nil
 			end
+			for id, b in isi.bot do
+				local a = isi.ruang.anggota[id]
+				a.letak, a.hadap = b.akar.Position, b.akar.CFrame.LookVector
+			end
 			isi.ruang:langkah(LANGKAH, t - sisa)
+			for _, b in isi.bot do
+				b:langkah(isi.ruang, t - sisa)
+			end
 			if giliran % 2 == 0 then
 				local goyang = isi.ruang:goyang()
 				if #goyang > 0 then
