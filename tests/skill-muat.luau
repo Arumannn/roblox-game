@@ -46,7 +46,7 @@ end
 
 function Muat.baru(akar, tambahan)
 	local RS = simpul("ReplicatedStorage")
-	for nama, folder in { Hutan = "src/shared/hutan", Skill = "src/shared/skill" } do
+	for nama, folder in { Arena = "src/shared/arena", Hutan = "src/shared/hutan", Skill = "src/shared/skill" } do
 		local a = simpul(nama, RS, `{akar}/{folder}/init.luau`)
 		RS.__anak[nama] = a
 		isi(a, `{akar}/{folder}`)

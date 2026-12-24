@@ -13,26 +13,16 @@ function Panggung.baru(akar, pilihan)
 	local M = Muat.baru(akar)
 	local S = M.RS.Skill
 	local P = setmetatable({ M = M, t = 1000, urutan = 0, pemain = {}, semua = {} }, Panggung)
-	P.Data, P.Racik, P.Arena, P.Isi = M.butuh(S.Data), M.butuh(S.Racik), M.butuh(S.Arena), M.butuh(S.Isi)
+	P.Data, P.Racik, P.Medan, P.Isi = M.butuh(S.Data), M.butuh(S.Racik), M.butuh(S.Medan), M.butuh(S.Isi)
 	P.Cast, P.Dunia, P.Periksa = M.butuh(M.server.Cast), M.butuh(M.server.Dunia), M.butuh(M.server.Periksa)
 	P.Pose, P.Gaya, P.Partikel = M.butuh(M.client.Pose), M.butuh(M.client.Gaya), M.butuh(M.client.Partikel)
 	P.irama = M.butuh(M.client.Irama).baru()
 	P.tampil = P.t -- waktu gambar, ikut berhenti sekejap saat hantaman
-	P.dunia = P.Dunia.baru(P.Arena.tinggi, P.Arena.penghalang())
-	for _, b in P.Arena.BONEKA do
-		local p = P.Arena.dunia(b.x, b.z)
-		local j
-		if b.jalan then
-			local a, z = P.Arena.dunia(b.jalan[1], b.jalan[2]), P.Arena.dunia(b.jalan[3], b.jalan[4])
-			j = { a.X, a.Z, z.X, z.Z }
-		end
-		P.dunia:tambahSasaran({ id = b.id, jenis = b.jenis, x = p.X, z = p.Z, r = P.Arena.R_BONEKA * b.skala, tinggi = P.Arena.T_BONEKA * b.skala, darah = b.darah, jalan = j })
-	end
-	local u = P.Arena.dunia(P.Arena.UNGGUN.x, P.Arena.UNGGUN.z)
-	P.dunia:bendaDunia("api", u.X, u.Z, P.Arena.UNGGUN.r)
+	P.ruang = M.butuh(M.server.Ruang).baru(0, pilihan.arena or "hutan", pilihan.latihan ~= false)
+	P.dunia, P.medan = P.ruang.dunia, P.ruang.medan
 
 	-- alat gambar yang mencatat
-	local kit = { malam = pilihan.malam or 0, kini = P.t, tinggi = P.Arena.tinggi, gambar = {}, semprot = {}, pancar = {}, lampu = {}, suara = {}, guncang = {} }
+	local kit = { malam = pilihan.malam or 0, kini = P.t, tinggi = P.medan.tinggi, medan = P.medan, gambar = {}, semprot = {}, pancar = {}, lampu = {}, suara = {}, guncang = {} }
 	function kit:utuh(mesh, rupa, cf, skala, pudar)
 		local i = P.Isi[mesh]
 		if not i then
@@ -79,21 +69,21 @@ function Panggung.baru(akar, pilihan)
 		local q = P.pemain[id]
 		return q and q.cf
 	end)
-	P.boneka = M.butuh(M.client.Boneka).baru(kit)
+	P.boneka = M.butuh(M.client.Boneka).baru(kit, P.medan, pilihan.latihan ~= false)
 	P.Racikan = M.butuh(M.client.Racikan)
 	return P
 end
 
-function Panggung.tambahPemain(P, id, x, z, hadap)
-	local p = P.Arena.dunia(x, z) + V(0, 3, 0)
-	P.pemain[id] = { id = id, cf = CF.new(p) * CF.Angles(0, math.rad(hadap or 0), 0), cast = P.Cast.baru(), tuju = p + V(0, 0, -30), kecepatan = 0, langkah = 0 }
+function Panggung.tambahPemain(P, id, x, z, hadap, tim)
+	local p = P.medan.dunia(x, z) + V(0, 3, 0)
+	P.pemain[id] = { id = id, cf = CF.new(p) * CF.Angles(0, math.rad(hadap or 0), 0), cast = P.ruang:masuk(id, tim or "latihan").cast, tuju = p + V(0, 0, -30), kecepatan = 0, langkah = 0 }
 	return P.pemain[id]
 end
 
--- jalan ke titik (koordinat hutan) dengan laju tertentu
+-- jalan ke titik (koordinat arena) dengan laju tertentu
 function Panggung.ke(P, id, x, z, laju)
 	local q = P.pemain[id]
-	q.jalan = { P.Arena.dunia(x, z), laju or 16 }
+	q.jalan = { P.medan.dunia(x, z), laju or 16 }
 end
 
 function Panggung.tekan(P, id, elemen, peran, tuju)
@@ -101,38 +91,21 @@ function Panggung.tekan(P, id, elemen, peran, tuju)
 	if tuju then
 		q.tuju = tuju
 	end
-	local jadi, alasan = q.cast:tekan(elemen, peran, P.t)
-	if jadi then
-		local r = q.cast.racik
-		P.dunia:kirim({ j = "racik", p = id, k = r.skill, t = r.mulai, u = r.keluar })
-	end
-	return jadi, alasan
+	return P.ruang:tekan(id, elemen, peran, q.tuju, P.t)
 end
 
 -- pemain memilih elemen berikutnya untuk digambar
 function Panggung.tahan(P, id)
-	local q = P.pemain[id]
-	if q.cast:tahan(P.t) then
-		local r = q.cast.racik
-		P.dunia:kirim({ j = "racik", p = id, k = r.skill, t = r.mulai, u = r.keluar, lanjut = true })
-	end
+	P.ruang:tahan(id, P.t)
 end
 
 function Panggung.langkahServer(P, dt)
 	P.t += dt
 	for id, q in P.pemain do
-		P.dunia.pemain[id] = q.cf.Position
-		local h = q.cast:maju(P.t)
-		if h then
-			P.dunia:kirim({ j = "lepas", p = id, k = h.kode })
-			local r = q.cast.racik
-			if r then
-				P.dunia:kirim({ j = "racik", p = id, k = r.skill, t = r.mulai, u = r.keluar })
-			end
-			P.dunia:lepas(h, id, q.cf.Position, q.tuju, q.cf.LookVector, P.t)
-		end
+		local a = P.ruang.anggota[id]
+		a.letak, a.hadap, a.tuju = q.cf.Position, q.cf.LookVector, q.tuju
 	end
-	P.dunia:maju(dt, P.t)
+	P.ruang:langkah(dt, P.t)
 	local kabar = P.dunia:ambilKabar()
 	for _, s in P.dunia.sasaran do
 		P.boneka:geser(s.id, s.x, s.z)
@@ -170,9 +143,10 @@ function Panggung.terima(P, kabar)
 		elseif k.s then
 			P.boneka:kabar(k, P.tampil)
 			if k.j == "kena" and k.l > 0 then
+				local b = P.boneka.daftar[k.s]
 				P.luka = P.luka or {}
 				table.insert(P.luka, { P.t, k.s, k.l })
-				P.efek:kena(k.e, P.boneka:kepala(P.boneka.daftar[k.s]) - V(0, 3, 0), k.l)
+				P.efek:kena(k.e, if b then P.boneka:kepala(b) - V(0, 3, 0) else P.pemain[k.s].cf.Position, k.l)
 			end
 		end
 	end
@@ -182,7 +156,7 @@ end
 function Panggung.gerakPemain(P, dt)
 	for _, q in P.pemain do
 		local p = q.cf.Position
-		local tanah = P.Arena.tinggi(p.X, p.Z) + 3
+		local tanah = P.medan.tinggi(p.X, p.Z) + 3
 		local arah = q.cf.LookVector
 		q.kecepatan = 0
 		if q.terjang and P.t < q.terjang.sampai then
@@ -195,7 +169,7 @@ function Panggung.gerakPemain(P, dt)
 				arah = a
 			else
 				p += j.arah * (j.laju * dt)
-				local y = P.Arena.tinggi(p.X, p.Z) + 3
+				local y = P.medan.tinggi(p.X, p.Z) + 3
 				p = V(p.X, y + (if j.laju > 60 then 1.4 * math.sin(math.clamp((P.t - j.sejak) / (j.sampai - j.sejak), 0, 1) * math.pi) else 0), p.Z)
 				arah = j.arah
 			end
@@ -213,7 +187,7 @@ function Panggung.gerakPemain(P, dt)
 					arah = ke.Unit
 					q.kecepatan = q.jalan[2]
 				end
-				p = V(p.X, math.max(P.Arena.tinggi(p.X, p.Z) + 3, p.Y - 26 * dt), p.Z)
+				p = V(p.X, math.max(P.medan.tinggi(p.X, p.Z) + 3, p.Y - 26 * dt), p.Z)
 			end
 			if q.racik or (q.jurus and P.t - q.jurus.t0 < 0.5) then
 				local a = V(q.tuju.X - p.X, 0, q.tuju.Z - p.Z)

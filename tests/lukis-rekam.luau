@@ -28,12 +28,12 @@ local function spiral()
 	return p
 end
 local NASKAH = {
-	{ 0, "kata", "Pilih Api, lalu gambar garis" }, { 0.9, "pilih", "api" }, { 1.5, "lukis", jempol("garis", 71) }, { 0.6, "jalan", -10, 57 },
-	{ 4.6, "kata", "Bentuk yang sama di Es, jurusnya lain" }, { 5.2, "pilih", "es" }, { 5.8, "lukis", jempol("garis", 78) }, { 4.8, "jalan", 1, 55 },
-	{ 9.0, "kata", "Lingkaran di Api" }, { 9.3, "pilih", "api" }, { 9.9, "lukis", jempol("lingkaran", 75) }, { 9.6, "jalan", -6, 58 },
-	{ 14.0, "kata", "Lingkaran di Angin" }, { 14.3, "pilih", "angin" }, { 14.9, "lukis", jempol("lingkaran", 77) }, { 14.6, "jalan", -3, 57 },
+	{ 0, "kata", "Pilih Api, lalu gambar garis" }, { 0.9, "pilih", "api" }, { 1.5, "lukis", jempol("garis", 71) }, { 0.6, "jalan", -6, 45 },
+	{ 4.6, "kata", "Bentuk yang sama di Es, jurusnya lain" }, { 5.2, "pilih", "es" }, { 5.8, "lukis", jempol("garis", 78) }, { 4.8, "jalan", 5, 43 },
+	{ 9.0, "kata", "Lingkaran di Api" }, { 9.3, "pilih", "api" }, { 9.9, "lukis", jempol("lingkaran", 75) }, { 9.6, "jalan", -2, 46 },
+	{ 14.0, "kata", "Lingkaran di Angin" }, { 14.3, "pilih", "angin" }, { 14.9, "lukis", jempol("lingkaran", 77) }, { 14.6, "jalan", 1, 45 },
 	{ 20.6, "kata", "Gambarnya tidak jelas: tidak keluar, dan bentuk terdekatnya diperlihatkan" }, { 21.2, "lukis", spiral() },
-	{ 24.6, "kata", "Tembok Api berdiri dulu, lalu ditebas Slash Angin" }, { 25.0, "pilih", "api" }, { 25.5, "lukis", jempol("segitiga", 73) }, { 26.7, "pilih", "angin" }, { 27.2, "lukis", jempol("garis", 71) }, { 25.6, "jalan", -8, 58 },
+	{ 24.6, "kata", "Tembok Api berdiri dulu, lalu ditebas Slash Angin" }, { 25.0, "pilih", "api" }, { 25.5, "lukis", jempol("segitiga", 73) }, { 26.7, "pilih", "angin" }, { 27.2, "lukis", jempol("garis", 71) }, { 25.6, "jalan", -4, 46 },
 	{ 34.6, "kata", "Tiga elemen beruntun" }, { 35.0, "pilih", "api" }, { 35.4, "lukis", jempol("garis", 78) }, { 36.3, "pilih", "angin" }, { 36.7, "lukis", jempol("garis", 76) }, { 37.8, "pilih", "es" }, { 38.2, "lukis", jempol("zigzag", 80) },
 	{ 47.0, "tamat" },
 }
@@ -101,8 +101,8 @@ local function potret(x, pw, ph)
 end
 
 -- ---------- jalan bersama ----------
-local P = Rekam.panggung({ { 1, -4, 57, 0 } })
-local a = U.pemain(1, "Arman", P.pemain[1].cf.Position, false)
+local P = Rekam.panggung({ { 101, 0, 45, 0 } })
+local a = U.pemain(101, "Arman", P.pemain[101].cf.Position, false)
 U.mulaiServer()
 U.mulaiHP(a)
 U.maju(0.5)
@@ -134,7 +134,7 @@ while true do
 			U.pilih(a, k[3])
 			garis = { lepas = t + 0.12 }
 		elseif k[2] == "jalan" then
-			P:ke(1, k[3], k[4], 13)
+			P:ke(101, k[3], k[4], 13)
 		elseif k[2] == "lukis" then
 			input = U.T.baru("InputObject")
 			input.UserInputType, input.UserInputState = roblox.Enum.UserInputType.Touch, roblox.Enum.UserInputState.Begin
@@ -150,11 +150,11 @@ while true do
 		break
 	end
 	-- kamera ikut di belakang pemain, seperti di Roblox
-	local q = P.pemain[1].cf.Position
+	local q = P.pemain[101].cf.Position
 	P.pandang = if P.pandang then P.pandang:Lerp(q, 0.18) else q
 	local mata, lihat = P.pandang + V(0, 6.4, 13.5), P.pandang + V(0, 2.2, -8)
 	U.hp[a].ws.CurrentCamera.CFrame = CF.lookAt(mata, lihat)
-	a.Character:FindFirstChild("HumanoidRootPart").CFrame = P.pemain[1].cf
+	a.Character:FindFirstChild("HumanoidRootPart").CFrame = P.pemain[101].cf
 	for _ = 1, 2 do
 		if garis and garis.p then
 			-- jempol sungguhan butuh 0,5 sampai 0,9 detik per bentuk; di klip dibaca satu titik tiap bingkai kedua
@@ -175,9 +175,9 @@ while true do
 	end
 	for _, l in lapor do
 		if l[1] == "gambar" then
-			P:tahan(1)
+			P:tahan(101)
 		elseif l[1] == "tekan" then
-			P:tekan(1, Data.ELEMEN[l[2]], Data.PERAN[l[3]], l[4])
+			P:tekan(101, Data.ELEMEN[l[2]], Data.PERAN[l[3]], l[4])
 		end
 	end
 	table.clear(lapor)
@@ -192,7 +192,7 @@ while true do
 			end
 		end
 	end
-	local j = P.pemain[1]
+	local j = P.pemain[101]
 	f.ui = { isi = layar, kata = kata, jari = jari and { b1(jari.X), b1(jari.Y + ATAS) }, jalan = if j.kecepatan > 0 then { b2(j.jalan and (j.jalan[1].X - q.X) or 0), b2(j.jalan and (j.jalan[1].Z - q.Z) or 0) } else nil }
 	n += 1
 end

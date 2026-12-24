@@ -4,6 +4,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local Workspace = game:GetService("Workspace")
 local Racik = require(ReplicatedStorage:WaitForChild("Skill"):WaitForChild("Racik")) :: any
 local Pose = require(script.Parent.Pose) :: any
 
@@ -48,13 +49,24 @@ function Tokoh.ambil(self: any, id: number): any
 	return d
 end
 
+function Tokoh.kosong(self: any)
+	table.clear(self.isi)
+end
+
 function Tokoh.lupa(self: any, id: number)
 	self.isi[id] = nil
 end
 
 function Tokoh.badan(id: number): (Model?, BasePart?, Humanoid?)
-	local player = Players:GetPlayerByUserId(id)
-	local c = player and player.Character
+	local c: Model? = nil
+	if id < 0 then
+		-- bot bernomor negatif, badannya dibuat server
+		local wadah = Workspace:FindFirstChild("SkillBot")
+		c = (wadah and wadah:FindFirstChild(tostring(id))) :: Model?
+	else
+		local player = Players:GetPlayerByUserId(id)
+		c = if player then player.Character else nil
+	end
 	local akar = c and c:FindFirstChild("HumanoidRootPart")
 	local h = c and c:FindFirstChildOfClass("Humanoid")
 	if akar and akar:IsA("BasePart") and h then

@@ -9,7 +9,7 @@ Ingatan proyek: apa yang sudah berubah, kenapa, dan apa langkah berikutnya. Penj
 ## Lanjut dari sini
 
 1. **Tes arena boneka latihan dan mantra gambar di HP Arman.** Kodenya sudah ada, belum pernah jalan di Roblox. Yang harus dilihat: gambar dan nyala skill muncul, tepi api dan kabut di tanah, tombol enak ditekan, pose tokoh, suara, dan FPS saat combo besar.
-2. **Arena lebih luas**, sudah setengah jalan di cabang lokal `arena-luas-setengah` (salinannya di Duet, bukan di repo): jari-jari sekitar 80 stud, dengan batas supaya tidak keluar map. Jangkauan dan laju skill ikut disesuaikan, lawan jauh ditandai di pinggir layar.
+2. **Unggah dan lihat tiga arena di HP.** Yang harus dilihat: gambar arena muncul, FPS di tiap arena, rasa licin dan pasir, dan kilau batas.
 3. **Pertandingan.** 1 lawan 1 melawan bot (ronde, skor, main lagi), lalu 2 lawan 2 dengan bot mengisi tempat kosong, lalu pemain lawan pemain. Arenanya hutan, es, dan gurun.
 4. **Elemen berikutnya:** alam, air, tanah, petir. Bahannya `arsip/desain/skill/`.
 
@@ -30,6 +30,17 @@ Di bawah ini ditunda sampai game bertarungnya jadi:
 - Nama game.
 - Dua contoh video yang pernah ditawarkan dan belum dijawab: terbang dan black hole, serta tiga combo buatan Arman.
 
+## Arena fighting (25 Desember 2026)
+
+- Berubah: arah game jadi fighting dulu, 1 lawan 1 dan 2 lawan 2 (Arman, 02.54). Tiga arena jadi: hutan, es, gurun.
+- Berubah: arena diperluas dari radius 46 jadi 80 stud (Arman, 03.18), sekitar 10 detik jalan dari ujung ke ujung. Tiap arena punya dua panggung dengan landaian, dua undakan yang bisa dilompati, dan 8 tempat berlindung, semuanya setangkup untuk kedua tim. Lebarnya satu angka, `RADIUS` di `susun-arena.mjs`; ubah lalu bangun dan ekspor ulang.
+- Berubah: batas arena tertutup rapat, lantai sampai atap di 60 stud (Arman, 03.19). Dindingnya berkilau tipis hanya di dekat pemain.
+- Hutan: lantai batu berlumut, pohon induk dan gerbang di tepi. Es: danau beku licin di tengah, kastil, naga tidur, aurora saat malam. Gurun: lambang matahari, dua bidang pasir, piramida, kuil terkubur, ngarai.
+- Berkas: `assets/arena/`, `src/shared/arena/`, `scripts/susun-arena.py`, `tests/arena.luau`, dan sambungan di `default.project.json` serta alur "Kirim ke Roblox".
+- Kode lain cukup memakai `src/shared/arena/init.luau`: `muat`, `gambar`, `fisik`, `titikMulai`, `bidang`, `didalam`, `titikAman`, `kilauBatas`, `aturJam`, `gerakkan`.
+- Berat dari mata pemain, rata-rata dan terberat: hutan 104 dan 125 ribu segitiga, es 55 dan 77 ribu, gurun 55 dan 74 ribu. Belum dites di Roblox atau HP.
+- Lanjut: sambungkan ke sistem pertandingan (termasuk mengembalikan pemain yang keluar, di server), lalu unggah dan tes di HP setelah Arman setuju.
+
 ## Keadaan sekarang
 
 | Bagian | Keadaan | Sudah dites di Roblox? |
@@ -45,6 +56,7 @@ Di bawah ini ditunda sampai game bertarungnya jadi:
 | Pengubah model ke gaya halus | Setengah jadi, baru dicoba di hutan | Belum |
 | 353 model dasar, 41 isi khas | Jadi dalam gaya bersegi lama, harus dihaluskan | Belum |
 | 12 skill api, angin, es, combonya, dan arena boneka | Kode, aset, dan video simulasi jadi | Belum |
+| Skill di arena hutan, es, gurun | Kode, model, dan gambar simulasi jadi | Belum |
 | Mantra digambar dengan jari | Kode dan video simulasi jadi | Belum |
 | Skill alam, air, tanah, petir | Rancangan dan data jadi | Belum |
 | Dunia tanpa ujung, monster, PvP, alat, simpan data | Belum dimulai | Belum |
@@ -126,6 +138,16 @@ Kata-katanya ditulis seperti di chat. Jam dalam WIB.
 ```
 
 ## Riwayat
+
+### 25 Des 2026: skill disambungkan ke tiga arena luas
+- Berubah: latihan pindah dari lapangan hutan tes ke arena hutan, es, dan gurun berjari-jari 80 stud. Jangkauan, laju, dan luas skill dibesarkan; angka lukanya tetap. Danau es licin, pasir gurun berat, jurus dan terjangan berhenti di batas, dan server mengembalikan pemain yang keluar. Pemain sekarang punya darah 100 dan bisa kena luka, beku, lambat, terpental, dan tertarik tornado. Lawan di luar pandangan ditunjuk panah di tepi layar (dipakai saat duel). Tombol tes masuk satu Menu kecil.
+- Alasan: Arman minta arenanya diluaskan dan diberi batas supaya tidak keluar map.
+- Susunan baru: tiap arena yang dipakai punya `Ruang` sendiri di tempat yang jauh (z 3000, jarak 600 stud) dengan `Dunia` dan kabarnya sendiri, jadi beberapa pertandingan bisa berjalan bersamaan di satu server.
+- **Hutan tes FPS tidak dijalankan lagi**: skripnya dilepas dari `default.project.json`, kodenya tetap ada. Penunjuk FPS kecil ada di sebelah Menu.
+- Berkas: `src/shared/skill/Medan.luau`, `src/server/skill/Ruang.luau`, `init.server.luau`, `Dunia`, `src/client/skill/` (`Pentas`, `Laju`, `Petarung`, `Penanda`, `Papan`), `src/shared/arena/`, `assets/arena/`, `tests/skill-arena.luau`
+- Tes: 57 tes skill, 30 tes skill di arena, 26 tes gambar, dan 43 tes arena lulus di Lune. Gambar simulasi di ketiga arena sudah dilihat, siang dan malam. **Belum pernah jalan di Roblox**, termasuk unggahan arenanya.
+- Batasan: gerak badan (licin, lambat, beku) dijalankan HP masing-masing, jadi pemain curang bisa mengabaikannya; luka dan skill tetap diputuskan server.
+- Lanjut: duel 1 lawan 1 melawan bot.
 
 ### 25 Des 2026: Slash Api hanya lahir di arena
 - Berubah: skill yang berdiri di arena (tembok, lantai, tornado) tidak bisa lagi dicampur di tangan. Kalau digambar beruntun, yang pertama keluar secepatnya lalu yang kedua menyusul sendiri. Bentuk slash gabungan juga tidak pernah keluar dari tangan: Slash Angin + Bola Api di tangan jadi Bola Kobar. Yang tetap bisa di tangan: Bola Kobar, Bola Beku, Retak Suhu, tiga Terjang, dan Tornado Aurora dari tiga skill yang melesat.

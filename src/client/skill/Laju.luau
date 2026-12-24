@@ -1,19 +1,25 @@
 --!strict
--- Menggerakkan tokoh sendiri: menghadap bidikan saat meracik, melesat, meluncur, dan terbang.
+-- Menggerakkan tokoh sendiri: menghadap bidikan, melesat, terbang, meluncur di es, berat di pasir, dan akibat status dari lawan.
+-- Badan pemain digerakkan HP-nya sendiri, jadi semua ini jalan di sini; server menjaga batas arena dan lukanya.
 local Workspace = game:GetService("Workspace")
 
 local Laju = {}
 Laju.__index = Laju
 
+Laju.JALAN = 16
+local PASIR, LAMBAT = 11 / 16, 0.6
+local LICIN = 1.5 -- makin kecil makin lama berhenti di atas es
+local LONTAR = { laju = 46, naik = 24, lama = 0.32 }
+
 function Laju.baru(): any
-	return setmetatable({ akar = nil, dorong = nil, putar = nil, gerak = nil, hadap = nil }, Laju)
+	return setmetatable({ akar = nil, dorong = nil, putar = nil, gerak = nil, hadap = nil, luncur = nil, lalu = 0, boleh = true }, Laju)
 end
 
 local function siapkan(self: any, akar: BasePart)
 	if self.akar == akar then
 		return
 	end
-	self.akar = akar
+	self.akar, self.luncur, self.gerak = akar, nil, nil
 	local a = Instance.new("Attachment")
 	a.Name = "SkillLaju"
 	a.Parent = akar
@@ -40,25 +46,80 @@ function Laju.terjang(self: any, e: any, kini: number)
 	self.gerak = { arah = e.arah, laju = e.angka.laju, mulai = kini, sampai = kini + e.angka.lama, bebas = e.angka.bebas, api = e.hasil.kode == "api:gerak" }
 end
 
+-- Terpental oleh jurus lawan
+function Laju.lontar(self: any, arah: Vector3, kini: number)
+	local d = Vector3.new(arah.X, 0, arah.Z)
+	if d.Magnitude > 0.1 then
+		self.gerak = { arah = d.Unit, laju = LONTAR.laju, mulai = kini, sampai = kini + LONTAR.lama, naik = LONTAR.naik, terpaksa = true }
+	end
+end
+
+-- Pindah ruang atau dikembalikan server: semua dorongan berhenti
+function Laju.henti(self: any)
+	self.gerak, self.luncur = nil, nil
+	if self.akar then
+		self.akar.AssemblyLinearVelocity = Vector3.zero
+	end
+end
+
 function Laju.menghadap(self: any, arah: Vector3?)
 	self.hadap = arah
 end
 
-function Laju.maju(self: any, akar: BasePart?, h: Humanoid?, kini: number)
+-- Lari dan tarikan dalam satu kecepatan mendatar. luncur = kecepatan tadi, atau nil kalau baru menginjak es.
+function Laju.hitungLuncur(luncur: Vector3, mau: Vector3, dt: number): Vector3
+	return luncur + (mau - luncur) * (1 - math.exp(-dt * LICIN))
+end
+
+-- keadaan: { medan, beku, lambat, licin, jatuh, tarik (Vector3 atau nil) }
+function Laju.maju(self: any, akar: BasePart?, h: Humanoid?, kini: number, keadaan: any)
+	local dt = math.clamp(kini - self.lalu, 0, 0.1)
+	self.lalu = kini
 	if not akar or not h or h.Health <= 0 then
 		self.gerak = nil
 		return
 	end
 	siapkan(self, akar)
+	local mati = keadaan.beku or keadaan.jatuh or not self.boleh
 	local g = self.gerak
-	if g and kini >= g.sampai then
+	if g and not g.terpaksa and mati then
+		g = nil
+	end
+	if g and not g.bebas then
+		-- terjangan berhenti di batas arena, bukan bergetar menekan dindingnya
+		local depan = akar.Position + Vector3.new(g.arah.X, 0, g.arah.Z).Unit * 2
+		local _, keluar = keadaan.medan.batasi(depan, 1.5)
+		if keluar then
+			g = nil
+		end
+	end
+	if self.gerak and (not g or kini >= g.sampai) then
 		self.gerak, g = nil, nil
 		-- berhenti tanpa terlempar jauh
 		akar.AssemblyLinearVelocity *= 0.35
 	end
-	self.dorong.Enabled = g ~= nil
-	local hadap = self.hadap
+
+	local diTanah = h.FloorMaterial ~= Enum.Material.Air
+	local bidang = if diTanah then keadaan.medan.bidang(akar.Position) else nil
+	local laju = if mati then 0 else Laju.JALAN * (if bidang == "pasir" then PASIR else 1) * (if keadaan.lambat then LAMBAT else 1)
+	if h.WalkSpeed ~= laju then
+		h.WalkSpeed = laju
+	end
+	if self.beku ~= mati then
+		self.beku = mati
+		h:SetStateEnabled(Enum.HumanoidStateType.Jumping, not mati)
+	end
+	if self.jatuh ~= (keadaan.jatuh == true) then
+		-- tumbang: badannya lemas, lalu berdiri lagi
+		self.jatuh = keadaan.jatuh == true
+		h.PlatformStand = self.jatuh
+	end
+
+	local licin = diTanah and (bidang == "licin" or keadaan.licin) and not keadaan.jatuh
+	local tarik: Vector3? = if keadaan.jatuh then nil else keadaan.tarik
+	local hadap = if mati then nil else self.hadap
 	if g then
+		self.luncur = nil
 		-- terbang mengatur tiga arah; terjang hanya mendatar, naik turunnya ikut tanah
 		self.dorong.VelocityConstraintMode = if g.bebas then Enum.VelocityConstraintMode.Vector else Enum.VelocityConstraintMode.Plane
 		if g.bebas then
@@ -73,17 +134,30 @@ function Laju.maju(self: any, akar: BasePart?, h: Humanoid?, kini: number)
 		else
 			local a = Vector3.new(g.arah.X, 0, g.arah.Z).Unit * g.laju
 			self.dorong.PlaneVelocity = Vector2.new(a.X, a.Z)
-			if g.api and not g.lompat then
+			if (g.api or g.naik) and not g.lompat then
 				g.lompat = true
-				akar.AssemblyLinearVelocity += Vector3.new(0, 34, 0)
+				akar.AssemblyLinearVelocity += Vector3.new(0, g.naik or 34, 0)
 			end
-			hadap = g.arah
+			if not g.terpaksa then
+				hadap = g.arah
+			end
 		end
+	elseif licin or tarik then
+		self.dorong.VelocityConstraintMode = Enum.VelocityConstraintMode.Plane
+		local v = akar.AssemblyLinearVelocity
+		local tadi = self.luncur or Vector3.new(v.X, 0, v.Z)
+		local mau = h.MoveDirection * laju * (if licin then 1.15 else 1) + (tarik or Vector3.zero)
+		self.luncur = if licin then Laju.hitungLuncur(tadi, mau, dt) else mau
+		self.dorong.PlaneVelocity = Vector2.new(self.luncur.X, self.luncur.Z)
+	else
+		self.luncur = nil
 	end
+	self.dorong.Enabled = g ~= nil or self.luncur ~= nil
+
 	local datar = hadap and Vector3.new(hadap.X, 0, hadap.Z)
 	local pakai = datar ~= nil and datar.Magnitude > 0.05
 	self.putar.Enabled = pakai
-	h.AutoRotate = not pakai
+	h.AutoRotate = not pakai and not mati
 	if pakai and datar then
 		self.putar.CFrame = CFrame.lookAt(Vector3.zero, datar)
 	end

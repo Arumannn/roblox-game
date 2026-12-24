@@ -374,6 +374,21 @@ function metode.Play(d)
 	assert(d.ClassName == "Sound")
 	T.bunyi = (T.bunyi or 0) + 1
 end
+function metode.PivotTo(d, cf)
+	assert(d.ClassName == "Model")
+	-- hanya badan pemain yang dipindah di sini, dan yang dibaca kodenya hanya akarnya
+	d:FindFirstChild("HumanoidRootPart").CFrame = cf
+	T.dikembalikan = (T.dikembalikan or 0) + 1
+end
+function metode.SetStateEnabled(d, keadaan, ya)
+	assert(d.ClassName == "Humanoid" and tostring(keadaan.EnumType) ~= nil and type(ya) == "boolean")
+end
+function metode.WorldToScreenPoint(d, p)
+	-- kamera sederhana: layar 873 x 393, sudut pandang tegak d.FieldOfView
+	local q = d.CFrame:PointToObjectSpace(p)
+	local f = 393 / 2 / math.tan(math.rad(70) / 2)
+	return V3.new(873 / 2 + q.X / math.max(0.01, math.abs(q.Z)) * f, 393 / 2 - q.Y / math.max(0.01, math.abs(q.Z)) * f, -q.Z), true
+end
 function metode.TakeDamage(d, n)
 	d.Health = math.max(0, d.Health - n)
 end

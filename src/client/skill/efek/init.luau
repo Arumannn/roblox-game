@@ -44,12 +44,13 @@ function Efek.letak(self: any, e: any, kini: number): Vector3
 		local cf = self.letakPemain(e.pemilik)
 		return if cf then cf.Position else e.letak
 	end
-	return Lintas.letak(e.bentuk, e.angka, e.asal, e.arah, kini - e.mulai, self.kit.tinggi)
+	return (Lintas.letak(e.bentuk, e.angka, e.asal, e.arah, kini - e.mulai, self.kit.medan))
 end
 
 function Efek.lahir(self: any, k: any, kini: number): any?
 	local hasil = Racik.dariKode(k.k)
-	if not hasil then
+	-- jurus yang sudah dikenal bisa datang lagi bersama potret ruang
+	if not hasil or self.jurus[k.id] then
 		return nil
 	end
 	local e = setmetatable({
@@ -95,6 +96,30 @@ function Efek.lahir(self: any, k: any, kini: number): any?
 	self.jurus[k.id] = e
 	table.insert(self.urut, e)
 	return e
+end
+
+-- Tarikan tornado lawan terdekat pada badan di titik p: ke dalam sambil ikut berputar, sama dengan tarikan boneka di server
+function Efek.tarikan(self: any, p: Vector3, saya: number, kini: number): Vector3?
+	for _, e in self.urut do
+		if e.bentuk == "tornado" and e.pemilik ~= saya then
+			local q = self:letak(e, kini)
+			local ke = V(q.X - p.X, 0, q.Z - p.Z)
+			local d = ke.Magnitude
+			if d > 0.5 and d < e.angka.r + 2 then
+				local u = ke / d
+				return u * (if d > e.angka.r * 0.35 then 11 else 0) + V(-u.Z, 0, u.X) * 8
+			end
+		end
+	end
+	return nil
+end
+
+-- Semua gambar jurus dibuang, dipakai saat pindah ruang
+function Efek.kosong(self: any)
+	for _, e in table.clone(self.urut) do
+		self:buang(e)
+	end
+	self.jurus, self.lalu, self.urut, self.sisa = {}, {}, {}, Sisa.baru()
 end
 
 function Efek.buang(self: any, e: any)

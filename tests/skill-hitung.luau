@@ -10,7 +10,7 @@ local DT = 1 / 30
 -- kunci: { { elemen, peran }, ... } ditekan berurutan dalam satu racikan
 function Hitung.jalan(akar, kunci)
 	local P = Panggung.baru(akar)
-	P:tambahPemain(1, -4, 56, 0)
+	P:tambahPemain(1, 0, 44, 0)
 	for _, s in P.dunia.sasaran do
 		s.tembak = math.huge
 	end
@@ -22,7 +22,7 @@ function Hitung.jalan(akar, kunci)
 	end
 	local h = { potongan = 0, segitiga = 0, partikel = 0, laju = 0, lampu = 0, pemancar = 0 }
 	local hidup = {}
-	local tuju = P.Arena.dunia(-4, 32) + P.pemain[1].cf.Position * 0
+	local tuju = P.medan.dunia(0, 20)
 	for i = 1, 30 * 9 do
 		local t = i * DT
 		for k, q in kunci do

@@ -1,5 +1,5 @@
 --!nocheck
--- Merekam adegan skill jadi data gambar untuk klip: lune run skill-rekam <keluar.json> [adegan]
+-- Merekam adegan skill jadi data gambar untuk klip: lune run skill-rekam <keluar.json> [adegan] [arena]
 local process = require("@lune/process")
 local Kamera = require("./skill-kamera")
 local Adegan = require("./skill-adegan")
@@ -10,7 +10,11 @@ for nomorAdegan, ad in Adegan do
 	if PILIH and not table.find(string.split(PILIH, ","), ad.id) then
 		continue
 	end
-	local P = Kamera.panggung(ad.pemain, { malam = ad.malam })
+	local pemain = {}
+	for i, p in ad.pemain do
+		pemain[i] = { p[1], p[2] + 4, p[3] - 12, p[4] } -- sama dengan G di skill-adegan
+	end
+	local P = Kamera.panggung(pemain, { malam = ad.malam, arena = process.args[3] })
 	local maks, tampil = 0, nil
 	for i = 1, math.floor(ad.lama * 30) do
 		local t = (i - 1) / 30

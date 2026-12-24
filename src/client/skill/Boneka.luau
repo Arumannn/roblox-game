@@ -2,28 +2,29 @@
 -- Boneka latihan di HP ini: gerak halus, goyang saat kena, status di badan, tumbang dan berdiri lagi.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local bersama = ReplicatedStorage:WaitForChild("Skill")
-local Arena = require(bersama:WaitForChild("Arena")) :: any
+local Medan = require(bersama:WaitForChild("Medan")) :: any
 local Hiasan = require(script.Parent.efek.Hiasan) :: any
+local Status = require(script.Parent.efek.Status) :: any
 local lunak, kenyal = Hiasan.lunak, Hiasan.kenyal
 
 local V = Vector3.new
 local PUTAR = CFrame.Angles
-local LAMA = { Terbakar = 3, Lambat = 1.5, Beku = 1.2, Licin = 1, Retak = 4 }
 
 local Boneka = {}
 Boneka.__index = Boneka
 
-function Boneka.baru(kit: any): any
+-- medan = arena yang sedang dipakai; ada = apakah ruangnya punya boneka (hanya latihan)
+function Boneka.baru(kit: any, medan: any, ada: boolean): any
 	local daftar = {}
-	for _, b in Arena.BONEKA do
-		local p = Arena.dunia(b.x, b.z)
+	for _, b in if ada then Medan.BONEKA else {} do
+		local p = medan.dunia(b.x, b.z)
 		daftar[b.id] = {
 			id = b.id, jenis = b.jenis, skala = b.skala, hadap = math.rad(b.hadap), darah = b.darah, maks = b.darah,
 			x = p.X, z = p.Z, tx = p.X, tz = p.Z, status = {} :: { [string]: number },
 			miring = Vector3.zero, laju = Vector3.zero, jatuh = nil, bangun = -9, arahJatuh = V(0, 0, -1), kejut = -9, tembak = -9,
 		}
 	end
-	return setmetatable({ kit = kit, daftar = daftar }, Boneka)
+	return setmetatable({ kit = kit, medan = medan, ada = ada, daftar = daftar }, Boneka)
 end
 
 function Boneka.geser(self: any, id: number, x: number, z: number)
@@ -40,11 +41,7 @@ function Boneka.kabar(self: any, k: any, kini: number)
 	end
 	if k.j == "kena" then
 		b.darah = k.h
-		for _, nama in k.st do
-			if LAMA[nama] then
-				b.status[nama] = math.max(b.status[nama] or 0, kini + LAMA[nama])
-			end
-		end
+		Status.beri(b, k.st, kini)
 		b.kejut = kini
 		-- dorongan pegas ke arah pukulan
 		b.laju += V(k.x, 0, k.z) * math.clamp(1.6 + k.l * 0.28, 1.6, 6) / b.skala
@@ -66,12 +63,6 @@ function Boneka.kabar(self: any, k: any, kini: number)
 	end
 end
 
-local function punya(b: any, nama: string, kini: number): boolean
-	local s = b.status[nama]
-	return s ~= nil and s > kini
-end
-Boneka.punya = punya
-
 function Boneka.kepala(self: any, b: any): Vector3
 	return V(b.x, self.kit.tinggi(b.x, b.z) + 6.6 * b.skala, b.z)
 end
@@ -82,7 +73,7 @@ function Boneka.gambar(self: any, kini: number, dt: number)
 		local ikut = 1 - math.exp(-dt * 14)
 		b.x += (b.tx - b.x) * ikut
 		b.z += (b.tz - b.z) * ikut
-		local beku = punya(b, "Beku", kini)
+		local beku = Status.punya(b, "Beku", kini)
 		-- pegas teredam: goyang lalu tegak lagi; saat beku diam total
 		if beku then
 			b.laju = Vector3.zero
@@ -124,46 +115,13 @@ function Boneka.gambar(self: any, kini: number, dt: number)
 		if b.jatuh then
 			continue
 		end
-		if punya(b, "Terbakar", kini) then
-			for i = 1, 3 do
-				local a = i * 2.094 + 0.5
-				local r = 0.8 * s
-				Hiasan.api(kit, tegak * CFrame.new(math.cos(a) * r, (1.3 + 0.8 * (i % 3)) * s, math.sin(a) * r), 2.3 * s, kini, i + b.id)
-			end
-			local kotak = tegak * CFrame.new(0, 2.6 * s, 0)
-			kit:sembur("boneka" .. b.id .. "api", "kobar", kotak, V(1.6, 2.6, 1.6) * s, 11, 0.41 * s)
-			kit:sembur("boneka" .. b.id .. "bara", "bara", kotak, V(1.6, 2.6, 1.6) * s, 8, 0.8)
-			kit:sembur("boneka" .. b.id .. "asap", "asap", kotak * CFrame.new(0, 2.4 * s, 0), V(1, 0.5, 1) * s, 2.5, 0.5)
-			Hiasan.alas(kit, "cahaya_api", dasar, 4 * s, 0, 0.7, 0.25)
-		end
-		if beku then
-			-- terkurung kristal
-			for i = 1, 6 do
-				local a = i * 1.047 + b.id
-				local r = 1.0 * s
-				kit:utuh("kristal", if i % 2 == 0 then "es_terang" else "es", cf * CFrame.new(math.cos(a) * r, -0.2, math.sin(a) * r) * PUTAR(-math.sin(a) * 0.10, a, math.cos(a) * 0.10), V(0.95, (1.45 + 0.35 * (i % 3)), 0.95) * s)
-			end
-			Hiasan.alas(kit, "beku", dasar, 3 * s, b.id, 1, 0.2)
-			kit:sembur("boneka" .. b.id .. "kabut", "kabut", cf * CFrame.new(0, 1.3, 0), V(3, 0.5, 3) * s, 5, 0.6)
-		elseif punya(b, "Lambat", kini) then
-			for i = 1, 5 do
-				local a = i * 1.257 + b.id
-				kit:utuh("kristal", if i % 2 == 0 then "es_terang" else "es", cf * CFrame.new(math.cos(a) * 1.15 * s, -0.15, math.sin(a) * 1.15 * s) * PUTAR(math.sin(a) * 0.4, a, -math.cos(a) * 0.4), V(0.5, 0.42 + 0.12 * (i % 3), 0.5) * s)
-			end
-			Hiasan.alas(kit, "beku", dasar, 2.3 * s, b.id, 0.8, 0.2)
-		end
-		if punya(b, "Retak", kini) then
-			-- garis retak putih menempel di depan dan belakang badan
-			for _, sisi in { -1, 1 } do
-				kit:utuh("retak", "putih", badan * CFrame.new(0, 2.9 * s, sisi * 0.86 * s) * PUTAR(1.571, 0, 0), V(0.95, 2.2, 1.25) * s)
-			end
-		end
-		if punya(b, "Licin", kini) then
-			Hiasan.alas(kit, "beku", dasar, 2 * s, b.id, 0.9, 0.2)
-		end
+		Status.gambar(kit, b, tegak, dasar, s, kini)
+	end
+	if not self.ada then
+		return
 	end
 	-- api unggun
-	local u = Arena.dunia(Arena.UNGGUN.x, Arena.UNGGUN.z)
+	local u = self.medan.dunia(Medan.UNGGUN.x, Medan.UNGGUN.z)
 	kit:utuh("kayubakar", "kayu", CFrame.new(u), V(1, 1, 1))
 	for i = 1, 4 do
 		local a = i * 1.571

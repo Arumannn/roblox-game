@@ -102,7 +102,7 @@ local TIGA: { [string]: any } = {
 	["angin+api+es"] = {
 		bentuk = "tornado",
 		angka = {
-			jarak = 60, laju = 8, lama = 6, r = 18, tinggi = 60, ledak = 18, luka = 0,
+			jarak = 80, laju = 10, lama = 6, r = 24, tinggi = 58, ledak = 24, luka = 0,
 			detak = { 0.95, 3, 6 }, akhir = 15,
 			status = { { "Tertarik", 0.6 }, { "Terbakar", 1, 0 } }, statusAkhir = { { "Beku", 1.2 } },
 		},
