@@ -24,7 +24,7 @@ Di bawah ini ditunda sampai game bertarungnya jadi:
 
 ## Menunggu Arman
 
-- Empat pertanyaan di akhir rancangan skill: jeda 1,2 detik, tembok lawan, jurus empat dan lima elemen, dan elemen awal pemain.
+- Angka skill (luka, isi ulang, jeda 1,2 detik) semuanya angka awal yang belum pernah dirasakan di HP.
 - Kode gerak makhluk: boleh masuk ke `main`?
 - Isi bertanda **[USULAN]** di README, terutama sarang monster, penjaga biome, dan waktu yang berjalan.
 - Nama game.
