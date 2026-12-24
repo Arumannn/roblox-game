@@ -1,5 +1,5 @@
 --!strict
--- Tulisan di dunia dan di layar: darah boneka, angka luka, nama combo.
+-- Tulisan di dunia dan di layar: darah boneka dan petarung, darah sendiri, angka luka, nama combo.
 local Players = game:GetService("Players")
 local Workspace = game:GetService("Workspace")
 
@@ -20,21 +20,28 @@ function Papan.buat(kelas: string, sifat: { [string]: any }, induk: Instance?): 
 end
 local buat = Papan.buat
 
-function Papan.baru(boneka: any): any
+-- papan darah kecil yang melayang; dipakai ulang untuk siapa saja yang sedang ada
+local function papanDarah(self: any, i: number): any
+	local a = buat("Attachment", {}, self.jangkar)
+	local p = buat("BillboardGui", { Size = UDim2.fromOffset(104, 32), AlwaysOnTop = false, MaxDistance = 170, LightInfluence = 0, Adornee = a, ResetOnSpawn = false }, self.gui.Parent)
+	local dasar = buat("Frame", { Size = UDim2.new(1, 0, 0, 8), Position = UDim2.fromOffset(0, 20), BackgroundColor3 = GELAP, BackgroundTransparency = 0.35, BorderSizePixel = 0 }, p)
+	buat("UICorner", { CornerRadius = UDim.new(1, 0) }, dasar)
+	local isi = buat("Frame", { Size = UDim2.fromScale(1, 1), BorderSizePixel = 0 }, dasar)
+	buat("UICorner", { CornerRadius = UDim.new(1, 0) }, isi)
+	local teks = buat("TextLabel", { Size = UDim2.new(1, 0, 0, 18), BackgroundTransparency = 1, TextColor3 = PUTIH, TextStrokeTransparency = 0.4, Font = Enum.Font.GothamBold, TextSize = 13, Text = "" }, p)
+	self.darah[i] = { a = a, p = p, isi = isi, teks = teks }
+	return self.darah[i]
+end
+
+local function warnaDarah(u: number): Color3
+	return if u > 0.5 then Color3.fromRGB(139, 227, 106) elseif u > 0.25 then Color3.fromRGB(255, 207, 74) else Color3.fromRGB(255, 106, 74)
+end
+
+function Papan.baru(): any
 	local layar = Players.LocalPlayer:WaitForChild("PlayerGui")
 	local gui = buat("ScreenGui", { Name = "SkillPapan", ResetOnSpawn = false, DisplayOrder = 6, ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets }, layar)
 	local jangkar = buat("Part", { Name = "SkillPapan", Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, Transparency = 1, Size = Vector3.one, CFrame = CFrame.identity }, Workspace)
-	local self = setmetatable({ boneka = boneka, darah = {}, angka = {}, giliran = 0, gui = gui, nama = nil, namaSejak = -9 }, Papan)
-	for id, b in boneka.daftar do
-		local a = buat("Attachment", {}, jangkar)
-		local p = buat("BillboardGui", { Size = UDim2.fromOffset(92, 30), AlwaysOnTop = false, MaxDistance = 110, LightInfluence = 0, Adornee = a, ResetOnSpawn = false }, layar)
-		local dasar = buat("Frame", { Size = UDim2.new(1, 0, 0, 8), Position = UDim2.fromOffset(0, 18), BackgroundColor3 = GELAP, BackgroundTransparency = 0.35, BorderSizePixel = 0 }, p)
-		buat("UICorner", { CornerRadius = UDim.new(1, 0) }, dasar)
-		local isi = buat("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(139, 227, 106), BorderSizePixel = 0 }, dasar)
-		buat("UICorner", { CornerRadius = UDim.new(1, 0) }, isi)
-		local teks = buat("TextLabel", { Size = UDim2.new(1, 0, 0, 16), BackgroundTransparency = 1, TextColor3 = PUTIH, TextStrokeTransparency = 0.4, Font = Enum.Font.GothamBold, TextSize = 13, Text = "" }, p)
-		self.darah[id] = { a = a, p = p, isi = isi, teks = teks, b = b }
-	end
+	local self = setmetatable({ jangkar = jangkar, darah = {}, angka = {}, giliran = 0, gui = gui, nama = nil, namaSejak = -9 }, Papan)
 	for i = 1, ANGKA do
 		local a = buat("Attachment", {}, jangkar)
 		local p = buat("BillboardGui", { Size = UDim2.fromOffset(120, 44), AlwaysOnTop = true, MaxDistance = 140, LightInfluence = 0, Adornee = a, Enabled = false, ResetOnSpawn = false }, layar)
@@ -42,16 +49,23 @@ function Papan.baru(boneka: any): any
 		self.angka[i] = { a = a, p = p, t = t, sejak = -9 }
 	end
 	-- alas gelap di belakang nama combo, supaya tetap terbaca di atas cahaya jurus yang terang
-	self.alasNama = buat("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 108), Size = UDim2.fromOffset(380, 70), BackgroundColor3 = GELAP, BackgroundTransparency = 1, BorderSizePixel = 0 }, gui)
+	self.alasNama = buat("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 34), Size = UDim2.fromOffset(380, 70), BackgroundColor3 = GELAP, BackgroundTransparency = 1, BorderSizePixel = 0 }, gui)
 	buat("UICorner", { CornerRadius = UDim.new(0, 14) }, self.alasNama)
 	self.nama = buat("TextLabel", {
-		AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 112), Size = UDim2.fromOffset(420, 46), BackgroundTransparency = 1,
+		AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 38), Size = UDim2.fromOffset(420, 46), BackgroundTransparency = 1,
 		Font = Enum.Font.GothamBlack, TextSize = 34, TextColor3 = EMAS, TextStrokeTransparency = 0.25, Text = "", TextTransparency = 1,
 	}, gui)
 	self.oleh = buat("TextLabel", {
-		AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 152), Size = UDim2.fromOffset(420, 20), BackgroundTransparency = 1,
+		AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 78), Size = UDim2.fromOffset(420, 20), BackgroundTransparency = 1,
 		Font = Enum.Font.GothamMedium, TextSize = 15, TextColor3 = PUTIH, TextStrokeTransparency = 0.4, Text = "", TextTransparency = 1,
 	}, gui)
+	-- darah sendiri di bawah tengah layar
+	local dasar = buat("Frame", { Name = "DarahSendiri", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -12), Size = UDim2.fromOffset(220, 18), BackgroundColor3 = GELAP, BackgroundTransparency = 0.25, BorderSizePixel = 0, Visible = false }, gui)
+	buat("UICorner", { CornerRadius = UDim.new(1, 0) }, dasar)
+	local isi = buat("Frame", { Size = UDim2.fromScale(1, 1), BorderSizePixel = 0 }, dasar)
+	buat("UICorner", { CornerRadius = UDim.new(1, 0) }, isi)
+	local teks = buat("TextLabel", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Font = Enum.Font.GothamBold, TextSize = 13, TextColor3 = PUTIH, TextStrokeTransparency = 0.3, Text = "", ZIndex = 2 }, dasar)
+	self.sendiri = { dasar = dasar, isi = isi, teks = teks }
 	return self
 end
 
@@ -69,30 +83,46 @@ function Papan.combo(self: any, nama: string, oleh: string, kini: number)
 	self.nama.Text, self.oleh.Text, self.namaSejak = nama, oleh, kini
 end
 
-function Papan.gambar(self: any, kini: number)
-	for _, d in self.darah do
-		local b = d.b
-		d.a.WorldPosition = self.boneka:kepala(b)
-		local tampil = not b.jatuh
-		if d.p.Enabled ~= tampil then
-			d.p.Enabled = tampil
+local function statusnya(b: any, kini: number): string
+	local teks = {}
+	for _, nama in { "Beku", "Terbakar", "Lambat", "Retak", "Licin" } do
+		if (b.status[nama] or 0) > kini then
+			table.insert(teks, TULISAN[nama])
 		end
-		if d.nilai ~= b.darah then
-			d.nilai = b.darah
-			local u = math.clamp(b.darah / b.maks, 0, 1)
-			d.isi.Size = UDim2.fromScale(u, 1)
-			d.isi.BackgroundColor3 = if u > 0.5 then Color3.fromRGB(139, 227, 106) elseif u > 0.25 then Color3.fromRGB(255, 207, 74) else Color3.fromRGB(255, 106, 74)
+	end
+	return table.concat(teks, ", ")
+end
+
+-- sasaran: { { b = darah dan statusnya, p = letak papan, nama = teks atau nil } }; saya = petarung sendiri atau nil
+function Papan.gambar(self: any, kini: number, sasaran: { any }, saya: any)
+	for i = 1, math.max(#sasaran, #self.darah) do
+		local q, d = sasaran[i], self.darah[i] or papanDarah(self, i)
+		if d.p.Enabled ~= (q ~= nil) then
+			d.p.Enabled = q ~= nil
 		end
-		local teks = {}
-		for _, nama in { "Beku", "Terbakar", "Lambat", "Retak", "Licin" } do
-			if (b.status[nama] or 0) > kini then
-				table.insert(teks, TULISAN[nama])
-			end
+		if not q then
+			continue
 		end
-		local t = table.concat(teks, ", ")
+		local b = q.b
+		d.a.WorldPosition = q.p
+		local u = math.clamp(b.darah / b.maks, 0, 1)
+		if d.nilai ~= u then
+			d.nilai = u
+			d.isi.Size, d.isi.BackgroundColor3 = UDim2.fromScale(u, 1), warnaDarah(u)
+		end
+		local t = statusnya(b, kini)
+		t = if t ~= "" then t else q.nama or ""
 		if d.teks.Text ~= t then
 			d.teks.Text = t
 		end
+	end
+	local s = self.sendiri
+	s.dasar.Visible = saya ~= nil
+	if saya then
+		local u = math.clamp(saya.darah / saya.maks, 0, 1)
+		local t = statusnya(saya, kini)
+		s.isi.Size, s.isi.BackgroundColor3 = UDim2.fromScale(u, 1), warnaDarah(u)
+		s.teks.Text = if saya.jatuh then "Tumbang" elseif t ~= "" then `{math.ceil(saya.darah)}, {t}` else tostring(math.ceil(saya.darah))
 	end
 	for _, q in self.angka do
 		if q.p.Enabled then

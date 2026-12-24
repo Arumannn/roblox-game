@@ -88,11 +88,13 @@ end
 local U = require("./skill-utuh")
 local T = U.T
 local Data = M.butuh(M.RS.Skill.Data)
-local a = U.pemain(101, "Satu", roblox.Vector3.new(-11, 4, 388 + 52), false)
+local a = U.pemain(101, "Satu", roblox.Vector3.new(-7, 3, 3040), false)
 U.mulaiServer()
 U.mulaiHP(a)
-U.hp[a].ws.CurrentCamera.CFrame = roblox.CFrame.lookAt(roblox.Vector3.new(-9, 14, 388 + 70), roblox.Vector3.new(-11, 4, 388 + 31))
+U.hp[a].ws.CurrentCamera.CFrame = roblox.CFrame.lookAt(roblox.Vector3.new(-5, 13, 3058), roblox.Vector3.new(-7, 3, 3019))
 U.maju(2)
+T.galat = {} -- arenanya belum diunggah di sini, jadi server memberi satu peringatan
+a.Character:FindFirstChild("HumanoidRootPart").CFrame = roblox.CFrame.new(-7, 3, 3040)
 local gui = a.PlayerGui.SkillLukis
 local minta, kabar = {}, {}
 U.RS.SkillSaluran.Minta.OnServerEvent:Connect(function(_, ...)

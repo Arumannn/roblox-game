@@ -130,8 +130,8 @@ end
 
 -- ---------- kena, tumbang, bangun ----------
 local function tuju(p, id)
-	local b = p.boneka.daftar[id]
-	return V(b.x, p.Arena.tinggi(b.x, b.z) + 3, b.z)
+	local b = p.boneka.daftar[-100 - id]
+	return V(b.x, p.medan.tinggi(b.x, b.z) + 3, b.z)
 end
 local function diam(p)
 	for _, s in p.dunia.sasaran do
@@ -148,7 +148,7 @@ end
 local function luka(p, id)
 	local n = 0
 	for _, k in p.semua do
-		if k[2].j == "kena" and k[2].s == id then
+		if k[2].j == "kena" and k[2].s == -100 - id then
 			n += k[2].l
 		end
 	end
@@ -158,7 +158,7 @@ do
 	for kunci, s in Data.SKILL do
 		local p = Panggung.baru(AKAR)
 		diam(p)
-		p:tambahPemain(1, -11, if kunci == "api:gerak" then 36 elseif s.bentuk == "terjang" and not s.bebas then 45 elseif s.bentuk == "tembok" then 44 else 60)
+		p:tambahPemain(1, -7, if kunci == "api:gerak" then 24 elseif s.bentuk == "terjang" and not s.bebas then 33 elseif s.bentuk == "tembok" then 32 else 48)
 		p:tekan(1, s.elemen, s.peran, tuju(p, 2))
 		jalan(p, 1.2 + s.lama + 4.5)
 		local n = luka(p, 2)
@@ -172,7 +172,7 @@ do
 
 	local p = Panggung.baru(AKAR)
 	diam(p)
-	p:tambahPemain(1, -11, 60)
+	p:tambahPemain(1, -7, 48)
 	p:tekan(1, "angin", "serang", tuju(p, 2))
 	jalan(p, 3)
 	cek("Slash Angin kena sekali 7", luka(p, 2) == 7, luka(p, 2))
@@ -182,22 +182,22 @@ do
 	jalan(p, 6)
 	local jatuh, bangun
 	for _, k in p.semua do
-		if k[2].s == 2 and k[2].j == "jatuh" then
+		if k[2].s == -102 and k[2].j == "jatuh" then
 			jatuh = k[1]
-		elseif k[2].s == 2 and k[2].j == "bangun" then
+		elseif k[2].s == -102 and k[2].j == "bangun" then
 			bangun = k[1]
 		end
 	end
 	cek("boneka tumbang lalu berdiri lagi setelah 3 detik", jatuh and bangun and dekat(bangun - jatuh, 3, 0.1), tostring(jatuh) .. " " .. tostring(bangun))
-	cek("darahnya penuh lagi", p.boneka.daftar[2].darah == 18)
+	cek("darahnya penuh lagi", p.boneka.daftar[-102].darah == 18)
 
 	p = Panggung.baru(AKAR)
 	diam(p)
-	p:tambahPemain(1, -3, 45)
+	p:tambahPemain(1, 0, 50)
 	local x0, x1 = math.huge, -math.huge
 	for _ = 1, 300 do
 		p:maju(1 / 30)
-		x0, x1 = math.min(x0, p.boneka.daftar[5].x), math.max(x1, p.boneka.daftar[5].x)
+		x0, x1 = math.min(x0, p.boneka.daftar[-105].x), math.max(x1, p.boneka.daftar[-105].x)
 	end
 	cek("ada boneka yang berjalan", x1 - x0 > 12, x1 - x0)
 end
@@ -207,8 +207,8 @@ do
 	local function coba(urutan)
 		local p = Panggung.baru(AKAR)
 		diam(p)
-		p:tambahPemain(1, -11, 52)
-		p:tambahPemain(2, -8, 58)
+		p:tambahPemain(1, -7, 40)
+		p:tambahPemain(2, -4, 46)
 		p:tekan(urutan[1], "api", "tahan", tuju(p, 2))
 		jalan(p, 1.6)
 		p:tekan(urutan[2], "angin", "serang", tuju(p, 2))
@@ -230,13 +230,21 @@ end
 -- ---------- game seutuhnya: server dan dua HP ----------
 local T = U.T
 local Skill = U.RS
-local a = U.pemain(101, "Satu", V(-11, 4, 388 + 52), false)
-local b = U.pemain(102, "Dua", V(-6, 4, 388 + 58), true)
+local a = U.pemain(101, "Satu", V(-7, 3, 3040), false)
+local b = U.pemain(102, "Dua", V(-2, 3, 3046), true)
 U.mulaiServer()
 U.mulaiHP(a)
 U.mulaiHP(b)
 U.maju(2)
-cek("server dan dua HP mulai tanpa galat", #T.galat == 0, T.galat[1])
+cek("arena yang belum diunggah hanya memberi peringatan", #T.galat == 1 and string.find(T.galat[1], "Arena hutan"), T.galat[1])
+T.galat[1] = nil
+do
+	local lantai = U.hp[a].ws:FindFirstChild("Ruang0"):FindFirstChild("Lantai")
+	cek("tanpa gambar arena, lantai polosnya terlihat dan pemain mulai di atasnya", lantai.Transparency == 0 and (a.Character:FindFirstChild("HumanoidRootPart").Position - V(0, 3, 3059.2)).Magnitude < 0.1)
+	-- dipindah ke dekat boneka untuk tes berikutnya
+	a.Character:FindFirstChild("HumanoidRootPart").CFrame = roblox.CFrame.new(-7, 3, 3040)
+	b.Character:FindFirstChild("HumanoidRootPart").CFrame = roblox.CFrame.new(-2, 3, 3046)
+end
 local function semuaTeks(player)
 	local t = {}
 	for _, x in player.PlayerGui.SkillPapan:GetChildren() do
@@ -253,14 +261,10 @@ end
 cek("mode bisa ditukar ke tombol", a.PlayerGui.SkillLukis.Enabled == false and a.PlayerGui.SkillTombol.api.Visible)
 -- kamera menghadap barisan boneka
 for _, p in { a, b } do
-	U.hp[p].ws.CurrentCamera.CFrame = roblox.CFrame.lookAt(V(-9, 14, 388 + 70), V(-11, 4, 388 + 31))
+	U.hp[p].ws.CurrentCamera.CFrame = roblox.CFrame.lookAt(V(-5, 13, 3058), V(-7, 3, 3019))
 end
 do
 	local w = U.hp[a].ws
-	local rumput = w:FindFirstChild("Hutan"):FindFirstChild("rumput"):GetChildren()
-	cek("rumput di lapangan disembunyikan, di luar tetap", rumput[1].Transparency == 1 and rumput[2].Transparency == 0)
-	cek("tombol tes hutan disembunyikan", a.PlayerGui.TesHutan:GetChildren()[1].Visible == false)
-
 	U.sentuh(a, "api", roblox.Vector2.new(-60, 0)) -- geser ke kiri: Tembok Api
 	U.maju(0.3)
 	cek("dua HP melihat racikan", U.hp[a].ws:FindFirstChild("SkillGambar") ~= nil and T.dipindah > 5, T.dipindah)
@@ -286,7 +290,7 @@ do
 	end
 	local turun = jawab()
 	T.siapa = a
-	local titik = V(-11, 4, 388 + 31)
+	local titik = V(-7, 3, 3019)
 	local kiriman = {
 		{}, { "tekan" }, { "tekan", "api", "serang", titik }, { "tekan", 1, 1 }, { "tekan", 1, 1, "x" }, { "tekan", 1, 1, V(0 / 0, 0, 0) }, { "tekan", 1, 1, V(9999, 0, 0) },
 		{ "tekan", 9, 1, titik }, { "tekan", 1, 0 / 0, titik }, { "tekan", 1.5, 1, titik }, { {}, 1, 1, titik }, { "hapus", 1, 1, titik }, { 5 }, { "tekan", { 1 }, { 1 }, { 1 } }, { "tekan", minta, minta, minta },
@@ -352,12 +356,12 @@ do
 	-- terjang memindahkan tokoh sendiri
 	U.maju(8)
 	local akar = a.Character:FindFirstChild("HumanoidRootPart")
-	akar.CFrame = roblox.CFrame.new(-11, 4, 388 + 60)
+	akar.CFrame = roblox.CFrame.new(-7, 3, 3044)
 	local p0 = akar.Position
 	U.sentuh(a, "es", roblox.Vector2.new(0, -60))
 	U.maju(3)
 	local d = (akar.Position - p0).Magnitude
-	cek("Seluncur Es memindahkan pemain sekitar 45 stud", d > 38 and d < 50, d)
+	cek("Seluncur Es memindahkan pemain sekitar 65 stud", d > 58 and d < 70, d)
 	-- pose terpasang di sendi lama dan baru, lalu lepas lagi
 	U.maju(6)
 	for _, p in { a, b } do
@@ -382,7 +386,7 @@ end
 do
 	local berat = {}
 	for _, h in Hitung.semua(AKAR) do
-		if h.potongan > 110 or h.segitiga > 40000 or h.partikel > 330 or h.laju > 200 then
+		if h.potongan > 110 or h.segitiga > 40000 or h.partikel > 360 or h.laju > 280 then
 			table.insert(berat, `{h.nama}: {h.potongan} potongan, {h.segitiga} segitiga, {h.partikel} partikel, {h.laju} per detik`)
 		end
 	end

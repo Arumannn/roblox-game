@@ -82,12 +82,12 @@ local function badan(P, q)
 		cf[nama] = cf[induk] * CF.new(a) * d * CF.new(-b)
 	end
 	-- turunkan badan supaya kaki tetap di tanah saat lutut menekuk
-	if q.cf.Y - P.Arena.tinggi(q.cf.X, q.cf.Z) < 3.3 then
+	if q.cf.Y - P.medan.tinggi(q.cf.X, q.cf.Z) < 3.3 then
 		local rendah = math.huge
 		for _, n in { "RightFoot", "LeftFoot" } do
 			rendah = math.min(rendah, (cf[n] * CF.new(0, -0.2, 0)).Y)
 		end
-		local turun = V(0, P.Arena.tinggi(q.cf.X, q.cf.Z) - rendah, 0)
+		local turun = V(0, P.medan.tinggi(q.cf.X, q.cf.Z) - rendah, 0)
 		for n, c in cf do
 			cf[n] = c + turun
 		end
@@ -100,7 +100,7 @@ end
 
 local bingkai, suara = {}, {}
 
-local rupaSemua, partikelSemua = {}, {}
+local rupaSemua, partikelSemua, tempat = {}, {}, nil
 local function rekam(P, kamera, judul)
 	local kit = P.kit
 	local f = { g = {}, b = {}, p = {}, s = { _ = 0 }, l = {}, t = {}, d = {}, m = kit.malam, c = kamera, n = judul }
@@ -115,10 +115,13 @@ local function rekam(P, kamera, judul)
 		table.insert(baris, bulat(g[5]))
 		table.insert(f.g, baris)
 	end
-	for id = 1, 2 do
-		if P.pemain[id] then
-			table.insert(f.b, badan(P, P.pemain[id]))
-		end
+	local id = {}
+	for n in P.pemain do
+		table.insert(id, n)
+	end
+	table.sort(id)
+	for _, n in id do
+		table.insert(f.b, badan(P, P.pemain[n]))
 	end
 	for _, s in kit.semprot do
 		table.insert(f.p, { s[1], titik(s[2]), s[3], titik(s[4]), s[5] })
@@ -154,7 +157,7 @@ end
 
 local function panggung(pemain, pilihan)
 	local P = Panggung.baru(if fs.isFile("default.project.json") then "." else "..", pilihan)
-	rupaSemua, partikelSemua = P.Gaya, P.Partikel
+	rupaSemua, partikelSemua, tempat = P.Gaya, P.Partikel, { nama = P.medan.nama, asal = titik(P.medan.asal) }
 	for _, p in pemain do
 		P:tambahPemain(table.unpack(p))
 	end
@@ -179,7 +182,7 @@ local function simpan(keluar)
 			gaya[nama][i] = { w = hex(q.warna), neon = q.bahan == roblox.Enum.Material.Neon, t = q.tembus, k = q.kilau, g = q.gambar, p = q.pijar }
 		end
 	end
-	fs.writeFile(keluar, serde.encode("json", { mesh = MESH, rupa = RUPA, badan = nama, bingkai = bingkai, suara = suara, gaya = gaya, partikel = partikelSemua }))
+	fs.writeFile(keluar, serde.encode("json", { arena = tempat, mesh = MESH, rupa = RUPA, badan = nama, bingkai = bingkai, suara = suara, gaya = gaya, partikel = partikelSemua }))
 end
 
 return { rekam = rekam, panggung = panggung, simpan = simpan }

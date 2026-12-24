@@ -2,21 +2,22 @@
 -- Letak skill dari waktu. Server dan HP menghitung dengan rumus yang sama, jadi letaknya tidak perlu dikirim terus.
 local Lintas = {}
 
-export type Tinggi = (number, number) -> number
+-- medan: hasil Medan.baru, dipakai tinggi lantai dan batasnya
 
 local TANAH = { slash = true, tornado = true }
 
--- e: { a = asal, d = arah, t = waktu mulai }, angka: sifat jurusnya
-function Lintas.letak(bentuk: string, angka: any, asal: Vector3, arah: Vector3, umur: number, tinggi: Tinggi): Vector3
+-- Kedua: apakah jurusnya sudah sampai di batas arena.
+function Lintas.letak(bentuk: string, angka: any, asal: Vector3, arah: Vector3, umur: number, medan: any): (Vector3, boolean)
 	local laju = angka.laju
 	if laju == 0 or bentuk == "terjang" then
-		return asal
+		return asal, false
 	end
-	local p = asal + arah * (laju * math.max(0, umur))
+	-- jurus tidak pernah menembus batas arena; tornado berhenti sedikit di dalamnya supaya badannya tetap terlihat
+	local p, keluar = medan.batasi(asal + arah * (laju * math.max(0, umur)), if bentuk == "tornado" then angka.r * 0.5 else 0)
 	if TANAH[bentuk] then
-		return Vector3.new(p.X, tinggi(p.X, p.Z), p.Z)
+		return Vector3.new(p.X, medan.tinggi(p.X, p.Z), p.Z), keluar
 	end
-	return p
+	return p, keluar
 end
 
 -- arah kanan mendatar dari arah hadap (jadi garis lebar slash dan tembok)

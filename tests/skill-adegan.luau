@@ -1,11 +1,14 @@
 --!nocheck
--- Adegan klip: siapa menekan apa, kapan, dan dari mana dilihat. Koordinat = koordinat hutan (x, z).
+-- Adegan klip: siapa menekan apa, kapan, dan dari mana dilihat. Ditulis dalam koordinat lapangan hutan lama; G memindahkannya ke arena luas.
 local roblox = require("@lune/roblox")
 local V = roblox.Vector3.new
 
+local function G(P, x, z)
+	return P.medan.dunia(x + 4, z - 12)
+end
 local function kamera(dari, ke, fov, geser)
 	return function(P, t)
-		local a, b = P.Arena.dunia(dari[1], dari[3]) + V(0, dari[2], 0), P.Arena.dunia(ke[1], ke[3]) + V(0, ke[2], 0)
+		local a, b = G(P, dari[1], dari[3]) + V(0, dari[2], 0), G(P, ke[1], ke[3]) + V(0, ke[2], 0)
 		if geser then
 			a += V(geser[1], geser[2], geser[3]) * t
 		end
@@ -14,12 +17,12 @@ local function kamera(dari, ke, fov, geser)
 end
 local function tekan(t, id, elemen, peran, x, z, y)
 	return { t, function(P)
-		P:tekan(id, elemen, peran, P.Arena.dunia(x, z) + V(0, y or 3, 0))
+		P:tekan(id, elemen, peran, G(P, x, z) + V(0, y or 3, 0))
 	end }
 end
 local function bidik(t, id, x, z, y)
 	return { t, function(P)
-		P.pemain[id].tuju = P.Arena.dunia(x, z) + V(0, y or 3, 0)
+		P.pemain[id].tuju = G(P, x, z) + V(0, y or 3, 0)
 	end }
 end
 -- ketuk dua kali = keluar secepatnya

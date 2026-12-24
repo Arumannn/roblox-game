@@ -99,6 +99,29 @@ local function asetTiruan()
 	return m
 end
 
+-- arena es dianggap sudah diunggah, dua lainnya belum
+local NOMOR_ARENA = "return { hutan = 0, es = 78, gurun = 0 }"
+local ISI_ES = luau.load(fs.readFile(AKAR .. "/src/shared/arena/es/Isi.luau"))()
+local function arenaTiruan()
+	local m = T.baru("Model")
+	local function tambah(nama, ukuran, tengah)
+		local p = T.baru("MeshPart")
+		p.Name = nama
+		p.Size = ukuran * 0.5
+		p.CFrame = CF.new(tengah * 0.5)
+		p.Parent = m
+	end
+	tambah("patok_0", V(1, 1, 1), V(0, 0, 0))
+	tambah("patok_x", V(1, 1, 1), V(40, 0, 0))
+	tambah("patok_z", V(1, 1, 1), V(0, 0, 80))
+	local x = 0
+	for nama, q in ISI_ES.mesh do
+		tambah(nama, V(q.ukuran[1], q.ukuran[2], q.ukuran[3]), V(x, q.tengah[2], -300))
+		x += q.ukuran[1] + 6
+	end
+	return m
+end
+
 -- ---------- pemain ----------
 local Players = T.baru("Players")
 local semua = {}
@@ -174,7 +197,7 @@ local function mesin(saya, tambahan)
 	if saya then
 		local k = T.baru("Camera")
 		k.Name = "Camera"
-		k.CFrame = CF.new(0, 30, 480)
+		k.CFrame = CF.new(0, 30, 3090)
 		k.Parent = ws
 		ws.CurrentCamera = k
 	end
@@ -192,9 +215,12 @@ local function mesin(saya, tambahan)
 		end }),
 		UserInputService = T.baru("UserInputService"),
 		InsertService = { LoadAsset = function(_, id)
-			assert(id == 77)
 			task = T.task
 			T.task.wait(0.5)
+			if id == 78 then
+				return arenaTiruan()
+			end
+			assert(id == 77)
 			return asetTiruan()
 		end },
 	}
@@ -228,7 +254,7 @@ local function mesin(saya, tambahan)
 		for k, v in tambahan or {} do
 			e[k] = v
 		end
-		local isi = if s.Name == "Nomor" and s.Parent.Name == "Skill" then NOMOR else BERKAS[s][2]
+		local isi = if s.Name == "Nomor" and s.Parent.Name == "Skill" then NOMOR elseif s.Name == "Nomor" and s.Parent.Name == "Arena" then NOMOR_ARENA else BERKAS[s][2]
 		return luau.load(isi, { debugName = BERKAS[s][1], environment = setmetatable(e, { __index = _G }), injectGlobals = true })
 	end
 	return { ws = ws, rs = rs, layanan = layanan, gambar = gambar, butuh = butuh, jalan = function(s)
@@ -236,33 +262,21 @@ local function mesin(saya, tambahan)
 	end }
 end
 
+U.klien = SPS.Skill
 U.server = mesin(nil)
 U.hp = {}
 function U.mulaiServer()
 	U.server.jalan(SSS.Skill)
 end
 function U.mulaiHP(player)
-	-- isi hutan tiruan: satu rumput di lapangan, satu di luar
 	local m = mesin(player)
-	local hutan = T.baru("Folder")
-	hutan.Name = "Hutan"
-	for _, n in { "rumput", "sebar" } do
-		local f = T.baru("Folder")
-		f.Name = n
-		f.Parent = hutan
-		for i, x in { 0, 160 } do
-			local p = T.baru("Part")
-			p.Name = "p" .. i
-			p.CFrame = CF.new(x, 0, 388 + 33)
-			p.Parent = f
+	rawget(player:FindFirstChildOfClass("PlayerGui"), "__r").Name = "PlayerGui"
+	-- lantai dan pelindung dari server sampai di HP ini
+	for _, x in U.server.ws:GetChildren() do
+		if string.match(x.Name, "^Ruang") then
+			x:Clone().Parent = m.ws
 		end
 	end
-	hutan.Parent = m.ws
-	local tes = T.baru("ScreenGui")
-	tes.Name = "TesHutan"
-	T.baru("Frame").Parent = tes
-	tes.Parent = player:FindFirstChildOfClass("PlayerGui")
-	rawget(player:FindFirstChildOfClass("PlayerGui"), "__r").Name = "PlayerGui"
 	-- layar 873 x 393 dengan tombol lompat bawaan
 	local sentuh = T.baru("ScreenGui")
 	sentuh.Name = "TouchGui"

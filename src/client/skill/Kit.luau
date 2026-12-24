@@ -5,7 +5,6 @@ local Workspace = game:GetService("Workspace")
 local bersama = ReplicatedStorage:WaitForChild("Skill")
 local Skill = require(bersama) :: any
 local Isi = require(bersama:WaitForChild("Isi")) :: any
-local Arena = require(bersama:WaitForChild("Arena")) :: any
 local Nomor = require(bersama:WaitForChild("Nomor")) :: any
 local Pasang = require(ReplicatedStorage:WaitForChild("Hutan"):WaitForChild("Pasang")) :: any
 local Gaya = require(script.Parent.Gaya) :: any
@@ -81,7 +80,7 @@ function Kit.baru(): any
 	jangkar.CFrame = CFrame.identity
 	jangkar.Parent = wadah
 	local self = setmetatable({
-		wadah = wadah, jangkar = jangkar, tinggi = Arena.tinggi, kini = 0, malam = 0, contoh = {} :: { [string]: any },
+		wadah = wadah, jangkar = jangkar, medan = nil :: any, tinggi = nil :: any, kini = 0, malam = 0, contoh = {} :: { [string]: any },
 		simpan = {} :: { [string]: any }, daftar = {} :: { any }, semprot = {} :: { [string]: any }, pancar = {} :: { [string]: any }, simpanSembur = {} :: { [string]: { any } }, lampu = {} :: { any }, minta = {} :: { any }, sisaLampu = {} :: { any },
 		suara = {} :: { [string]: any }, dengungan = {} :: { [number]: any }, tampilan = nil :: Instance?, irama = nil :: any, guncang = 0, bolehGetar = true, jumlah = 0,
 	}, Kit)
@@ -95,6 +94,11 @@ function Kit.baru(): any
 		self.lampu[i] = { a, l }
 	end
 	return self
+end
+
+-- Arena yang sedang dipakai menentukan tinggi lantai dan batas jurus
+function Kit.pakaiMedan(self: any, medan: any)
+	self.medan, self.tinggi = medan, medan.tinggi
 end
 
 -- Mengambil contoh tiap bentuk dari aset yang dimuat server. Mengembalikan jumlah yang tidak ketemu.

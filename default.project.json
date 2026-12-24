@@ -22,13 +22,11 @@
     },
     "ServerScriptService": {
       "Mountain": { "$path": "src/server/Mountain.server.luau" },
-      "Hutan": { "$path": "src/server/Hutan.server.luau" },
       "Skill": { "$path": "src/server/skill" }
     },
     "StarterPlayer": {
       "StarterPlayerScripts": {
         "BuildLabel": { "$path": "src/client/BuildLabel.client.luau" },
-        "Hutan": { "$path": "src/client/hutan" },
         "Skill": { "$path": "src/client/skill" }
       }
     },
@@ -54,7 +52,7 @@
         "$properties": {
           "Anchored": true,
           "Size": [14, 1, 14],
-          "Position": [-5, 1, 462],
+          "Position": [0, -0.45, 3059],
           "Transparency": 1
         }
       }

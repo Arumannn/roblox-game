@@ -25,21 +25,15 @@ function Hiasan.kenyal(t: number): number
 	return 1 + 2.4 * u * u * u + 1.4 * u * u
 end
 
--- Tempat rebah mengikuti miringnya tanah, supaya gambar selebar r tidak tenggelam di lereng
-function Hiasan.datar(kit: any, p: Vector3, r: number, naik: number): CFrame
-	r = math.max(r, 1)
-	local k, l = kit.tinggi(p.X + r, p.Z), kit.tinggi(p.X - r, p.Z)
-	local d, b = kit.tinggi(p.X, p.Z + r), kit.tinggi(p.X, p.Z - r)
-	local atas = V((l - k) / (2 * r), 1, (b - d) / (2 * r)).Unit
-	local kanan = atas:Cross(Vector3.zAxis).Unit
-	local y = math.max(kit.tinggi(p.X, p.Z), (k + l + d + b) / 4)
-	return CFrame.fromMatrix(V(p.X, y + naik, p.Z), kanan, atas)
+-- Tempat rebah di lantai. Lantai arena rata, jadi tidak perlu dimiringkan.
+function Hiasan.datar(kit: any, p: Vector3, naik: number): CFrame
+	return CFrame.new(p.X, kit.tinggi(p.X, p.Z) + naik, p.Z)
 end
 
 -- Gambar yang menempel di tanah: lingkaran sihir, bekas, cahaya. pudar 1 = penuh.
 function Hiasan.alas(kit: any, rupa: string, p: Vector3, r: number, putar: number, pudar: number, naik: number?)
 	if r > 0.2 and pudar > 0.02 then
-		kit:utuh("alas", rupa, Hiasan.datar(kit, p, r, (naik or 0.12) + r * 0.028) * PUTAR(0, putar, 0), V(r, 1, r), pudar)
+		kit:utuh("alas", rupa, Hiasan.datar(kit, p, (naik or 0.12) + r * 0.008) * PUTAR(0, putar, 0), V(r, 1, r), pudar)
 	end
 end
 

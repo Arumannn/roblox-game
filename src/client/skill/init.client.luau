@@ -1,6 +1,5 @@
 --!strict
 -- Arena skill di HP: menerima kabar server, menggambar semua jurus, dan mengirim tombol yang ditekan.
-local Lighting = game:GetService("Lighting")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -9,13 +8,17 @@ local Workspace = game:GetService("Workspace")
 local bersama = ReplicatedStorage:WaitForChild("Skill")
 local Skill = require(bersama) :: any
 local Data = require(bersama:WaitForChild("Data")) :: any
-local Arena = require(bersama:WaitForChild("Arena")) :: any
+local Medan = require(bersama:WaitForChild("Medan")) :: any
 local Racik = require(bersama:WaitForChild("Racik")) :: any
 local Lintas = require(bersama:WaitForChild("Lintas")) :: any
 local Kit = require(script.Kit) :: any
 local Efek = require(script.efek) :: any
 local Hiasan = require(script.efek.Hiasan) :: any
+local Status = require(script.efek.Status) :: any
 local Boneka = require(script.Boneka) :: any
+local Petarung = require(script.Petarung) :: any
+local Pentas = require(script.Pentas) :: any
+local Penanda = require(script.Penanda) :: any
 local Tokoh = require(script.Tokoh) :: any
 local Racikan = require(script.Racikan) :: any
 local Irama = require(script.Irama) :: any
@@ -49,16 +52,29 @@ local efek = Efek.baru(kit, function(id: number): CFrame?
 	local _, akar = Tokoh.badan(id)
 	return if akar then akar.CFrame else nil
 end)
-local boneka = Boneka.baru(kit)
+local petarung = Petarung.baru(SAYA.UserId)
 local laju = Laju.baru()
-local papan = Papan.baru(boneka)
+local papan = Papan.baru()
+local penanda = Penanda.baru(papan.gui)
+
+-- ---------- ruang ----------
+-- medan nil berarti server belum memberi tahu sedang di arena mana
+local medan: any = nil
+local boneka: any = { daftar = {} }
+local kendali: any
+local lapor: (string) -> () = function() end
+local pentas = Pentas.baru(function(teks: string)
+	lapor(teks)
+end)
 
 -- ---------- membidik ----------
 local SUDUT = math.cos(math.rad(32))
 local incaran: any = nil
+local JAUH_BIDIK = 130
 local function bidikan(): Vector3?
+	incaran = nil
 	local _, akar = Tokoh.badan(SAYA.UserId)
-	if not akar then
+	if not akar or not medan then
 		return nil
 	end
 	local kamera = Workspace.CurrentCamera.CFrame
@@ -66,32 +82,39 @@ local function bidikan(): Vector3?
 	pandang = if pandang.Magnitude > 0.01 then pandang.Unit else akar.CFrame.LookVector
 	local dari = akar.Position
 	local pilih, nilai = nil, math.huge
-	for _, b in boneka.daftar do
-		if b.jatuh then
-			continue
-		end
-		local ke = Vector3.new(b.x - dari.X, 0, b.z - dari.Z)
+	local function timbang(titik: Vector3, r: number)
+		local ke = Vector3.new(titik.X - dari.X, 0, titik.Z - dari.Z)
 		local jauh = ke.Magnitude
-		if jauh < 75 and jauh > 1 then
+		if jauh < JAUH_BIDIK and jauh > 1 then
 			local lurus = ke.Unit:Dot(pandang)
 			if lurus > SUDUT then
 				-- yang paling dekat ke tengah layar menang; jarak hanya pemecah seri
-				local v = (1 - lurus) * 260 + jauh * 0.35
+				local v = (1 - lurus) * 260 + jauh * 0.25
 				if v < nilai then
-					pilih, nilai = b, v
+					pilih, nilai = { p = titik, r = r }, v
 				end
 			end
 		end
 	end
+	for _, b in boneka.daftar do
+		if not b.jatuh then
+			timbang(Vector3.new(b.x, medan.tinggi(b.x, b.z) + 3 * b.skala, b.z), 2.6 * b.skala)
+		end
+	end
+	for _, b in petarung:lawan() do
+		local p = if b.jatuh then nil else Petarung.letak(b)
+		if p then
+			timbang(p, 2.8)
+		end
+	end
 	incaran = pilih
 	if pilih then
-		return Vector3.new(pilih.x, Arena.tinggi(pilih.x, pilih.z) + 3 * pilih.skala, pilih.z)
+		return pilih.p
 	end
-	local p = dari + pandang * 32
-	return Vector3.new(p.X, Arena.tinggi(p.X, p.Z) + 3, p.Z)
+	local p = medan.batasi(dari + pandang * 45, 2)
+	return Vector3.new(p.X, medan.tinggi(p.X, p.Z) + 3, p.Z)
 end
 
-local kendali: any
 kendali = Kendali.baru(function(elemen: string, peran: string)
 	local tuju = bidikan()
 	if tuju then
@@ -118,11 +141,14 @@ end
 pakaiGambar(true)
 
 -- ---------- kabar dari server ----------
-local ALASAN = { ["isi ulang"] = "masih mengisi ulang", ["sudah dipakai"] = "sudah ada di racikan", ["penuh"] = "racikan sudah penuh", ["tidak ada resep"] = "belum bisa digabung" }
+lapor = function(teks: string)
+	kendali:beriPesan(teks)
+end
+local ALASAN = { ["tidak bisa"] = "tidak bisa sekarang", ["belum mulai"] = "menunggu ronde mulai", ["isi ulang"] = "masih mengisi ulang", ["sudah dipakai"] = "sudah ada di racikan", ["penuh"] = "racikan sudah penuh", ["tidak ada resep"] = "belum bisa digabung" }
 
 local function nama(id: number): string
 	local p = Players:GetPlayerByUserId(id)
-	return if p then p.DisplayName else "teman"
+	return if p then p.DisplayName elseif id < 0 then "Bot" else "teman"
 end
 
 -- dinding es benar-benar menahan pemain; tiap HP memasang penahannya sendiri
@@ -146,9 +172,33 @@ local function pasangPenahan(e: any)
 	end)
 end
 
+-- Pindah ruang: semua yang tergambar dari ruang lama dibuang
+local panah: { [number]: any } = {}
+local function gantiRuang(k: any)
+	medan = Medan.baru(k.n, k.a)
+	kit:pakaiMedan(medan)
+	efek:kosong()
+	petarung:kosong()
+	tokoh:kosong()
+	boneka = Boneka.baru(kit, medan, k.latihan)
+	table.clear(panah)
+	for id, p in penahan do
+		p:Destroy()
+		penahan[id] = nil
+	end
+	kendali.racik = nil
+	table.clear(kendali.siap)
+	laju:henti()
+	pentas:ganti(medan, k.r)
+end
+
 type Panah = { a: Vector3, d: Vector3, t: number, l: number, b: boolean? }
-local panah: { [number]: Panah } = {}
 local Aksi: { [string]: (any, number) -> () } = {}
+
+-- server mengembalikan badan ke dalam arena
+function Aksi.kembali()
+	laju:henti()
+end
 
 function Aksi.lahir(k, kini)
 	local e = efek:lahir(k, kini)
@@ -212,12 +262,22 @@ function Aksi.tolak(k)
 end
 
 function Aksi.kena(k, kini)
-	boneka:kabar(k, kini)
+	local letak: Vector3? = nil
 	local b = boneka.daftar[k.s]
-	if b and k.l > 0 then
-		papan:luka(boneka:kepala(b), k.l, kini)
-		local p = boneka:kepala(b) - Vector3.new(0, 3, 0)
-		efek:kena(k.e, p, k.l)
+	if b then
+		boneka:kabar(k, kini)
+		letak = boneka:kepala(b) - Vector3.new(0, 3, 0)
+	else
+		petarung:kabar(k, kini)
+		local _, akar = Tokoh.badan(k.s)
+		letak = if akar then akar.Position else nil
+		if k.s == SAYA.UserId and table.find(k.st, "Terpental") then
+			laju:lontar(Vector3.new(k.x, 0, k.z), kini)
+		end
+	end
+	if letak and k.l > 0 then
+		papan:luka(letak + Vector3.new(0, 3, 0), k.l, kini)
+		efek:kena(k.e, letak, k.l)
 	end
 end
 
@@ -234,12 +294,19 @@ end
 function Aksi.tahan(k)
 	kit:partikel("keping", k.a, 6, Vector3.yAxis)
 end
-for _, j in { "jatuh", "bangun", "pulih", "tembak", "boneka" } do
+for _, j in { "jatuh", "bangun", "pulih", "tembak", "boneka", "petarung", "pergi" } do
 	Aksi[j] = function(k, kini)
+		local b = boneka.daftar[k.s]
+		if not b then
+			petarung:kabar(k, kini)
+			if j == "pergi" then
+				tokoh:lupa(k.s)
+			end
+			return
+		end
 		boneka:kabar(k, kini)
 		if j == "jatuh" then
-			local b = boneka.daftar[k.s]
-			kit:partikel("debu", Vector3.new(b.x, Arena.tinggi(b.x, b.z) + 0.5, b.z), 6, Vector3.yAxis)
+			kit:partikel("debu", Vector3.new(b.x, medan.tinggi(b.x, b.z) + 0.5, b.z), 6, Vector3.yAxis)
 		end
 	end
 end
@@ -248,13 +315,14 @@ Kabar.OnClientEvent:Connect(function(daftar: { any })
 	local kini = waktuGambar()
 	for _, k in daftar do
 		local f = Aksi[k.j]
-		if f then
+		-- kabar yang datang sebelum tahu ruangnya tidak bisa digambar
+		if f and (medan or k.j == "ruang") then
 			f(k, kini)
 		end
 	end
 end)
 Goyang.OnClientEvent:Connect(function(daftar: { Vector3 })
-	for _, v in daftar do
+	for _, v in if boneka.geser then daftar else {} do
 		boneka:geser(v.X, v.Y, v.Z)
 	end
 end)
@@ -262,32 +330,47 @@ Players.PlayerRemoving:Connect(function(player)
 	tokoh:lupa(player.UserId)
 end)
 
--- ---------- tombol kecil: siang malam, getar, petunjuk ----------
+-- ---------- menu kecil: arena, siang malam, getar, cara mantra, petunjuk ----------
 local malam = 0
+local fps: any = nil
 do
 	local buat = Papan.buat
 	local gui = papan.gui
-	local baris = buat("Frame", { Position = UDim2.new(0, 8, 0, 62), Size = UDim2.fromOffset(440, 44), BackgroundTransparency = 1 }, gui)
-	buat("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder }, baris)
-	local function tombol(teks: string, urutan: number, tekan: (any) -> (), lebar: number?)
-		local t = buat("TextButton", { LayoutOrder = urutan, Size = UDim2.fromOffset(lebar or 92, 44), BackgroundColor3 = Color3.fromRGB(12, 20, 28), BackgroundTransparency = 0.3, TextColor3 = Color3.new(1, 1, 1), Font = Enum.Font.GothamBold, TextSize = 14, Text = teks }, baris)
+	-- satu tombol di pojok, supaya tengah layar tetap lega; isinya turun saat dibuka
+	local menu = buat("TextButton", { Name = "Menu", Position = UDim2.fromOffset(8, 8), Size = UDim2.fromOffset(76, 44), BackgroundColor3 = Color3.fromRGB(12, 20, 28), BackgroundTransparency = 0.3, TextColor3 = Color3.new(1, 1, 1), Font = Enum.Font.GothamBold, TextSize = 15, Text = "Menu", ZIndex = 9 }, gui)
+	buat("UICorner", { CornerRadius = UDim.new(0, 8) }, menu)
+	fps = buat("TextLabel", { Name = "FPS", Position = UDim2.fromOffset(92, 8), Size = UDim2.fromOffset(64, 44), BackgroundTransparency = 1, TextColor3 = Color3.new(1, 1, 1), TextStrokeTransparency = 0.5, TextXAlignment = Enum.TextXAlignment.Left, Font = Enum.Font.GothamMedium, TextSize = 14, Text = "" }, gui)
+	local baris = buat("Frame", { Name = "IsiMenu", Position = UDim2.fromOffset(8, 58), Size = UDim2.fromOffset(150, 264), BackgroundTransparency = 1, Visible = false, ZIndex = 9 }, gui)
+	buat("UIListLayout", { FillDirection = Enum.FillDirection.Vertical, Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }, baris)
+	menu.Activated:Connect(function()
+		baris.Visible = not baris.Visible
+	end)
+	local function tombol(teks: string, urutan: number, tekan: (any) -> ())
+		local t = buat("TextButton", { LayoutOrder = urutan, Size = UDim2.fromOffset(150, 44), BackgroundColor3 = Color3.fromRGB(12, 20, 28), BackgroundTransparency = 0.15, TextColor3 = Color3.new(1, 1, 1), Font = Enum.Font.GothamBold, TextSize = 14, Text = teks, ZIndex = 9 }, baris)
 		buat("UICorner", { CornerRadius = UDim.new(0, 8) }, t)
 		t.Activated:Connect(function()
 			tekan(t)
 		end)
 		return t
 	end
-	tombol("Siang", 1, function(t)
+	local tArena = tombol("Arena", 1, function()
+		if medan then
+			local i = table.find(Medan.DAFTAR, medan.nama) or 0
+			Minta:FireServer("arena", Medan.DAFTAR[i % #Medan.DAFTAR + 1])
+		end
+	end)
+	Aksi.ruang = function(k)
+		gantiRuang(k)
+		tArena.Text = "Arena: " .. Medan.NAMA[k.n]
+	end
+	tombol("Siang", 2, function(t)
 		malam = 1 - malam
 		t.Text = if malam == 1 then "Malam" else "Siang"
-		-- hanya di HP ini, untuk melihat skill di dua cahaya
-		Lighting.ClockTime = if malam == 1 then 21 else 14
-		Lighting.Brightness = if malam == 1 then 1 else 2
-		Lighting.Ambient = if malam == 1 then Color3.fromRGB(58, 74, 104) else Color3.fromRGB(128, 128, 128)
-		Lighting.OutdoorAmbient = if malam == 1 then Color3.fromRGB(64, 84, 118) else Color3.fromRGB(128, 128, 128)
+		-- hanya di HP ini, untuk melihat skill dan arena di dua cahaya
+		pentas:aturJam(if malam == 1 then 20 else 14)
 		kit:aturMalam(malam)
 	end)
-	tombol("Getar: ya", 2, function(t)
+	tombol("Getar: ya", 3, function(t)
 		kit.bolehGetar = not kit.bolehGetar
 		t.Text = if kit.bolehGetar then "Getar: ya" else "Getar: tidak"
 	end)
@@ -312,53 +395,31 @@ do
 		pakaiGambar(ya)
 		t.Text = if ya then "Mantra: gambar" else "Mantra: tombol"
 		isi.Text = if ya then CARA.gambar else CARA.tombol
-	end, 128)
-	tombol("Cara main", 3, function()
+	end)
+	tombol("Cara main", 5, function()
+		baris.Visible = false
 		isi.Visible = not isi.Visible
 	end)
 end
 
--- ---------- lapangan ----------
--- rumput dan bunga hutan di dalam lapangan disembunyikan, tanpa mengubah kode hutannya
-task.spawn(function()
-	local hutan = Workspace:WaitForChild("Hutan", 120)
-	if not hutan then
-		return
-	end
-	for _, n in { "rumput", "sebar" } do
-		local f = hutan:WaitForChild(n)
-		local function cek(p: Instance)
-			if p:IsA("BasePart") and Arena.diLapang(p.Position.X, p.Position.Z) then
-				p.Transparency = 1
-			end
-		end
-		f.ChildAdded:Connect(cek)
-		for _, p in f:GetChildren() do
-			cek(p)
-		end
-	end
-end)
--- baris tombol tes hutan disembunyikan supaya layarnya lega; angka FPS-nya tetap ada
-task.spawn(function()
-	local gui = SAYA:WaitForChild("PlayerGui"):WaitForChild("TesHutan", 120)
-	local baris = gui and gui:FindFirstChildOfClass("Frame")
-	if baris then
-		baris.Visible = false
-		baris:GetPropertyChangedSignal("Visible"):Connect(function()
-			if baris.Visible then
-				baris.Visible = false
-			end
-		end)
-	end
-end)
-
 -- ---------- tiap bingkai ----------
 local bidikLalu = 0
+local bingkai, lamaBingkai = 0, 0
 local PANAH = Vector3.new(0.55, 0.8, 0.55)
 RunService:BindToRenderStep("SkillGambar", Enum.RenderPriority.Camera.Value + 2, function(dt: number)
+	bingkai += 1
+	lamaBingkai += dt
+	if lamaBingkai >= 0.5 then
+		fps.Text = `{math.floor(bingkai / lamaBingkai + 0.5)} FPS`
+		bingkai, lamaBingkai = 0, 0
+	end
+	if not medan then
+		return
+	end
 	local kini = waktuGambar()
 	kit:mulai(kini)
 	boneka:gambar(kini, dt)
+	petarung:gambar(kit, kini)
 	efek:gambar(kini)
 	for id, d in tokoh.isi do
 		if d.racik then
@@ -378,11 +439,33 @@ RunService:BindToRenderStep("SkillGambar", Enum.RenderPriority.Camera.Value + 2,
 	end
 	local tuju = bidikan()
 	if incaran then
-		local r = 2.6 * incaran.skala + 0.14 * math.sin(kini * 5)
-		Hiasan.alas(kit, "lingkar_incar", Vector3.new(incaran.x, 0, incaran.z), r, kini, 1, 0.35)
+		local r = incaran.r + 0.14 * math.sin(kini * 5)
+		Hiasan.alas(kit, "lingkar_incar", incaran.p, r, kini, 1, 0.35)
 	end
 	kit:selesai()
-	papan:gambar(kini)
+
+	-- darah di atas kepala, penanda lawan di luar pandangan, dan kilau batas
+	local saya = petarung.daftar[SAYA.UserId]
+	local tertera, semuaLetak, lawan = {}, {}, {}
+	for _, b in boneka.daftar do
+		if not b.jatuh then
+			table.insert(tertera, { b = b, p = boneka:kepala(b) })
+		end
+	end
+	for id, b in petarung.daftar do
+		local p = Petarung.letak(b)
+		if p then
+			table.insert(semuaLetak, p)
+			if b ~= saya then
+				table.insert(tertera, { b = b, p = p + Vector3.new(0, 4.2, 0), nama = nama(id) })
+				if saya and b.tim ~= saya.tim and not b.jatuh then
+					table.insert(lawan, p)
+				end
+			end
+		end
+	end
+	papan:gambar(kini, tertera, saya)
+	pentas:gambar(semuaLetak, waktu())
 	kendali:gambar()
 	lukis:gambar()
 
@@ -396,7 +479,15 @@ RunService:BindToRenderStep("SkillGambar", Enum.RenderPriority.Camera.Value + 2,
 	-- menghadap bidikan menjelang dan sesaat setelah jurus keluar
 	local tegas = (r and r.u - kini < 0.35) or (milik and milik.jurus and kini - milik.jurus.t0 < 0.3)
 	laju:menghadap(if tegas and tuju and akar then tuju - akar.Position else nil)
-	laju:maju(akar, h, kini)
+	penanda:gambar(lawan, if akar then akar.Position else nil)
+	laju:maju(akar, h, kini, {
+		medan = medan,
+		beku = saya ~= nil and Status.punya(saya, "Beku", kini),
+		lambat = saya ~= nil and Status.punya(saya, "Lambat", kini),
+		licin = saya ~= nil and Status.punya(saya, "Licin", kini),
+		jatuh = saya ~= nil and saya.jatuh ~= nil,
+		tarik = if saya and akar and Status.punya(saya, "Tertarik", kini) then efek:tarikan(akar.Position, SAYA.UserId, kini) else nil,
+	})
 
 	if kit.guncang > 0.01 then
 		if kit.bolehGetar then

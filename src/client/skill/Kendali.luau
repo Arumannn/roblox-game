@@ -63,7 +63,7 @@ function Kendali.baru(tekan: (string, string) -> (), waktu: () -> number): any
 		local g = buat("UIStroke", { Color = PUTIH, Thickness = 2, Transparency = 0.6, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, p)
 		self.pilihan[i] = { p = p, peran = k[1], arah = k[2].Unit, garis = g }
 	end
-	self.pesan = buat("TextLabel", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -14), Size = UDim2.fromOffset(250, 28), BackgroundColor3 = GELAP, BackgroundTransparency = 0.25, Font = Enum.Font.GothamMedium, TextSize = 15, TextColor3 = PUTIH, Text = "", Visible = false, ZIndex = 8 }, gui)
+	self.pesan = buat("TextLabel", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -38), Size = UDim2.fromOffset(250, 28), BackgroundColor3 = GELAP, BackgroundTransparency = 0.25, Font = Enum.Font.GothamMedium, TextSize = 15, TextColor3 = PUTIH, Text = "", Visible = false, ZIndex = 8 }, gui)
 	buat("UICorner", { CornerRadius = UDim.new(0, 8) }, self.pesan)
 
 	UserInputService.InputChanged:Connect(function(input: InputObject)

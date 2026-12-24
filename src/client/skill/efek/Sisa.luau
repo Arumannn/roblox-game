@@ -83,7 +83,7 @@ function Gambar.bekas(kit, s, u, t)
 	alas(kit, s.rupa, s.p, s.r * (if s.lanjut then 1.02 else lunak(u * 16)), s.benih, pudar)
 	if s.retak then
 		local r = s.r * 0.95 * lunak(u * 14)
-		kit:utuh("retak", s.retak, Hiasan.datar(kit, s.p, r, 0.2) * PUTAR(0, s.benih, 0), V(r, 2.4 * pudar + 0.05, r), 1 - lunak(u * 1.8 - 0.4))
+		kit:utuh("retak", s.retak, Hiasan.datar(kit, s.p, 0.3) * PUTAR(0, s.benih, 0), V(r, 2.4 * pudar + 0.05, r), 1 - lunak(u * 1.8 - 0.4))
 	end
 end
 

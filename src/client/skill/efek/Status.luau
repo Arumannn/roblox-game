@@ -1,0 +1,70 @@
+--!strict
+-- Tanda status di badan yang kena: terbakar, beku, lambat, retak, licin. Dipakai boneka dan petarung.
+local Hiasan = require(script.Parent.Hiasan) :: any
+local V = Vector3.new
+local PUTAR = CFrame.Angles
+
+local Status = {}
+-- lama tampilnya di HP, sama dengan aturan server
+Status.LAMA = { Terbakar = 3, Lambat = 1.5, Beku = 1.2, Licin = 1, Retak = 4, Tertarik = 0.5 } :: { [string]: number }
+
+function Status.punya(b: any, nama: string, kini: number): boolean
+	local s = b.status[nama]
+	return s ~= nil and s > kini
+end
+local punya = Status.punya
+
+-- daftar = nama status dari server
+function Status.beri(b: any, daftar: { string }, kini: number)
+	for _, nama in daftar do
+		if Status.LAMA[nama] then
+			b.status[nama] = math.max(b.status[nama] or 0, kini + Status.LAMA[nama])
+		end
+	end
+end
+
+-- tegak = tempat berpijak, arah atasnya ikut miring badan; dasar = titik di lantai; s = ukuran badan (boneka kecil 1)
+function Status.gambar(kit: any, b: any, tegak: CFrame, dasar: Vector3, s: number, kini: number)
+	local id = tostring(b.id)
+	local acak = b.id % 7
+	local cf = CFrame.new(dasar)
+	if punya(b, "Terbakar", kini) then
+		for i = 1, 3 do
+			local a = i * 2.094 + 0.5
+			local r = 0.8 * s
+			Hiasan.api(kit, tegak * CFrame.new(math.cos(a) * r, (1.3 + 0.8 * (i % 3)) * s, math.sin(a) * r), 2.3 * s, kini, i + acak)
+		end
+		local kotak = tegak * CFrame.new(0, 2.6 * s, 0)
+		kit:sembur("status" .. id .. "api", "kobar", kotak, V(1.6, 2.6, 1.6) * s, 11, 0.41 * s)
+		kit:sembur("status" .. id .. "bara", "bara", kotak, V(1.6, 2.6, 1.6) * s, 8, 0.8)
+		kit:sembur("status" .. id .. "asap", "asap", kotak * CFrame.new(0, 2.4 * s, 0), V(1, 0.5, 1) * s, 2.5, 0.5)
+		Hiasan.alas(kit, "cahaya_api", dasar, 4 * s, 0, 0.7, 0.25)
+	end
+	if punya(b, "Beku", kini) then
+		-- terkurung kristal
+		for i = 1, 6 do
+			local a = i * 1.047 + acak
+			local r = 1.0 * s
+			kit:utuh("kristal", if i % 2 == 0 then "es_terang" else "es", cf * CFrame.new(math.cos(a) * r, -0.2, math.sin(a) * r) * PUTAR(-math.sin(a) * 0.10, a, math.cos(a) * 0.10), V(0.95, (1.45 + 0.35 * (i % 3)), 0.95) * s)
+		end
+		Hiasan.alas(kit, "beku", dasar, 3 * s, acak, 1, 0.2)
+		kit:sembur("status" .. id .. "kabut", "kabut", cf * CFrame.new(0, 1.3, 0), V(3, 0.5, 3) * s, 5, 0.6)
+	elseif punya(b, "Lambat", kini) then
+		for i = 1, 5 do
+			local a = i * 1.257 + acak
+			kit:utuh("kristal", if i % 2 == 0 then "es_terang" else "es", cf * CFrame.new(math.cos(a) * 1.15 * s, -0.15, math.sin(a) * 1.15 * s) * PUTAR(math.sin(a) * 0.4, a, -math.cos(a) * 0.4), V(0.5, 0.42 + 0.12 * (i % 3), 0.5) * s)
+		end
+		Hiasan.alas(kit, "beku", dasar, 2.3 * s, acak, 0.8, 0.2)
+	end
+	if punya(b, "Retak", kini) then
+		-- garis retak putih menempel di depan dan belakang badan
+		for _, sisi in { -1, 1 } do
+			kit:utuh("retak", "putih", tegak * CFrame.new(0, 2.9 * s, sisi * 0.86 * s) * PUTAR(1.571, 0, 0), V(0.95, 2.2, 1.25) * s)
+		end
+	end
+	if punya(b, "Licin", kini) then
+		Hiasan.alas(kit, "beku", dasar, 2 * s, acak, 0.9, 0.2)
+	end
+end
+
+return Status
