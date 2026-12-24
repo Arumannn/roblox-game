@@ -24,6 +24,14 @@ Nomor 1 sampai 3 diminta Arman dan sedang dikerjakan bersamaan. Sisanya urutan s
 - Nama game.
 - Dua contoh video yang pernah ditawarkan dan belum dijawab: terbang dan black hole, serta tiga combo buatan Arman.
 
+## Arena fighting (25 Desember 2026)
+
+- Berubah: arah game jadi fighting dulu, 1 lawan 1 dan 2 lawan 2 (Arman, 02.54). Arena hutan jadi: lantai batu bundar radius 46 stud, empat batu pelindung, akar dan batu rendah di tepi, pohon induk dan gerbang sebagai pemandangan, rune menyala saat malam.
+- Berkas: `assets/arena/`, `src/shared/arena/`, `scripts/susun-arena.py`, `tests/arena.luau`, dan sambungan di `default.project.json` serta alur "Kirim ke Roblox".
+- Kode lain cukup memakai `src/shared/arena/init.luau`: `muat`, `gambar`, `fisik`, `titikMulai`, `bidang`, `didalam`, `aturJam`.
+- Berat: sekitar 107 ribu segitiga dari mata pemain. Belum dites di Roblox atau HP.
+- Lanjut: arena es (danau licin di tengah) dan arena gurun (dua bidang pasir), lalu unggah setelah Arman setuju.
+
 ## Keadaan sekarang
 
 | Bagian | Keadaan | Sudah dites di Roblox? |

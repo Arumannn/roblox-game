@@ -1,0 +1,22 @@
+{
+  "nama": "Arena fighting",
+  "berkas": {
+    "arena-hutan.glb": "Model",
+    "batu-normal.png": "Image",
+    "batu-warna.png": "Image",
+    "daun-normal.png": "Image",
+    "daun-warna.png": "Image",
+    "dedaun-normal.png": "Image",
+    "dedaun-warna.png": "Image",
+    "kasar.png": "Image",
+    "kulit-normal.png": "Image",
+    "kulit-warna.png": "Image",
+    "licin.png": "Image",
+    "lumut-normal.png": "Image",
+    "lumut-warna.png": "Image",
+    "tanah-normal.png": "Image",
+    "tanah-warna.png": "Image",
+    "tudung-normal.png": "Image",
+    "tudung-warna.png": "Image"
+  }
+}

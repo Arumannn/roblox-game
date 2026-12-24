@@ -8,6 +8,11 @@
         "$path": "src/shared/hutan",
         "Nomor": { "$path": "susunan/Nomor.luau" },
         "Tampilan": { "$path": "susunan/Tampilan.model.json" }
+      },
+      "Arena": {
+        "$path": "src/shared/arena",
+        "Nomor": { "$path": "susunan/arena/Nomor.luau" },
+        "Tampilan": { "$path": "susunan/arena/Tampilan.model.json" }
       }
     },
     "ServerScriptService": {
