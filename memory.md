@@ -8,10 +8,10 @@ Ingatan proyek: apa yang sudah berubah, kenapa, dan apa langkah berikutnya. Penj
 
 ## Lanjut dari sini
 
-1. **Tes arena boneka latihan dan mantra gambar di HP Arman.** Kodenya sudah ada, belum pernah jalan di Roblox. Yang harus dilihat: gambar dan nyala skill muncul, tepi api dan kabut di tanah, tombol enak ditekan, pose tokoh, suara, dan FPS saat combo besar.
+1. **Tes arena boneka latihan, mantra gambar, 18 skill, dan duel bot di HP Arman.** Kodenya sudah ada, belum pernah jalan di Roblox. Yang harus dilihat: gambar dan nyala skill muncul, tepi api dan kabut di tanah, tombol enak ditekan, pose tokoh, suara, dan FPS saat combo besar.
 2. **Unggah dan lihat tiga arena di HP.** Yang harus dilihat: gambar arena muncul, FPS di tiap arena, rasa licin dan pasir, dan kilau batas.
-3. **Pertandingan.** 1 lawan 1 melawan bot (ronde, skor, main lagi), lalu 2 lawan 2 dengan bot mengisi tempat kosong, lalu pemain lawan pemain. Arenanya hutan, es, dan gurun.
-4. **Elemen berikutnya:** alam, air, tanah, petir. Bahannya `arsip/desain/skill/`.
+3. **Pemain lawan pemain.** Duel bot 1 lawan 1 dan 2 lawan 2 sudah jalan di simulasi; tinggal mencari lawan dan mengisi tempat bot dengan pemain.
+4. **Kelompok berikutnya dari rancangan sihir lukis:** listrik dan tanah, mantra Bintang yang dibayar Gema, racikan 4 dan 5 elemen, lalu simbol sisanya. Bekal 6 simbol + Bintang dan pembukaan skill bertahap belum ada kodenya.
 
 Di bawah ini ditunda sampai game bertarungnya jadi:
 
@@ -55,10 +55,11 @@ Di bawah ini ditunda sampai game bertarungnya jadi:
 | Bahan dan tekstur bersama | 16 bahan dan 2 lembar gambar tumbuhan jadi | Belum |
 | Pengubah model ke gaya halus | Setengah jadi, baru dicoba di hutan | Belum |
 | 353 model dasar, 41 isi khas | Jadi dalam gaya bersegi lama, harus dihaluskan | Belum |
-| 12 skill api, angin, es, combonya, dan arena boneka | Kode, aset, dan video simulasi jadi | Belum |
+| 18 skill api, angin, es, combonya, dan arena boneka | Kode, aset, dan video simulasi jadi | Belum |
+| Duel lawan bot, 1 lawan 1 dan 2 lawan 2 | Kode dan video simulasi jadi | Belum |
 | Skill di arena hutan, es, gurun | Kode, model, dan gambar simulasi jadi | Belum |
 | Mantra digambar dengan jari | Kode dan video simulasi jadi | Belum |
-| Skill alam, air, tanah, petir | Rancangan dan data jadi | Belum |
+| Skill listrik dan tanah, mantra Bintang, simbol lain | Rancangan dan data jadi | Belum |
 | Dunia tanpa ujung, monster, PvP, alat, simpan data | Belum dimulai | Belum |
 
 ### Hasil tes terakhir
@@ -67,6 +68,12 @@ Dijalankan ulang 25 Desember 2026 di komputer cloud, **di luar Roblox**, dengan 
 
 | Tes | Hasil |
 |---|---|
+| `tests/skill` | 59 lulus |
+| `tests/skill-aturan` | 34 lulus: Gema, segel, batas 3 benda, sifat 6 skill baru dan racikan |
+| `tests/skill-arena` | 30 lulus |
+| `tests/skill-laga` | 32 lulus: duel, bot, 2 lawan 2 |
+| `tests/goresan` | 26 lulus. Jempolnya buatan komputer, bukan tangan orang. Simbol goyang dikenali 99,7 sampai 100%, yang digambar asal 94 sampai 98%. Coretan acak masih jadi mantra 29%, siku L terbaca Lembah atau Puncak 78% |
+| `tests/arena` | 43 lulus |
 | Susun file game, dengan dan tanpa kode makhluk | Dua-duanya jadi. Bentrokan di `default.project.json` sudah dibereskan |
 | `tests/hutan-layar` | Lulus |
 | `tests/hutan` | Berhenti di satu pemeriksaan, karena tesnya ditulis sebelum aset punya nomor. Kalau `id.json` disingkirkan dulu, 24 dari 24 lulus. Yang perlu diperbarui tesnya, bukan hutannya |
@@ -111,6 +118,9 @@ Kata-katanya ditulis seperti di chat. Jam dalam WIB.
 | 25 Des 04.14 | "harus pilih dulu element nya apa, jadi ketika gambar bintang di api dan di es itu hasilnya beda", lalu 04.16 "Oke, buat" | Mantra digambar di lingkaran kanan; dibuat versi cobanya di arena boneka |
 | 25 Des 05.02 | "harusnya Slash api itu muncul ketika ada dinding api ditembak oleh Slash angin" | Combo dengan skill yang berdiri hanya terjadi di arena, tidak di tangan |
 
+| 25 Des 05.27 | "Mantap cmn simbolnya ubah aja kek kristal matahari itu ribet begitupun tiga pusat, dan yang bervolume kek sabit ribet. Tapi udah aku approve lanjutkan aja sekalian revisi" | Rancangan sihir lukis disetujui, simbolnya jadi garis sederhana |
+| 25 Des 05.28 | "Buatkan skillnya super keren yaaa" | Rupa skill jadi ukuran utama |
+
 ## Yang perlu diingat
 
 - Mengirim ke Roblox mengganti seluruh isi game tujuan. Jangan simpan hasil kerja hanya di Studio.
@@ -138,6 +148,24 @@ Kata-katanya ditulis seperti di chat. Jam dalam WIB.
 ```
 
 ## Riwayat
+
+### 25 Des 2026: kelompok 1 sihir lukis, 6 skill dan combo baru
+- Berubah: 6 skill baru (Pilar Api, Cambuk Bara, Angin Naik, Tebas Ganda, Taring Es, Sabit Beku), 6 combo arena dengan wujud menurut pemicunya, 12 racikan dua elemen yang wujudnya ditentukan simbol terakhir, dua kerangka efek baru (gelombang dan tugu), Gema, segel 0,7 detik, dan batas 3 benda berdiri.
+- Berubah: simbol dibaca dari data rancangan. Puncak (^) dan Lembah (V) dibedakan dari arah sudutnya, contohnya garis tipis tanpa isian.
+- Berubah: tiap skill dan combo baru punya gambar geraknya sendiri di `efek/Khas`, dengan bentuk baru: tiang api, ruas cambuk, taring, sabit, ombak, roda, heliks, dan gambar air serta uap. Yang kalah bagus dari efek lama dikerjakan ulang: Tebas Ganda, Air Bah (tiga kali), Kabut Panas, Roda Api, Slash Serpihan, Gapura Kobar, Sayap Bara, Cermin Suhu, Tirai Salju, Langkah Kontras, Luncur Angin.
+- Berubah: bot memakai skill dan combo baru, dan melompati ombak.
+- Alasan: rancangan sihir lukis disetujui Arman, dan "Buatkan skillnya super keren yaaa".
+- Berkas: `src/shared/skill/`, `src/server/skill/`, `src/client/skill/efek/Khas.luau`, `assets/skill/`, `scripts/buat-simbol.py`, `tests/skill-aturan.luau`.
+- Tes: di luar Roblox saja, lihat tabel di atas. Terlempar ke atas, gesit, dan pandangan kabur belum pernah dirasakan di badan Roblox yang asli.
+- Lanjut: lihat di HP, lalu listrik dan tanah.
+
+### 25 Des 2026: duel lawan bot, 1 lawan 1 dan 2 lawan 2
+- Berubah: Menu punya Duel lawan bot dan 2 lawan 2. Hitung mundur, ronde 90 detik, dua ronde duluan menang, layar hasil, main lagi, kembali latihan. Tempat kosong diisi bot.
+- Berubah: pemain sekarang punya darah. Di latihan pulih sendiri, di duel tidak.
+- Alasan: "Dua-duanya" untuk 1v1 dan 2v2, dan arah game bertarung dulu.
+- Berkas: `src/server/skill/{Laga,Bot,BotBadan,Ruang}.luau`, `src/client/skill/LagaPapan.luau`, `tests/skill-laga.luau`.
+- Tes: di luar Roblox, dengan badan bot tiruan. Badan bot yang asli, jalannya, dan animasinya belum pernah terlihat di Roblox.
+- Lanjut: pemain lawan pemain.
 
 ### 25 Des 2026: skill disambungkan ke tiga arena luas
 - Berubah: latihan pindah dari lapangan hutan tes ke arena hutan, es, dan gurun berjari-jari 80 stud. Jangkauan, laju, dan luas skill dibesarkan; angka lukanya tetap. Danau es licin, pasir gurun berat, jurus dan terjangan berhenti di batas, dan server mengembalikan pemain yang keluar. Pemain sekarang punya darah 100 dan bisa kena luka, beku, lambat, terpental, dan tertarik tornado. Lawan di luar pandangan ditunjuk panah di tepi layar (dipakai saat duel). Tombol tes masuk satu Menu kecil.
