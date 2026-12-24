@@ -8,18 +8,19 @@ Ingatan proyek: apa yang sudah berubah, kenapa, dan apa langkah berikutnya. Penj
 
 ## Lanjut dari sini
 
-1. **Tes arena boneka latihan di HP Arman.** Kodenya sudah ada, belum pernah jalan di Roblox. Yang harus dilihat: bentuk skill muncul, tombol enak ditekan, pose tokoh, suara, dan FPS.
-2. **Pertandingan.** 1 lawan 1 melawan bot (ronde, skor, main lagi), lalu 2 lawan 2 dengan bot mengisi tempat kosong, lalu pemain lawan pemain. Arenanya hutan, es, dan gurun.
-3. **Elemen berikutnya:** alam, air, tanah, petir. Bahannya `arsip/desain/skill/`.
+1. **Tes arena boneka latihan di HP Arman.** Kodenya sudah ada, belum pernah jalan di Roblox. Yang harus dilihat: gambar dan nyala skill muncul, tepi api dan kabut di tanah, tombol enak ditekan, pose tokoh, suara, dan FPS saat combo besar.
+2. **Arena lebih luas** (jari-jari sekitar 80 stud) dengan batas supaya tidak keluar map. Jangkauan dan laju skill ikut disesuaikan, lawan jauh ditandai di pinggir layar.
+3. **Pertandingan.** 1 lawan 1 melawan bot (ronde, skor, main lagi), lalu 2 lawan 2 dengan bot mengisi tempat kosong, lalu pemain lawan pemain. Arenanya hutan, es, dan gurun.
+4. **Elemen berikutnya:** alam, air, tanah, petir. Bahannya `arsip/desain/skill/`.
 
 Di bawah ini ditunda sampai game bertarungnya jadi:
 
-4. **Aset dunia, mulai dari hutan.** Buka `arsip/aset/keren/halus/belum-selesai/BACA.md`. Lihat dulu hasil pengubah hutan sebagai gambar, karena belum pernah dilihat. Setelah cocok, urutannya langit, es, gurun, laut. Isi khas dulu, baru rumah, toko, dan benda kecil.
-5. **Makhluk halus.** Buka `arsip/roblox/makhluk/halus/belum-selesai/BACA.md`. Selesaikan klip hutan, langit, dan gurun, lalu buat empat makhluk laut.
-6. **Coba makhluk di Roblox.** Pasang kode di `arsip/roblox/makhluk/kode/` setelah Arman setuju. Pindahkan dulu tempat ujinya: spawn sekarang ada di hutan tes, sedangkan makhluknya masih di sekitar spawn lama.
-7. **Buat jam siang dan malam.** Jam game masih diam di pukul 14.00, jadi di game selalu siang: tidak ada yang menyala dan kaktus tidak akan berjalan. Jamnya harus berjalan di server juga.
-8. **Dunia.** Sistem petak dan satu biome dulu, baru empat lainnya.
-9. **Monster.**
+5. **Aset dunia, mulai dari hutan.** Buka `arsip/aset/keren/halus/belum-selesai/BACA.md`. Lihat dulu hasil pengubah hutan sebagai gambar, karena belum pernah dilihat. Setelah cocok, urutannya langit, es, gurun, laut. Isi khas dulu, baru rumah, toko, dan benda kecil.
+6. **Makhluk halus.** Buka `arsip/roblox/makhluk/halus/belum-selesai/BACA.md`. Selesaikan klip hutan, langit, dan gurun, lalu buat empat makhluk laut.
+7. **Coba makhluk di Roblox.** Pasang kode di `arsip/roblox/makhluk/kode/` setelah Arman setuju. Pindahkan dulu tempat ujinya: spawn sekarang ada di hutan tes, sedangkan makhluknya masih di sekitar spawn lama.
+8. **Buat jam siang dan malam.** Jam game masih diam di pukul 14.00, jadi di game selalu siang: tidak ada yang menyala dan kaktus tidak akan berjalan. Jamnya harus berjalan di server juga.
+9. **Dunia.** Sistem petak dan satu biome dulu, baru empat lainnya.
+10. **Monster.**
 
 ## Menunggu Arman
 
@@ -91,6 +92,8 @@ Kata-katanya ditulis seperti di chat. Jam dalam WIB.
 | 25 Des 02.07 | "Cocok, lanjut semua" | Tampilan hutan di HP disetujui untuk semua aset |
 | 25 Des 02.34 | "mulai lanjutkan aja semuanya tuntaskan aset asetnya skill skillnya animasi skill sampai ada boneka dummy" | Aset, makhluk, dan arena skill dikerjakan lagi |
 | 25 Des 02.54 | "untuk pengujian awal dulu, kenapa ga kita buat game fighting aja dulu dengan beberapa arena. Jadi bukan rpg dulu", lalu "Dua-duanya" untuk 1v1 atau 2v2 | Game bertarung dulu, dunia RPG menyusul |
+| 25 Des 03.18 | "mending lebih puasin lagi arena nya biar enak kesana sini", lalu "Terus kasih batas biar ga keluar map" | Arena diperluas dan diberi batas |
+| 25 Des 03.27 | "Bagusin efeknya dulu", lalu "Bagusin dulu si elementalnya buat jadi keren dan indah" | Efek skill dirombak sebelum dikirim |
 | 25 Des 02.35 | "lanjutin aja dari repo tadi", lalu "Kirim ke main" | Tidak ada repo baru, arsip dan catatan masuk ke `main` |
 
 ## Yang perlu diingat
@@ -120,6 +123,15 @@ Kata-katanya ditulis seperti di chat. Jam dalam WIB.
 ```
 
 ## Riwayat
+
+### 25 Des 2026: efek skill dirombak supaya keren dan indah
+- Berubah: semua skill dan combo memakai gambar permukaan yang menyala sendiri, partikel 16 gambar, lingkaran sihir, bekas di tanah, kilat, gelombang, dan jeda hantaman. Bentuk lama yang polos dibuang. Angka luka, isi ulang, dan aturan combo tidak berubah.
+- Alasan: Arman melihat video pertama dan minta efeknya dibagusin dulu.
+- Berkas: `src/client/skill/`, `src/shared/skill/Isi.luau`, `assets/skill/`, `scripts/susun-skill.py`, `default.project.json`, `tests/skill*.luau`
+- Tes: 49 tes di Lune lulus, termasuk batas beban tiap skill. Video simulasi siang dan malam memakai kode gambar yang sama, tapi cara menggambarnya tiruan. **Belum pernah jalan di Roblox.**
+- Diperbaiki: arah permukaan lembar dua muka (corong, tebasan, lidah api) ternyata nol semua, jadi cahayanya akan salah di Roblox juga. Sekarang tiap muka punya arah sendiri.
+- Catatan: peta `SurfaceAppearance` tidak bisa diisi saat main, jadi disiapkan oleh `scripts/susun-skill.py` di `susunan/TampilanSkill.model.json` lalu disalin oleh `Kit`. Kalau gambarnya belum diunggah, skill tampil polos.
+- Lanjut: tes di HP, lalu arena luas dengan batas.
 
 ### 25 Des 2026: arena boneka latihan dengan skill api, angin, dan es
 - Berubah: 12 skill dengan bentuk, gerak, suara, dan reaksi kena sendiri. Combo jalan dalam satu racikan atau saat skill bertemu di dunia, sendiri, berdua, dan dengan api unggun. Ada 7 boneka latihan, tombol HP dan komputer, serta tombol siang malam. Alur "Kirim ke Roblox" sekarang juga mengunggah `assets/skill`.

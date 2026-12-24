@@ -13,8 +13,8 @@ local TAHAN = 0.18 -- detik sebelum kipas pilihan terbuka
 local UKURAN, JARAK = 66, 104
 local GELAP, PUTIH = Color3.fromRGB(12, 20, 28), Color3.new(1, 1, 1)
 local WARNA = { api = Color3.fromRGB(226, 88, 24), angin = Color3.fromRGB(116, 158, 146), es = Color3.fromRGB(52, 142, 190) }
--- gambar di tombol: { nama, { geser x, y, ukuran } ... }; angin memakai tiga garis
-local GAMBAR = { api = { "nyala", { 0, 6, 32 } }, es = { "keping", { 0, 6, 32 } }, angin = { "gores", { 3, -6, 38 }, { -4, 3, 46 }, { 5, 17, 36 } } }
+-- gambar di tombol: { nama, { geser x, y, ukuran } ... }
+local GAMBAR = { api = { "ikon_api", { 0, 6, 36 } }, es = { "ikon_es", { 0, 6, 36 } }, angin = { "ikon_angin", { 0, 6, 38 } } }
 -- arah tombol elemen dari tombol lompat, dan arah pilihan dari tombol elemen
 local LINGKAR = { Vector2.new(-112, 6), Vector2.new(-88, -80), Vector2.new(-4, -116) }
 local KIPAS = { { "tahan", Vector2.new(-1, 0.15) }, { "area", Vector2.new(-0.72, -0.70) }, { "gerak", Vector2.new(0.1, -1) } }

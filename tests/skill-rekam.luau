@@ -107,7 +107,7 @@ local mulaiKlip = 0
 
 local function rekam(P, ad, kamera, judul)
 	local kit = P.kit
-	local f = { g = {}, b = {}, p = {}, l = {}, t = {}, d = {}, m = kit.malam, c = kamera, n = judul }
+	local f = { g = {}, b = {}, p = {}, s = { _ = 0 }, l = {}, t = {}, d = {}, m = kit.malam, c = kamera, n = judul }
 	for _, g in kit.gambar do
 		local baris = { nomor(noMesh, MESH, g[1]), nomor(noRupa, RUPA, g[2]) }
 		for _, x in angka(g[3]) do
@@ -116,6 +116,7 @@ local function rekam(P, ad, kamera, judul)
 		for _, x in titik(g[4]) do
 			table.insert(baris, x)
 		end
+		table.insert(baris, bulat(g[5]))
 		table.insert(f.g, baris)
 	end
 	for id = 1, 2 do
@@ -124,7 +125,10 @@ local function rekam(P, ad, kamera, judul)
 		end
 	end
 	for _, s in kit.semprot do
-		table.insert(f.p, { s[1], titik(s[2]), s[3], titik(s[4]) })
+		table.insert(f.p, { s[1], titik(s[2]), s[3], titik(s[4]), s[5] })
+	end
+	for k, s in kit.pancar do
+		f.s[tostring(k)] = { s[1], angka(s[2]), titik(s[3]), s[4], s[5] }
 	end
 	for _, l in kit.lampu do
 		table.insert(f.l, { titik(l[1]), hex(l[2]), l[3], l[4] })
@@ -152,11 +156,13 @@ local function rekam(P, ad, kamera, judul)
 end
 
 local ringkas = {}
+local rupaSemua, partikelSemua = {}, {}
 for nomorAdegan, ad in Adegan do
 	if PILIH and not table.find(string.split(PILIH, ","), ad.id) then
 		continue
 	end
 	local P = Panggung.baru("..", { malam = ad.malam })
+	rupaSemua, partikelSemua = P.Gaya, P.Partikel
 	for _, p in ad.pemain do
 		P:tambahPemain(table.unpack(p))
 	end
@@ -195,6 +201,13 @@ local nama = {}
 for _, j in SENDI do
 	table.insert(nama, { j[1], { j[5].X, j[5].Y, j[5].Z } })
 end
-fs.writeFile(KELUAR, serde.encode("json", { mesh = MESH, rupa = RUPA, badan = nama, bingkai = bingkai, suara = suara }))
+local gaya = {}
+for nama, g in rupaSemua do
+	gaya[nama] = {}
+	for i, q in g do
+		gaya[nama][i] = { w = hex(q.warna), neon = q.bahan == roblox.Enum.Material.Neon, t = q.tembus, k = q.kilau, g = q.gambar, p = q.pijar }
+	end
+end
+fs.writeFile(KELUAR, serde.encode("json", { mesh = MESH, rupa = RUPA, badan = nama, bingkai = bingkai, suara = suara, gaya = gaya, partikel = partikelSemua }))
 print(table.concat(ringkas, "\n"))
 print(#bingkai, "bingkai")

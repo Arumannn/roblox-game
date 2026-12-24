@@ -13,19 +13,57 @@ local Partikel = require(script.Parent.Partikel) :: any
 
 local JAUH = CFrame.new(0, 3000, 0) -- tempat menunggu potongan yang tidak dipakai
 local LAMPU = 3
+local BATAS_SEMBUR = 420 -- partikel per detik dari semua pemancar sekaligus; lebih dari ini dijarangkan rata
 -- pengganti kalau bentuknya gagal dimuat, supaya skill tetap bisa dicoba
-local GANTI = { bola = "Ball", paruh = "Ball", permata = "Ball", bara = "Ball" }
-local BAWAAN = { asap = "rbxasset://textures/particles/smoke_main.dds", nyala = "rbxasset://textures/particles/fire_main.dds" }
+local GANTI = { bola = "Ball", permata = "Ball" }
+local BAWAAN = { buku_asap = "rbxasset://textures/particles/smoke_main.dds", buku_api = "rbxasset://textures/particles/fire_main.dds", buku_ledak = "rbxasset://textures/particles/fire_main.dds" }
 
 local Kit = {}
 Kit.__index = Kit
 
-local function warna(hex: string): Color3
-	return Color3.fromHex(hex)
+local function urutanAngka(t: { number }, skala: number): NumberSequence
+	return NumberSequence.new({ NumberSequenceKeypoint.new(0, t[1] * skala), NumberSequenceKeypoint.new(0.5, t[2] * skala), NumberSequenceKeypoint.new(1, t[3] * skala) })
 end
 
-local function urutanAngka(t: { number }): NumberSequence
-	return NumberSequence.new({ NumberSequenceKeypoint.new(0, t[1]), NumberSequenceKeypoint.new(0.5, t[2]), NumberSequenceKeypoint.new(1, t[3]) })
+-- skala dibulatkan ke tangga ukuran, supaya pemancarnya bisa dipakai bergantian
+local function tangga(skala: number): number
+	return math.clamp(math.round(math.log(math.max(skala, 0.1)) / math.log(1.25)), -5, 5)
+end
+
+local function buatPemancar(nama: string, tingkat: number): ParticleEmitter
+	local r = Partikel[nama]
+	local skala = 1.25 ^ tingkat
+	local p = Instance.new("ParticleEmitter")
+	local id = Nomor.gambar[r.gambar]
+	p.Texture = if id then "rbxassetid://" .. id else BAWAAN[r.gambar] or "rbxasset://textures/particles/sparkles_main.dds"
+	p.Enabled = false
+	p.Color = ColorSequence.new(Color3.fromHex(r.warna[1]), Color3.fromHex(r.warna[2]))
+	p.Size = urutanAngka(r.ukuran, skala)
+	p.Transparency = urutanAngka(r.tembus, 1)
+	p.Lifetime = NumberRange.new(r.umur[1], r.umur[2])
+	p.Speed = NumberRange.new(r.laju[1], r.laju[2])
+	p.SpreadAngle = Vector2.new(r.sebar, r.sebar)
+	p.Acceleration = Vector3.new(0, r.tarik, 0)
+	p.Drag = r.rem
+	p.Rotation = NumberRange.new(-r.miring, r.miring)
+	p.RotSpeed = NumberRange.new(-r.putar, r.putar)
+	p.LightEmission = r.terang
+	p.LightInfluence = r.sinar
+	if r.buku and id then
+		p.FlipbookLayout = Enum.ParticleFlipbookLayout.Grid4x4
+		p.FlipbookMode = Enum.ParticleFlipbookMode.OneShot
+		p.FlipbookBlendFrames = true
+	end
+	if r.arah then
+		p.Orientation = if r.arah == "searah" then Enum.ParticleOrientation.VelocityParallel else Enum.ParticleOrientation.VelocityPerpendicular
+	end
+	p.LockedToPart = r.ikut == true
+	if r.masuk then
+		p.Shape = Enum.ParticleEmitterShape.Sphere
+		p.ShapeStyle = Enum.ParticleEmitterShapeStyle.Surface
+		p.ShapeInOut = Enum.ParticleEmitterShapeInOut.Inward
+	end
+	return p
 end
 
 function Kit.baru(): any
@@ -44,35 +82,9 @@ function Kit.baru(): any
 	jangkar.Parent = wadah
 	local self = setmetatable({
 		wadah = wadah, jangkar = jangkar, tinggi = Arena.tinggi, kini = 0, malam = 0, contoh = {} :: { [string]: any },
-		simpan = {} :: { [string]: any }, daftar = {} :: { any }, semprot = {} :: { [string]: any }, lampu = {} :: { any }, minta = {} :: { any }, sisaLampu = {} :: { any },
-		suara = {} :: { [string]: any }, dengungan = {} :: { [number]: any }, guncang = 0, bolehGetar = true, jumlah = 0,
+		simpan = {} :: { [string]: any }, daftar = {} :: { any }, semprot = {} :: { [string]: any }, pancar = {} :: { [string]: any }, simpanSembur = {} :: { [string]: { any } }, lampu = {} :: { any }, minta = {} :: { any }, sisaLampu = {} :: { any },
+		suara = {} :: { [string]: any }, dengungan = {} :: { [number]: any }, tampilan = nil :: Instance?, irama = nil :: any, guncang = 0, bolehGetar = true, jumlah = 0,
 	}, Kit)
-	for nama, r in Partikel do
-		local daftar = {}
-		for i = 1, 3 do
-			local a = Instance.new("Attachment")
-			a.Parent = jangkar
-			local p = Instance.new("ParticleEmitter")
-			local id = Nomor.gambar[r.gambar]
-			p.Texture = if id then "rbxassetid://" .. id else BAWAAN[r.gambar] or "rbxasset://textures/particles/sparkles_main.dds"
-			p.Enabled = false
-			p.Color = ColorSequence.new(warna(r.warna[1]), warna(r.warna[2]))
-			p.Size = urutanAngka(r.ukuran)
-			p.Transparency = urutanAngka(r.tembus)
-			p.Lifetime = NumberRange.new(r.umur[1], r.umur[2])
-			p.Speed = NumberRange.new(r.laju[1], r.laju[2])
-			p.SpreadAngle = Vector2.new(r.sebar, r.sebar)
-			p.Acceleration = Vector3.new(0, r.tarik, 0)
-			p.Drag = r.rem
-			p.Rotation = NumberRange.new(-180, 180)
-			p.RotSpeed = NumberRange.new(-r.putar, r.putar)
-			p.LightEmission = r.terang
-			p.LightInfluence = 1 - r.terang
-			p.Parent = a
-			daftar[i] = { a, p }
-		end
-		self.semprot[nama] = { daftar = daftar, giliran = 0 }
-	end
 	for i = 1, LAMPU do
 		local a = Instance.new("Attachment")
 		a.Parent = jangkar
@@ -89,6 +101,7 @@ end
 function Kit.muat(self: any, aset: Instance?): number
 	local patokan = aset and Pasang.patokan(aset)
 	local kurang = 0
+	self.tampilan = bersama:FindFirstChild("Tampilan")
 	for nama, info in Isi do
 		local asli = if patokan then Pasang.cari(aset, "s_" .. nama) else nil
 		local part: BasePart
@@ -121,17 +134,28 @@ function Kit.muat(self: any, aset: Instance?): number
 	return kurang
 end
 
-local function dandani(p: BasePart, rupa: string, malam: number)
-	local g = Gaya[rupa][if malam > 0.5 then 2 else 1]
+-- Mewarnai satu potongan. s = simpanannya, n = nomor potongannya.
+local function dandani(s: any, n: number, malam: number)
+	local p = s.part[n]
+	local g = Gaya[s.rupa][if malam > 0.5 then 2 else 1]
+	local sa = s.sa[n]
+	-- bergambar tapi gambarnya belum ada di Roblox: warna polos yang tembus
+	s.dasar = if g.gambar and not sa and g.tembus > 0 then 0.6 else g.tembus
 	p.Material = g.bahan
 	p.Color = g.warna
-	p.Transparency = g.tembus
 	p.Reflectance = g.kilau
+	p.Transparency = 1 - (1 - s.dasar) * s.pudar[n]
+	if sa then
+		sa.Color = g.warna
+		sa.EmissiveStrength = g.pijar
+	end
 end
 
-function Kit.utuh(self: any, mesh: string, rupa: string, cf: CFrame, skala: Vector3)
+-- pudar: 1 = penuh, 0 = tidak tampak
+function Kit.utuh(self: any, mesh: string, rupa: string, cf: CFrame, skala: Vector3, pudar: number?)
 	local c = self.contoh[mesh]
-	if not c then
+	local tampak = math.clamp(pudar or 1, 0, 1)
+	if not c or tampak < 0.03 then
 		return
 	end
 	local u, t = c.info.ukuran, c.info.tengah
@@ -142,7 +166,7 @@ function Kit.utuh(self: any, mesh: string, rupa: string, cf: CFrame, skala: Vect
 	local kunci = mesh .. "|" .. rupa
 	local s = self.simpan[kunci]
 	if not s then
-		s = { n = 0, part = {}, cf = {}, ukuran = {}, contoh = c, rupa = rupa, terakhir = 0 }
+		s = { n = 0, part = {}, sa = {}, pudar = {}, cf = {}, ukuran = {}, rupa = rupa, dasar = 0, terakhir = 0 }
 		self.simpan[kunci] = s
 		table.insert(self.daftar, s)
 	end
@@ -151,13 +175,20 @@ function Kit.utuh(self: any, mesh: string, rupa: string, cf: CFrame, skala: Vect
 	local p = s.part[n]
 	if not p then
 		p = c.part:Clone()
-		dandani(p, rupa, self.malam)
-		if c.ganti and (mesh == "cincin" or mesh == "corong" or mesh == "tirai") then
-			p.Transparency = 0.8
+		s.part[n], s.pudar[n] = p, tampak
+		local gambar = Gaya[rupa][1].gambar
+		local contoh = if gambar and not c.ganti and self.tampilan then self.tampilan:FindFirstChild(gambar) else nil
+		if contoh then
+			local sa = contoh:Clone()
+			sa.Parent = p
+			s.sa[n] = sa
 		end
+		dandani(s, n, self.malam)
 		p.CFrame = JAUH
 		p.Parent = self.wadah
-		s.part[n] = p
+	elseif math.abs(s.pudar[n] - tampak) > 0.03 or (tampak == 1 and s.pudar[n] ~= 1) then
+		s.pudar[n] = tampak
+		p.Transparency = 1 - (1 - s.dasar) * tampak
 	end
 	local lama = s.ukuran[n]
 	-- ukuran hanya diganti kalau bedanya terasa
@@ -170,21 +201,78 @@ function Kit.utuh(self: any, mesh: string, rupa: string, cf: CFrame, skala: Vect
 	s.cf[n] = cf * CFrame.new(t[1] * skala.X, t[2] * skala.Y, t[3] * skala.Z) * c.putar
 end
 
-function Kit.partikel(self: any, nama: string, p: Vector3, n: number, arah: Vector3)
-	local s = self.semprot[nama]
-	s.giliran = s.giliran % 3 + 1
-	local a, e = s.daftar[s.giliran][1], s.daftar[s.giliran][2]
+-- sekali semprot: n butir dari satu titik
+function Kit.partikel(self: any, nama: string, p: Vector3, n: number, arah: Vector3, skala: number?)
+	local tingkat = tangga(skala or 1)
+	local kunci = nama .. tingkat
+	local s = self.semprot[kunci]
+	if not s then
+		s = { daftar = {}, giliran = 0 }
+		self.semprot[kunci] = s
+	end
+	s.giliran = s.giliran % 4 + 1
+	local d = s.daftar[s.giliran]
+	if not d then
+		local a = Instance.new("Attachment")
+		a.Parent = self.jangkar
+		local e = buatPemancar(nama, tingkat)
+		e.Parent = a
+		d = { a, e }
+		s.daftar[s.giliran] = d
+	end
 	local atas = if arah.Magnitude > 1e-3 then arah.Unit else Vector3.yAxis
 	local kanan = if math.abs(atas.Y) > 0.95 then Vector3.xAxis else Vector3.yAxis:Cross(atas).Unit
-	a.WorldCFrame = CFrame.fromMatrix(p, kanan, atas)
-	e:Emit(n)
+	d[1].WorldCFrame = CFrame.fromMatrix(p, kanan, atas)
+	d[2]:Emit(n)
+end
+
+-- Semburan terus-menerus dari dalam kotak ke arah +Y-nya, laju butir per detik. Diminta tiap bingkai; begitu tidak diminta
+-- pemancarnya berhenti dan kembali ke simpanan.
+function Kit.sembur(self: any, kunci: string, nama: string, cf: CFrame, kotak: Vector3, laju: number, skala: number?)
+	if laju < 0.5 then
+		return
+	end
+	local s = self.pancar[kunci]
+	if not s then
+		local tingkat = tangga(skala or 1)
+		local rak = nama .. tingkat
+		local sisa = self.simpanSembur[rak]
+		if sisa and #sisa > 0 then
+			s = table.remove(sisa)
+		else
+			local p = Instance.new("Part")
+			p.Name = "Sembur"
+			p.Anchored = true
+			p.CanCollide = false
+			p.CanQuery = false
+			p.CanTouch = false
+			p.CastShadow = false
+			p.Transparency = 1
+			local e = buatPemancar(nama, tingkat)
+			e.EmissionDirection = Enum.NormalId.Top
+			e.Parent = p
+			p.Parent = self.wadah
+			s = { part = p, e = e, rak = rak, laju = 0, kotak = Vector3.zero, nyala = false }
+		end
+		self.pancar[kunci] = s
+	end
+	s.minta, s.cf = laju, cf
+	if (s.kotak - kotak).Magnitude > 0.05 * s.kotak.Magnitude then
+		s.kotak = kotak
+		s.part.Size = Vector3.new(math.max(0.05, kotak.X), math.max(0.05, kotak.Y), math.max(0.05, kotak.Z))
+	end
+end
+
+-- jeda singkat saat hantaman besar di dekat layar
+function Kit.jeda(self: any, lama: number, p: Vector3)
+	if self.irama and self.bolehGetar and (Workspace.CurrentCamera.CFrame.Position - p).Magnitude < 90 then
+		self.irama:jeda(lama)
+	end
 end
 
 -- lama = detik; tanpa lama berarti hanya untuk bingkai ini
 function Kit.cahaya(self: any, p: Vector3, w: Color3, kuat: number, jauh: number, lama: number?)
-	if self.malam < 0.3 then
-		return
-	end
+	kuat *= 0.45 + 0.55 * self.malam -- siang cukup tipis
 	if lama then
 		table.insert(self.sisaLampu, { p = p, w = w, k = kuat, j = jauh, sampai = self.kini + lama })
 	else
@@ -283,11 +371,44 @@ function Kit.selesai(self: any)
 		end
 		s.terakhir = s.n
 	end
+	local jumlah = #parts
+	local total = 0
+	for _, s in self.pancar do
+		total += s.minta or 0
+	end
+	local jarang = math.min(1, BATAS_SEMBUR / math.max(total, 1))
+	for kunci, s in self.pancar do
+		if s.minta then
+			table.insert(parts, s.part)
+			table.insert(cfs, s.cf)
+			local laju = s.minta * jarang
+			if math.abs(laju - s.laju) > s.laju * 0.08 then
+				s.laju = laju
+				s.e.Rate = laju
+			end
+			if not s.nyala then
+				s.nyala = true
+				s.e.Enabled = true
+			end
+			s.minta = nil
+		else
+			s.nyala = false
+			s.e.Enabled = false
+			self.pancar[kunci] = nil
+			local rak = self.simpanSembur[s.rak]
+			if not rak then
+				rak = {}
+				self.simpanSembur[s.rak] = rak
+			end
+			table.insert(rak, s)
+		end
+	end
+	self.semburan = total
 	if #parts > 0 then
 		Workspace:BulkMoveTo(parts, cfs, Enum.BulkMoveMode.FireCFrameChanged)
 	end
-	self.jumlah = #parts
-	-- hanya beberapa lampu terdekat yang menyala, dan hanya malam
+	self.jumlah = jumlah
+	-- hanya beberapa lampu terdekat yang menyala
 	for i = #self.sisaLampu, 1, -1 do
 		local l = self.sisaLampu[i]
 		if self.kini > l.sampai then
@@ -315,8 +436,8 @@ end
 function Kit.aturMalam(self: any, malam: number)
 	self.malam = malam
 	for _, s in self.daftar do
-		for _, p in s.part do
-			dandani(p, s.rupa, malam)
+		for n in s.part do
+			dandani(s, n, malam)
 		end
 	end
 end

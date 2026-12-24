@@ -119,34 +119,38 @@ function Boneka.gambar(self: any, kini: number, dt: number)
 		if b.jenis == "penembak" and not b.jatuh then
 			-- tanda di dada yang memerah sebelum menembak
 			local isi = lunak(1 - (kini - b.tembak) / 0.5)
-			kit:utuh("permata", if isi > 0.05 then "api" else "panah", badan * CFrame.new(0, 3.05 * s, -0.86 * s) * PUTAR(1.57, 0, 0), V(0.5, 0.22, 0.5) * s * (1 + 0.5 * isi))
+			kit:utuh("permata", if isi > 0.05 then "retak_api" else "panah", badan * CFrame.new(0, 3.05 * s, -0.86 * s) * PUTAR(1.57, 0, 0), V(0.5, 0.22, 0.5) * s * (1 + 0.5 * isi))
 		end
 		if b.jatuh then
 			continue
 		end
 		if punya(b, "Terbakar", kini) then
-			for i = 1, 4 do
-				local a = i * 1.571 + 0.5
-				local r = 0.86 * s
-				Hiasan.api(kit, tegak * CFrame.new(math.cos(a) * r, (1.5 + 0.75 * (i % 3)) * s, math.sin(a) * r), 1.7 * s, kini, i + b.id)
+			for i = 1, 3 do
+				local a = i * 2.094 + 0.5
+				local r = 0.8 * s
+				Hiasan.api(kit, tegak * CFrame.new(math.cos(a) * r, (1.3 + 0.8 * (i % 3)) * s, math.sin(a) * r), 2.3 * s, kini, i + b.id)
 			end
-			if kini - (b.asap or 0) > 0.35 then
-				b.asap = kini
-				kit:partikel("asap", dasar + V(0, 5 * s, 0), 1, V(0, 1, 0))
-			end
+			local kotak = tegak * CFrame.new(0, 2.6 * s, 0)
+			kit:sembur("boneka" .. b.id .. "api", "kobar", kotak, V(1.6, 2.6, 1.6) * s, 11, 0.41 * s)
+			kit:sembur("boneka" .. b.id .. "bara", "bara", kotak, V(1.6, 2.6, 1.6) * s, 8, 0.8)
+			kit:sembur("boneka" .. b.id .. "asap", "asap", kotak * CFrame.new(0, 2.4 * s, 0), V(1, 0.5, 1) * s, 2.5, 0.5)
+			Hiasan.alas(kit, "cahaya_api", dasar, 4 * s, 0, 0.7, 0.25)
 		end
 		if beku then
 			-- terkurung kristal
 			for i = 1, 6 do
 				local a = i * 1.047 + b.id
 				local r = 1.0 * s
-				kit:utuh("kristal", "es", cf * CFrame.new(math.cos(a) * r, -0.2, math.sin(a) * r) * PUTAR(-math.sin(a) * 0.10, a, math.cos(a) * 0.10), V(0.95, (1.45 + 0.35 * (i % 3)), 0.95) * s)
+				kit:utuh("kristal", if i % 2 == 0 then "es_terang" else "es", cf * CFrame.new(math.cos(a) * r, -0.2, math.sin(a) * r) * PUTAR(-math.sin(a) * 0.10, a, math.cos(a) * 0.10), V(0.95, (1.45 + 0.35 * (i % 3)), 0.95) * s)
 			end
+			Hiasan.alas(kit, "beku", dasar, 3 * s, b.id, 1, 0.2)
+			kit:sembur("boneka" .. b.id .. "kabut", "kabut", cf * CFrame.new(0, 1.3, 0), V(3, 0.5, 3) * s, 5, 0.6)
 		elseif punya(b, "Lambat", kini) then
 			for i = 1, 5 do
 				local a = i * 1.257 + b.id
-				kit:utuh("kristal", if i % 2 == 0 then "es_inti" else "es", cf * CFrame.new(math.cos(a) * 1.15 * s, -0.15, math.sin(a) * 1.15 * s) * PUTAR(math.sin(a) * 0.4, a, -math.cos(a) * 0.4), V(0.5, 0.42 + 0.12 * (i % 3), 0.5) * s)
+				kit:utuh("kristal", if i % 2 == 0 then "es_terang" else "es", cf * CFrame.new(math.cos(a) * 1.15 * s, -0.15, math.sin(a) * 1.15 * s) * PUTAR(math.sin(a) * 0.4, a, -math.cos(a) * 0.4), V(0.5, 0.42 + 0.12 * (i % 3), 0.5) * s)
 			end
+			Hiasan.alas(kit, "beku", dasar, 2.3 * s, b.id, 0.8, 0.2)
 		end
 		if punya(b, "Retak", kini) then
 			-- garis retak putih menempel di depan dan belakang badan
@@ -155,16 +159,19 @@ function Boneka.gambar(self: any, kini: number, dt: number)
 			end
 		end
 		if punya(b, "Licin", kini) then
-			kit:utuh("lempeng", "es", cf * CFrame.new(0, 0.08, 0), V(1.5, 0.9, 1.5) * s)
+			Hiasan.alas(kit, "beku", dasar, 2 * s, b.id, 0.9, 0.2)
 		end
 	end
 	-- api unggun
 	local u = Arena.dunia(Arena.UNGGUN.x, Arena.UNGGUN.z)
 	kit:utuh("kayubakar", "kayu", CFrame.new(u), V(1, 1, 1))
-	for i = 1, 5 do
-		local a = i * 1.257
-		Hiasan.api(kit, CFrame.new(u + V(math.cos(a) * 0.42, 0.35, math.sin(a) * 0.42)), 2.6 + 0.9 * Hiasan.acak(i), kini, i)
+	for i = 1, 4 do
+		local a = i * 1.571
+		Hiasan.api(kit, CFrame.new(u + V(math.cos(a) * 0.45, 0.3, math.sin(a) * 0.45)), 2.7 + 0.9 * Hiasan.acak(i), kini, i)
 	end
+	kit:sembur("unggun", "kobar", CFrame.new(u + V(0, 1.5, 0)), V(1, 0.4, 1), 9, 0.41)
+	kit:sembur("unggunbara", "bara", CFrame.new(u + V(0, 1.6, 0)), V(1, 0.4, 1), 6, 0.8)
+	Hiasan.alas(kit, "cahaya_api", u, 7, 0, 0.6, 0.15)
 	kit:cahaya(u + V(0, 3, 0), Hiasan.CORAK.api.cahaya, 1.6, 22)
 end
 

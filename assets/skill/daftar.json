@@ -2,8 +2,9 @@
   "nama": "Skill",
   "berkas": {
     "skill.glb": "Model",
-    "asap.png": "Image", "daun.png": "Image", "gores.png": "Image", "keping.png": "Image", "nyala.png": "Image", "percik.png": "Image",
-    "racik.ogg": "Audio", "gabung.ogg": "Audio", "api.ogg": "Audio", "ledak.ogg": "Audio", "angin.ogg": "Audio",
-    "pusar.ogg": "Audio", "es.ogg": "Audio", "pecah.ogg": "Audio", "kena.ogg": "Audio"
+    "buku_api.png": "Image", "buku_asap.png": "Image", "buku_ledak.png": "Image", "coret.png": "Image", "daun.png": "Image", "gelombang.png": "Image", "ikon_angin.png": "Image", "ikon_api.png": "Image",
+    "ikon_es.png": "Image", "keping.png": "Image", "kilat.png": "Image", "licin.png": "Image", "percik.png": "Image", "putih.png": "Image", "t_api.png": "Image", "t_aurora.png": "Image",
+    "t_beku.png": "Image", "t_bola.png": "Image", "t_cahaya.png": "Image", "t_es.png": "Image", "t_gosong.png": "Image", "t_lingkar.png": "Image", "t_piring.png": "Image", "t_pusar.png": "Image", "t_tebas_angin.png": "Image", "t_tebas_api.png": "Image",
+    "racik.ogg": "Audio", "gabung.ogg": "Audio", "api.ogg": "Audio", "ledak.ogg": "Audio", "angin.ogg": "Audio", "pusar.ogg": "Audio", "es.ogg": "Audio", "pecah.ogg": "Audio", "kena.ogg": "Audio"
   }
 }

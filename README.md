@@ -25,7 +25,7 @@ Tanda yang dipakai di bawah:
 | Makhluk bentuk halus | | Es ada klipnya; hutan, langit, gurun baru modelnya | Laut belum dibuat |
 | 353 model dasar dan 41 model isi khas | | Ya, gambar dan sebagian video | |
 | Siang dan malam | | Ya, di video hutan dan makhluk | |
-| 12 skill api, angin, es, dengan 16 combo dua elemen, 1 combo tiga elemen, dan 7 boneka latihan | Belum pernah dijalankan | Ya, 45 tes dan video | |
+| 12 skill api, angin, es, dengan 16 combo dua elemen, 1 combo tiga elemen, dan 7 boneka latihan | Belum pernah dijalankan | Ya, 49 tes dan video | |
 | 16 skill dan combo elemen lain | | | Ya, belum ada kode |
 | Dunia tanpa ujung, monster, PvP, alat, simpan data | | | Ya, belum dimulai |
 
@@ -146,6 +146,37 @@ Ada di lapangan depan spawn. Isinya empat boneka kecil, satu yang berjalan, satu
 
 Arah bidikan mengikuti kamera dan membantu ke boneka terdekat. Server yang memutuskan skill, isi ulang, luka, dan combo. HP hanya mengirim tombol dan arah bidikan.
 
+### Tampilan skill
+
+- **Api:** gumpalan api bergerak 16 gambar, inti kuning putih dan pinggir merah, bara, asap, tanah gosong yang masih membara, dan cahaya oranye di sekitarnya.
+- **Angin:** kulit berlapis yang berputar dengan laju berbeda, goresan cepat, debu, dan daun yang ikut tersedot.
+- **Es:** kristal dengan pecahan di dalamnya, embun beku yang menjalar di tanah, kabut, dan keping saat pecah.
+- **Tahapnya sama untuk semua:** lingkaran sihir dan tenaga terkumpul, kilat saat lepas, hantaman (jeda sekejap, getar, gelombang, tanda di tanah), lalu memudar. Combo lebih besar dan punya cincin tenaga yang naik.
+- Tombol **Getar** mematikan getar kamera dan jeda hantaman sekaligus.
+
+Beban paling banyak dalam satu bingkai, dihitung dari kode (`lune run skill-hitung tabel` di folder `tests`). Hutannya sendiri 279 ribu segitiga.
+
+| Skill | Potongan | Segitiga | Partikel hidup | Partikel per detik | Lampu |
+|---|---|---|---|---|---|
+| Bola Api | 14 | 9384 | 86 | 91 | 1 |
+| Tembok Api | 18 | 9720 | 81 | 82 | 1 |
+| Hujan Api | 21 | 11592 | 180 | 131 | 2 |
+| Lompatan Api | 17 | 8268 | 93 | 94 | 1 |
+| Slash Angin | 4 | 1812 | 58 | 73 | 1 |
+| Pelindung Angin | 5 | 1576 | 31 | 73 | 1 |
+| Tornado | 18 | 6436 | 75 | 73 | 1 |
+| Terbang | 8 | 4416 | 25 | 73 | 1 |
+| Tombak Es | 21 | 1228 | 75 | 80 | 1 |
+| Dinding Es | 42 | 1920 | 79 | 78 | 1 |
+| Duri Es | 49 | 2532 | 80 | 78 | 2 |
+| Seluncur Es | 13 | 1584 | 57 | 78 | 1 |
+| Slash Api | 36 | 17988 | 137 | 156 | 2 |
+| Tornado Beku | 75 | 9784 | 209 | 103 | 2 |
+| Retak Suhu | 28 | 9000 | 172 | 112 | 2 |
+| Tornado Aurora | 80 | 31276 | 302 | 137 | 3 |
+
+Semua pemancar bersama dibatasi 420 partikel per detik, lampu paling banyak 3. Berapa FPS-nya di HP **belum diketahui**.
+
 ## Lawan: monster dan PvP
 
 **[PUTUSAN]** Pemain melawan monster, dan ada arena PvP.
@@ -185,8 +216,8 @@ Panduan lengkap, palet warna, dan jadwal nyala: [PANDUAN-GAYA.md](arsip/referens
 | `src/server/`, `src/client/`, `src/shared/` | Kode game: gunung, hutan tes, penunjuk FPS, label versi |
 | `src/shared/skill/` | Angka skill, resep, dan aturan combo |
 | `src/server/skill/` | `Dunia` (jurus, luka, combo), `Cast` (racikan dan isi ulang), `Periksa` (pesan dari HP) |
-| `src/client/skill/` | Tombol, pose tokoh, efek, boneka, tulisan. Elemen baru cukup menambah `Hiasan`, bentuk lamanya dipakai lagi |
-| `assets/skill/` | 1 model berisi 18 bentuk, 6 gambar, 9 suara, semua dibuat dari kode di `sumber/` |
+| `src/client/skill/` | Tombol, pose tokoh, efek, boneka, tulisan. Warna dan nyala ada di `Gaya`, resep partikel di `Partikel`. Elemen baru cukup menambah `Hiasan`, bentuk lamanya dipakai lagi |
+| `assets/skill/` | 1 model berisi 16 bentuk, 26 gambar, 9 suara, semua dibuat dari kode di `sumber/` |
 | `assets/hutan/` | Hutan ringan yang dipakai game: 1 model dan 17 gambar, beserta nomor asetnya di Roblox (`id.json`) |
 | `default.project.json` | Susunan game untuk [Rojo](https://rojo.space). Kode baru harus didaftarkan di sini |
 | `scripts/` | Pengunggah aset, penyusun bahan, dan pengirim ke Roblox |

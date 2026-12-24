@@ -11,7 +11,8 @@
       },
       "Skill": {
         "$path": "src/shared/skill",
-        "Nomor": { "$path": "susunan/NomorSkill.luau" }
+        "Nomor": { "$path": "susunan/NomorSkill.luau" },
+        "Tampilan": { "$path": "susunan/TampilanSkill.model.json" }
       }
     },
     "ServerScriptService": {

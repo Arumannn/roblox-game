@@ -36,7 +36,7 @@ Efek.__index = Efek
 
 -- letakPemain(id) -> CFrame badan pemain itu, untuk jurus yang menempel di pemain
 function Efek.baru(kit: any, letakPemain: (number) -> CFrame?): any
-	return setmetatable({ kit = kit, letakPemain = letakPemain, jurus = {} :: { [number]: any }, urut = {} :: { any }, sisa = Sisa.baru() }, Efek)
+	return setmetatable({ kit = kit, letakPemain = letakPemain, jurus = {} :: { [number]: any }, lalu = {} :: { [number]: string }, urut = {} :: { any }, sisa = Sisa.baru() }, Efek)
 end
 
 function Efek.letak(self: any, e: any, kini: number): Vector3
@@ -71,10 +71,21 @@ function Efek.lahir(self: any, k: any, kini: number): any?
 			e.ubah = lama
 		end
 		local p = self:letak(e, kini) + V(0, 2.5, 0)
-		self.sisa:tambah("cincin", kini, { p = V(p.X, self.kit.tinggi(p.X, p.Z), p.Z), r = 9, rupa = "putih" })
-		self.kit:partikel("kerlip", p, 12, V(0, 1, 0))
+		local rupa = {}
+		for _, el in e.elemen do
+			table.insert(rupa, Hiasan.CORAK[el].lingkar)
+		end
+		self.sisa:tambah("kumpul", kini, { p = V(p.X, self.kit.tinggi(p.X, p.Z), p.Z), r = 9, rupa = rupa })
+		self.kit:partikel("kilat", p, 1, V(0, 1, 0), 1.3)
+		self.kit:partikel("kerlip", p, 14, V(0, 1, 0), 1.3)
 		self.kit:bunyi("gabung", p, 1)
 		self.kit:getar(0.35, p)
+		self.kit:jeda(0.06, p)
+	elseif e.bentuk == "slash" or e.bentuk == "bola" then
+		-- lepas dari tangan: kilat kecil dan cincin yang terdorong
+		local c = Hiasan.CORAK[e.elemen[1]]
+		self.kit:partikel(c.kilat, k.a + e.arah * 1.5 + V(0, 1, 0), 1, V(0, 1, 0), 0.55)
+		self.kit:partikel(c.kecil, k.a + e.arah * 1.5 + V(0, 1, 0), 6, e.arah, 1)
 	end
 	local c = Hiasan.CORAK[e.elemen[#e.elemen]]
 	self.kit:bunyi(c.bunyi, k.a, if k.dari then 0.5 else 0.8)
@@ -88,6 +99,8 @@ end
 
 function Efek.buang(self: any, e: any)
 	self.jurus[e.id] = nil
+	self.lalu[e.id] = e.elemen[#e.elemen] -- kabar kena bisa datang sesudah jurusnya habis
+	self.lalu[e.id - 40] = nil
 	local i = table.find(self.urut, e)
 	if i then
 		table.remove(self.urut, i)
@@ -117,26 +130,46 @@ function Efek.habis(self: any, k: any, kini: number)
 			-- pecah di sepanjang tembok
 			local kanan = Lintas.kanan(e.arah)
 			for i = -1, 1 do
+				local el = e.elemen[(i + 1) % #e.elemen + 1]
+				local c = Hiasan.CORAK[el]
 				local q = p + kanan * (i * a.lebar / 3)
-				self.sisa:tambah(e.elemen[(i + 1) % #e.elemen + 1], kini, { p = V(q.X, kit.tinggi(q.X, q.Z) + a.tinggi * 0.4, q.Z), r = r })
+				q = V(q.X, kit.tinggi(q.X, q.Z) + a.tinggi * 0.4, q.Z)
+				self.sisa:tambah(el, kini, { p = q, r = r * 1.2 })
+				kit:partikel(c.percik, q, 9, V(0, 1, 0), 1)
+				kit:partikel(c.awan, q, 3, V(0, 1, 0), 0.9)
+				kit:partikel(c.kecil, q, 7, V(0, 1, 0), 1.1)
 			end
-			kit:partikel(Hiasan.CORAK[e.elemen[1]].partikel, pusat, 10, V(0, 1, 0))
-			kit:bunyi(Hiasan.CORAK[e.elemen[#e.elemen]].pecah, pusat, 0.8)
-			kit:getar(0.3, pusat)
+			local c = Hiasan.CORAK[e.elemen[#e.elemen]]
+			kit:partikel(c.kilat, pusat + V(0, 2, 0), 1, V(0, 1, 0), 1.2)
+			kit:partikel(c.gelombang, V(p.X, kit.tinggi(p.X, p.Z) + 0.5, p.Z), 1, V(0, 1, 0), a.lebar / 18)
+			kit:cahaya(pusat, c.cahaya, 3, a.lebar * 1.6, 0.25)
+			kit:bunyi(c.pecah, pusat, 0.8)
+			kit:getar(0.35, pusat)
+			kit:jeda(0.04, pusat)
 		else
 			self.sisa:pecah(kit, kini, pusat, e.elemen, r)
-			if #e.elemen > 1 then
-				self.sisa:tambah("bekas", kini, { p = V(p.X, kit.tinggi(p.X, p.Z), p.Z), r = r * 0.9, rupa = if table.find(e.elemen, "es") then "putih" else "api_tua" })
-			end
-			if #e.elemen >= 3 then
-				self.sisa:tambah("putih", kini, { p = pusat, dasar = V(p.X, kit.tinggi(p.X, p.Z) + 0.3, p.Z), r = r })
-			end
 		end
 	elseif e.bentuk == "slash" then
-		kit:partikel(Hiasan.CORAK[e.elemen[1]].halus, p + V(0, 2.5, 0), 6, e.arah)
+		kit:partikel(Hiasan.CORAK[e.elemen[1]].percik, p + V(0, 2.5, 0), 8, e.arah, 0.9)
+		kit:partikel(Hiasan.CORAK[e.elemen[1]].awan, p + V(0, 2, 0), 3, e.arah, 0.7)
 	elseif e.bentuk ~= "terjang" then
 		for i, el in e.elemen do
-			kit:partikel(Hiasan.CORAK[el].halus, p + V(0, 2 * i, 0), 6, V(0, 1, 0))
+			kit:partikel(Hiasan.CORAK[el].awan, p + V(0, 2 * i, 0), 4, V(0, 1, 0), 0.9)
+			kit:partikel(Hiasan.CORAK[el].kecil, p + V(0, 2 * i, 0), 8, V(0, 1, 0), 1)
+		end
+		if e.bentuk == "lantai" or e.bentuk == "tornado" then
+			-- bekasnya tertinggal di tanah; duri es pecah berkeping
+			for _, el in e.elemen do
+				local c = Hiasan.CORAK[el]
+				if c.bekas then
+					self.sisa:tambah("bekas", kini, { p = V(p.X, kit.tinggi(p.X, p.Z), p.Z), r = a.r, rupa = c.bekas, umur = 2.2, lanjut = true, benih = e.id + 1 })
+				end
+				if el == "es" then
+					self.sisa:tambah("es", kini, { p = p + V(0, 1.5, 0), r = a.r * 0.75 })
+					kit:partikel("percik_es", p + V(0, 2, 0), 12, V(0, 1, 0), 1)
+					kit:bunyi("pecah", p, 0.6)
+				end
+			end
 		end
 		-- menyusut sebentar, bukan hilang mendadak
 		e.tutup = kini
@@ -147,10 +180,30 @@ end
 
 local TUTUP = 0.35
 
+local function hadapDatar(p: Vector3, ke: Vector3): CFrame
+	local d = V(ke.X, 0, ke.Z)
+	return if d.Magnitude > 0.1 then CFrame.lookAt(p, p + d) else CFrame.new(p)
+end
+
+-- Kilat dan percikan di badan yang terkena. elemen = isi jurusnya
+function Efek.kena(self: any, id: number?, p: Vector3, luka: number)
+	local e = id and self.jurus[id]
+	local el = if e then e.elemen[#e.elemen] else (id and self.lalu[id]) or "api"
+	local c = Hiasan.CORAK[el]
+	local s = math.clamp(0.35 + luka / 22, 0.35, 1.1)
+	self.kit:partikel(c.kilat, p, 1, V(0, 1, 0), s)
+	self.kit:partikel(c.percik, p, 3 + math.min(9, math.floor(luka / 1.6)), V(0, 1, 0), 0.6 + s * 0.4)
+	self.kit:bunyi("kena", p, 0.4 + 0.4 * s)
+	if luka >= 7 then
+		self.kit:getar(0.12 + luka / 80, p)
+		self.kit:jeda(0.03, p)
+	end
+end
+
 local function gambarHiasan(self: any, e: any, kini: number, m: number, umur: number, kecil: number)
 	local kit = self.kit
 	for urutan, el in e.elemen do
-		if not Bentuk.perluHiasan(e, el) then
+		if not Bentuk.perluHiasan(e, el, m) then
 			continue
 		end
 		local n = Bentuk.JUMLAH[e.bentuk]
@@ -229,20 +282,20 @@ function Efek.gambar(self: any, kini: number)
 			Bentuk.Badan[e.bentuk](kit, e, umur, m, kini)
 			gambarHiasan(self, e, kini, m, umur, 1)
 			if e.angka.jejak and umur > 0.03 then
-				-- garis api tumbuh di belakang sabit
+				-- garis api tumbuh di belakang tebasannya
 				local ke = e.letak - e.asal
-				local n = math.min(14, math.floor(ke.Magnitude / 4))
-				for k = 1, n do
-					local q = e.asal + ke * ((k - 0.5) / math.max(n, 1))
-					Hiasan.api(kit, CFrame.new(q.X, kit.tinggi(q.X, q.Z) - 0.1, q.Z), 1.9, kini, k)
+				for k = 1, math.min(8, math.floor(ke.Magnitude / 9)) do
+					Hiasan.alas(kit, "gosong", e.asal + ke.Unit * (k * 9 - 4.5), 4.6, k * 2, 1)
 				end
+				local tengah = e.asal + ke / 2
+				kit:sembur(e.id .. "garis", "kobar", hadapDatar(V(tengah.X, kit.tinggi(tengah.X, tengah.Z) + 2.4, tengah.Z), ke), V(1.2, 0.4, ke.Magnitude), ke.Magnitude * 0.55, 0.8)
 			end
 			if e.bentuk == "tornado" then
 				kit:dengung(e.id, e.letak + V(0, 5, 0))
 			end
 			for k, el in e.elemen do
 				if k <= 2 then
-					kit:cahaya(e.letak + V(0, 3, 0), Hiasan.CORAK[el].cahaya, if el == "api" then 2.4 else 1.4, 26)
+					kit:cahaya(e.letak + V(0, 3, 0), Hiasan.CORAK[el].cahaya, (if el == "api" then 2.6 + 0.5 * math.sin(kini * 17) + 0.3 * math.sin(kini * 29) else 1.6), 30)
 				end
 			end
 		end

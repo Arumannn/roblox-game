@@ -18,6 +18,7 @@ local Hiasan = require(script.efek.Hiasan) :: any
 local Boneka = require(script.Boneka) :: any
 local Tokoh = require(script.Tokoh) :: any
 local Racikan = require(script.Racikan) :: any
+local Irama = require(script.Irama) :: any
 local Laju = require(script.Laju) :: any
 local Papan = require(script.Papan) :: any
 local Kendali = require(script.Kendali) :: any
@@ -33,9 +34,16 @@ local function waktu(): number
 	return Workspace:GetServerTimeNow()
 end
 
+-- gambar dan gerak badan memakai waktu yang bisa berhenti sekejap saat hantaman
+local irama = Irama.baru()
+local function waktuGambar(): number
+	return irama:kini(waktu())
+end
+
 local kit = Kit.baru()
+kit.irama = irama
 kit:muat(nil)
-local tokoh = Tokoh.baru(waktu)
+local tokoh = Tokoh.baru(waktuGambar)
 local efek = Efek.baru(kit, function(id: number): CFrame?
 	local _, akar = Tokoh.badan(id)
 	return if akar then akar.CFrame else nil
@@ -190,10 +198,7 @@ function Aksi.kena(k, kini)
 	if b and k.l > 0 then
 		papan:luka(boneka:kepala(b), k.l, kini)
 		local p = boneka:kepala(b) - Vector3.new(0, 3, 0)
-		if k.e then
-			kit:bunyi("kena", p, 0.7)
-			kit:partikel("kerlip", p, 4, Vector3.yAxis)
-		end
+		efek:kena(k.e, p, k.l)
 	end
 end
 
@@ -221,7 +226,7 @@ for _, j in { "jatuh", "bangun", "pulih", "tembak", "boneka" } do
 end
 
 Kabar.OnClientEvent:Connect(function(daftar: { any })
-	local kini = waktu()
+	local kini = waktuGambar()
 	for _, k in daftar do
 		local f = Aksi[k.j]
 		if f then
@@ -321,7 +326,7 @@ end)
 local bidikLalu = 0
 local PANAH = Vector3.new(0.55, 0.8, 0.55)
 RunService:BindToRenderStep("SkillGambar", Enum.RenderPriority.Camera.Value + 2, function(dt: number)
-	local kini = waktu()
+	local kini = waktuGambar()
 	kit:mulai(kini)
 	boneka:gambar(kini, dt)
 	efek:gambar(kini)
@@ -329,7 +334,7 @@ RunService:BindToRenderStep("SkillGambar", Enum.RenderPriority.Camera.Value + 2,
 		if d.racik then
 			local _, akar = Tokoh.badan(id)
 			if akar then
-				Racikan.gambar(kit, d.racik, akar.CFrame, kini)
+				Racikan.gambar(kit, d.racik, akar.CFrame, kini, id)
 			end
 		end
 	end
@@ -343,8 +348,8 @@ RunService:BindToRenderStep("SkillGambar", Enum.RenderPriority.Camera.Value + 2,
 	end
 	local tuju = bidikan()
 	if incaran then
-		local r = 1.9 * incaran.skala + 0.12 * math.sin(kini * 5)
-		kit:utuh("cincin", "incar", Hiasan.datar(kit, Vector3.new(incaran.x, 0, incaran.z), r, 0.25), Vector3.new(r, 9, r))
+		local r = 2.6 * incaran.skala + 0.14 * math.sin(kini * 5)
+		Hiasan.alas(kit, "lingkar_incar", Vector3.new(incaran.x, 0, incaran.z), r, kini, 1, 0.35)
 	end
 	kit:selesai()
 	papan:gambar(kini)

@@ -11,7 +11,7 @@ local V, CF = roblox.Vector3.new, roblox.CFrame
 local U = { T = T }
 local AKAR = if fs.isFile("default.project.json") then "." else ".."
 local BERKAS = {}
-local NOMOR = 'return { model = 77, gambar = { nyala = 1, gores = 2, keping = 3, asap = 4, daun = 5, percik = 6 }, suara = { racik = 11, gabung = 12, api = 13, ledak = 14, angin = 15, pusar = 16, es = 17, pecah = 18, kena = 19 } }'
+local NOMOR = 'return { model = 77, gambar = { buku_api = 1, buku_asap = 2, buku_ledak = 3, coret = 4, daun = 5, gelombang = 6, ikon_angin = 7, ikon_api = 8, ikon_es = 9, keping = 10, kilat = 11, licin = 12, percik = 13, putih = 14, t_api = 15, t_aurora = 16, t_beku = 17, t_bola = 18, t_cahaya = 19, t_es = 20, t_gosong = 21, t_lingkar = 22, t_piring = 23, t_pusar = 24, t_tebas_angin = 25, t_tebas_api = 26 }, suara = { racik = 51, gabung = 52, api = 53, ledak = 54, angin = 55, pusar = 56, es = 57, pecah = 58, kena = 59 } }'
 
 -- ---------- susunan game ----------
 local function modul(kelas, nama, berkas)
@@ -61,10 +61,21 @@ local function susun(simpul, nama)
 end
 
 local proyek = serde.decode("json", fs.readFile(AKAR .. "/default.project.json")).tree
+local TAMPILAN = {}
+for n in serde.decode("json", fs.readFile(AKAR .. "/assets/skill/daftar.json")).berkas do
+	if string.match(n, "^t_") then
+		table.insert(TAMPILAN, (string.gsub(n, "%.png$", "")))
+	end
+end
 local RS = susun(proyek.ReplicatedStorage, "ReplicatedStorage")
 local SSS = susun(proyek.ServerScriptService, "ServerScriptService")
 local SPS = susun(proyek.StarterPlayer.StarterPlayerScripts, "StarterPlayerScripts")
 U.RS = RS
+for _, n in TAMPILAN do
+	local sa = T.baru("SurfaceAppearance")
+	sa.Name = n
+	sa.Parent = RS.Skill.Tampilan
+end
 
 -- ---------- bentuk hasil unggahan tiruan: skala dan arahnya sengaja diacak ----------
 local ISI = luau.load(fs.readFile(AKAR .. "/src/shared/skill/Isi.luau"))()

@@ -6,6 +6,7 @@ local fs = require("@lune/fs")
 local roblox = require("@lune/roblox")
 local Panggung = require("./skill-panggung")
 local U = require("./skill-utuh")
+local Hitung = require("./skill-hitung")
 local V = roblox.Vector3.new
 local AKAR = if fs.isFile("default.project.json") then "." else ".."
 
@@ -371,5 +372,43 @@ do
 	U.hp[b] = nil
 	U.maju(3)
 	cek("pemain pergi di tengah meracik tidak merusak server", #T.galat == 0, T.galat[1])
+end
+-- ---------- gambar: beban HP dan jeda hantaman ----------
+do
+	local berat = {}
+	for _, h in Hitung.semua(AKAR) do
+		if h.potongan > 110 or h.segitiga > 40000 or h.partikel > 330 or h.laju > 200 then
+			table.insert(berat, `{h.nama}: {h.potongan} potongan, {h.segitiga} segitiga, {h.partikel} partikel, {h.laju} per detik`)
+		end
+	end
+	cek("beban tiap skill di bawah batas HP", #berat == 0, table.concat(berat, "; "))
+
+	local ws = U.hp[a].ws
+	local bergambar, pemancar, menyala = 0, 0, 0
+	for _, p in ws.SkillGambar:GetChildren() do
+		if p:FindFirstChildOfClass("SurfaceAppearance") then
+			bergambar += 1
+		end
+		if p.Name == "Sembur" then
+			pemancar += 1
+			menyala += if p:FindFirstChildOfClass("ParticleEmitter").Enabled then 1 else 0
+		end
+	end
+	cek("gambar permukaan terpasang di potongan skill", bergambar > 20, bergambar)
+	cek("pemancar dipakai ulang dan mati setelah skill habis", pemancar > 5 and pemancar < 120 and menyala <= 12, `{pemancar} dibuat, {menyala} menyala`)
+
+	local irama = Panggung.baru(AKAR).irama
+	local t = 1000
+	irama:kini(t)
+	irama:jeda(0.08)
+	local lalu, mundur, tertinggal = irama:kini(t), false, 0
+	for _ = 1, 120 do
+		t += 1 / 60
+		local k = irama:kini(t)
+		mundur = mundur or k < lalu - 1e-9
+		tertinggal = math.max(tertinggal, t - k)
+		lalu = k
+	end
+	cek("jeda hantaman berhenti sekejap, tidak mundur, lalu mengejar", not mundur and tertinggal > 0.06 and tertinggal < 0.12 and t - lalu < 0.002, `{tertinggal} {t - lalu}`)
 end
 print(`{lulus} tes lulus`)

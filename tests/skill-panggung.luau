@@ -15,7 +15,9 @@ function Panggung.baru(akar, pilihan)
 	local P = setmetatable({ M = M, t = 1000, urutan = 0, pemain = {}, semua = {} }, Panggung)
 	P.Data, P.Racik, P.Arena, P.Isi = M.butuh(S.Data), M.butuh(S.Racik), M.butuh(S.Arena), M.butuh(S.Isi)
 	P.Cast, P.Dunia, P.Periksa = M.butuh(M.server.Cast), M.butuh(M.server.Dunia), M.butuh(M.server.Periksa)
-	P.Pose = M.butuh(M.client.Pose)
+	P.Pose, P.Gaya, P.Partikel = M.butuh(M.client.Pose), M.butuh(M.client.Gaya), M.butuh(M.client.Partikel)
+	P.irama = M.butuh(M.client.Irama).baru()
+	P.tampil = P.t -- waktu gambar, ikut berhenti sekejap saat hantaman
 	P.dunia = P.Dunia.baru(P.Arena.tinggi, P.Arena.penghalang())
 	for _, b in P.Arena.BONEKA do
 		local p = P.Arena.dunia(b.x, b.z)
@@ -30,20 +32,37 @@ function Panggung.baru(akar, pilihan)
 	P.dunia:bendaDunia("api", u.X, u.Z, P.Arena.UNGGUN.r)
 
 	-- alat gambar yang mencatat
-	local kit = { malam = pilihan.malam or 0, kini = P.t, tinggi = P.Arena.tinggi, gambar = {}, semprot = {}, lampu = {}, suara = {}, guncang = {} }
-	function kit:utuh(mesh, rupa, cf, skala)
+	local kit = { malam = pilihan.malam or 0, kini = P.t, tinggi = P.Arena.tinggi, gambar = {}, semprot = {}, pancar = {}, lampu = {}, suara = {}, guncang = {} }
+	function kit:utuh(mesh, rupa, cf, skala, pudar)
 		local i = P.Isi[mesh]
 		if not i then
 			error("bentuk tidak ada: " .. tostring(mesh))
+		end
+		if not P.Gaya[rupa] then
+			error("rupa tidak ada: " .. tostring(rupa))
+		end
+		pudar = math.clamp(pudar or 1, 0, 1)
+		if pudar < 0.03 then
+			return
 		end
 		local uk = V(i.ukuran[1] * skala.X, i.ukuran[2] * skala.Y, i.ukuran[3] * skala.Z)
 		if uk.X < 0.02 or uk.Y < 0.005 or uk.Z < 0.02 then
 			return
 		end
-		table.insert(kit.gambar, { mesh, rupa, cf * CF.new(i.tengah[1] * skala.X, i.tengah[2] * skala.Y, i.tengah[3] * skala.Z), uk })
+		table.insert(kit.gambar, { mesh, rupa, cf * CF.new(i.tengah[1] * skala.X, i.tengah[2] * skala.Y, i.tengah[3] * skala.Z), uk, pudar })
 	end
-	function kit:partikel(nama, p, n, arah)
-		table.insert(kit.semprot, { nama, p, n, arah })
+	function kit:partikel(nama, p, n, arah, skala)
+		assert(P.Partikel[nama], nama)
+		table.insert(kit.semprot, { nama, p, n, arah, skala or 1 })
+	end
+	function kit:sembur(kunci, nama, cf, kotak, laju, skala)
+		assert(P.Partikel[nama], nama)
+		if laju >= 0.5 then
+			kit.pancar[kunci] = { nama, cf, kotak, laju, skala or 1 }
+		end
+	end
+	function kit:jeda(lama)
+		P.irama:jeda(lama)
 	end
 	function kit:cahaya(p, warna, kuat, jauh, lama)
 		table.insert(kit.lampu, { p, warna, kuat, jauh, lama })
@@ -109,36 +128,38 @@ function Panggung.langkahServer(P, dt)
 end
 
 function Panggung.terima(P, kabar)
+	P.tampil = P.irama:kini(P.t)
 	for _, k in kabar do
 		table.insert(P.semua, { P.t, k })
 		if k.j == "lahir" then
-			local e = P.efek:lahir(k, P.t)
+			local e = P.efek:lahir(k, P.tampil)
 			if e and e.bentuk == "terjang" then
 				local q = P.pemain[k.p]
 				q.terjang = { arah = k.d, laju = e.angka.laju, sampai = P.t + e.angka.lama, bebas = e.angka.bebas, sejak = P.t }
 			end
 			P.lahirTerakhir = { t = P.t, nama = e and e.hasil.nama, gabung = k.dari ~= nil, e = e }
 		elseif k.j == "habis" then
-			P.efek:habis(k, P.t)
+			P.efek:habis(k, P.tampil)
 		elseif k.j == "racik" then
 			local q = P.pemain[k.p]
 			local r = q.racik
 			local tambah = if r then r.tambah else {}
 			for i = #tambah + 1, #k.k do
-				tambah[i] = P.t
+				tambah[i] = P.tampil
 			end
 			q.racik = { k = k.k, t = k.t, u = k.u, tambah = tambah }
 		elseif k.j == "lepas" then
 			local q = P.pemain[k.p]
 			q.racik = nil
 			local h = P.Racik.dariKode(k.k)
-			q.jurus = { nama = P.Pose.nama(k.k, h.bentuk), t0 = P.t }
+			q.jurus = { nama = P.Pose.nama(k.k, h.bentuk), t0 = P.tampil }
 			P.lepasTerakhir = { t = P.t, nama = h.nama, k = k.k }
 		elseif k.s then
-			P.boneka:kabar(k, P.t)
+			P.boneka:kabar(k, P.tampil)
 			if k.j == "kena" and k.l > 0 then
 				P.luka = P.luka or {}
 				table.insert(P.luka, { P.t, k.s, k.l })
+				P.efek:kena(k.e, P.boneka:kepala(P.boneka.daftar[k.s]) - V(0, 3, 0), k.l)
 			end
 		end
 	end
@@ -200,24 +221,25 @@ end
 
 -- sudut sendi saat ini (jurus di atas gerak jalan)
 function Panggung.pose(P, q)
-	local racik = q.racik and { t = P.t - q.racik.t, n = #q.racik.k }
-	local jurus = q.jurus and { nama = q.jurus.nama, t = P.t - q.jurus.t0 }
+	local racik = q.racik and { t = P.tampil - q.racik.t, n = #q.racik.k }
+	local jurus = q.jurus and { nama = q.jurus.nama, t = P.tampil - q.jurus.t0 }
 	-- ancang-ancang dimulai sebelum jurus keluar, karena saat keluarnya sudah diketahui
 	if q.racik then
 		local h = P.Racik.hasil(q.racik.k)
-		jurus = { nama = P.Pose.nama(h.kode, h.bentuk), t = P.t - q.racik.u }
+		jurus = { nama = P.Pose.nama(h.kode, h.bentuk), t = P.tampil - q.racik.u }
 	end
 	return P.Pose.hitung(racik, jurus)
 end
 
 function Panggung.gambar(P, dt)
 	local kit = P.kit
-	kit.kini, kit.gambar, kit.semprot, kit.lampu, kit.suara, kit.guncang = P.t, {}, kit.semprotNanti or {}, {}, kit.suaraNanti or {}, kit.guncangNanti or {}
-	P.boneka:gambar(P.t, dt)
-	P.efek:gambar(P.t)
+	kit.pancar = {}
+	kit.kini, kit.gambar, kit.semprot, kit.lampu, kit.suara, kit.guncang = P.tampil, {}, kit.semprotNanti or {}, {}, kit.suaraNanti or {}, kit.guncangNanti or {}
+	P.boneka:gambar(P.tampil, dt)
+	P.efek:gambar(P.tampil)
 	for _, q in P.pemain do
 		if q.racik then
-			P.Racikan.gambar(kit, q.racik, q.cf, P.t)
+			P.Racikan.gambar(kit, q.racik, q.cf, P.tampil, q.id)
 		end
 	end
 end

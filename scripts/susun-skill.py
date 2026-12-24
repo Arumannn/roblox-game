@@ -1,10 +1,14 @@
 #!/usr/bin/env python3
-"""Ubah nomor aset skill (id.json) jadi modul NomorSkill untuk Rojo. Dijalankan sebelum `rojo build`.
+"""Ubah nomor aset skill (id.json) jadi modul NomorSkill dan TampilanSkill untuk Rojo. Dijalankan sebelum `rojo build`.
 
 Yang belum diunggah dilewati: bentuk memakai pengganti, gambar memakai bawaan Roblox, suara diam.
 """
 import json, sys
 from pathlib import Path
+
+
+# hanya es yang mengilap; api dan angin tidak memantulkan cahaya
+LICIN = {"t_es.png", "t_beku.png"}
 
 
 def main(sumber, tujuan):
@@ -20,6 +24,16 @@ def main(sumber, tujuan):
         f"return {{\n\tmodel = {id_.get('skill.glb', 0)},\n"
         f"\tgambar = {{\n{isi('.png')}\t}} :: {{ [string]: number }},\n\tsuara = {{\n{isi('.ogg')}\t}} :: {{ [string]: number }},\n}}\n"
     )
+    # gambar t_* dipasang sebagai tampilan permukaan: tepi halus dan menyala sendiri. Petanya tidak bisa diisi saat main,
+    # jadi disiapkan di sini lalu disalin oleh Kit.
+    uri = lambda n: f"rbxassetid://{id_[n]}"
+    tampilan = [
+        {"Name": Path(n).stem, "ClassName": "SurfaceAppearance", "Properties": {
+            "AlphaMode": "Transparency", "ColorMap": uri(n), "RoughnessMap": uri("licin.png" if n in LICIN else "putih.png"),
+            "EmissiveMaskContent": {"Content": {"Uri": uri("putih.png")}}}}
+        for n in berkas if n.startswith("t_") and {n, "licin.png", "putih.png"} <= id_.keys()
+    ]
+    (tujuan / "TampilanSkill.model.json").write_text(json.dumps({"ClassName": "Folder", "Children": tampilan}, indent=2) + "\n")
     print("Skill:", "lengkap" if not kurang else "belum ada nomor: " + ", ".join(kurang))
 
 

@@ -21,10 +21,12 @@ def halus(x, a, b):
 class Mesh:
     """Titik, segitiga, warna titik (sRGB 0..1). Normal dihitung halus kecuali diminta bersegi."""
 
-    def __init__(self, p, f, c=None, bersegi=False):
+    def __init__(self, p, f, c=None, bersegi=False, t=None):
+        self.t = np.asarray(p, float)[:, :2] if t is None else np.asarray(t, float)  # UV: v naik dari 0 di bawah
         self.p, self.f = np.asarray(p, float), np.asarray(f, int)
         self.c = np.ones((len(self.p), 3)) if c is None else np.asarray(c, float)
         self.bersegi = bersegi
+        self.muka = np.zeros(len(self.p))  # muka belakang lembar bernomor lain, supaya arah permukaannya tidak saling hapus
 
     def siap(self):
         p, f, c = self.p, self.f, self.c
@@ -33,28 +35,31 @@ class Mesh:
         fn = np.cross(p[f[:, 1]] - p[f[:, 0]], p[f[:, 2]] - p[f[:, 0]])
         if self.bersegi:
             n = np.repeat(fn / np.linalg.norm(fn, axis=1, keepdims=True), 3, 0)
-            return p[f].reshape(-1, 3), n, c[f].reshape(-1, 3), np.arange(len(f) * 3).reshape(-1, 3)
+            return p[f].reshape(-1, 3), n, c[f].reshape(-1, 3), np.arange(len(f) * 3).reshape(-1, 3), self.t[f].reshape(-1, 2)
         n = np.zeros_like(p)
         # titik yang berimpit (jahitan) berbagi arah permukaan
-        _, sama = np.unique(np.round(p, 5), axis=0, return_inverse=True)
+        _, sama = np.unique(np.round(np.column_stack([p, self.muka]), 5), axis=0, return_inverse=True)
         sama = sama.reshape(-1)
         s = np.zeros((sama.max() + 1, 3))
         for k in range(3):
             np.add.at(s, sama[f[:, k]], fn)
         n = s[sama]
         n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9)
-        return p, n, c, f
+        return p, n, c, f, self.t
 
 
 def gabung(*m):
-    p, f, c, o = [], [], [], 0
+    p, f, c, t, o = [], [], [], [], 0
     for q in m:
-        p.append(q.p); f.append(q.f + o); c.append(q.c); o += len(q.p)
-    return Mesh(np.concatenate(p), np.concatenate(f), np.concatenate(c), m[0].bersegi)
+        p.append(q.p); f.append(q.f + o); c.append(q.c); t.append(q.t); o += len(q.p)
+    h = Mesh(np.concatenate(p), np.concatenate(f), np.concatenate(c), m[0].bersegi, np.concatenate(t))
+    h.muka = np.concatenate([q.muka for q in m])
+    return h
 
 
 def geser(m, t=(0, 0, 0), R=np.eye(3), s=1):
-    q = Mesh((m.p * s) @ np.asarray(R).T + np.asarray(t), m.f, m.c, m.bersegi)
+    q = Mesh((m.p * s) @ np.asarray(R).T + np.asarray(t), m.f, m.c, m.bersegi, m.t)
+    q.muka = m.muka
     return q
 
 
@@ -65,17 +70,23 @@ def putar(sumbu, a):
 
 def kisi(nu, nv, fn, tutup_u=False, warna=None):
     """Permukaan dari fungsi (u, v) 0..1 -> xyz; v naik, u melingkar."""
-    p, c, f = [], [], []
+    p, c, f, uv = [], [], [], []
     for j in range(nv + 1):
         for i in range(nu + 1):
-            u, v = i / nu, j / nv
+            u, v = i / nu, j / nv; uv.append((u, v))
             p.append(fn(u % 1 if tutup_u and i == nu else u, v)); c.append(warna(u, v) if warna else (1, 1, 1))
     W = nu + 1
     for j in range(nv):
         for i in range(nu):
             a, b = j * W + i, j * W + i + 1
             f += [(a, a + W, b), (b, a + W, b + W)]
-    return Mesh(p, f, c)
+    return Mesh(p, f, c, t=uv)
+
+
+def dua_muka(m, balik=False):
+    """Lembar yang kelihatan dari kedua sisi: MeshPart tidak bisa dibuat dua muka dari skrip."""
+    b = Mesh(m.p.copy(), m.f[:, ::-1].copy(), m.c.copy(), m.bersegi, m.t.copy()); b.muka = m.muka + 1
+    return gabung(m, b)
 
 
 def pipa(garis, jari, sisi=8, gepeng=None, warna=None):
@@ -108,85 +119,63 @@ def pipa(garis, jari, sisi=8, gepeng=None, warna=None):
 
 # ---------- api ----------
 def lidah():
-    """Lidah api: tetes yang meliuk ke satu ujung runcing, dasarnya kuning, ujungnya tua."""
-    n = 15
-    t = np.linspace(0, 1, n)
-    g = np.stack([0.20 * np.sin(t * 4.2) * t, t * 2.35, 0.13 * np.sin(t * 5 + 1) * t], 1)
-    r = lambda v: 0.42 * (np.sin(np.pi * min(1, v * 1.55 + 0.17)) ** 0.8 if v < 0.31 else 1) * (1 - halus(v, 0.18, 1.02)) ** 0.95 + 0.004
-    w = lambda v: tuple(np.array([1, 1, 0.80]) * (1 - halus(v, 0.05, 0.9)) + np.array([1, 0.62, 0.42]) * halus(v, 0.05, 0.9))
-    return pipa(g, r, 10, warna=w)
+    """Lidah api yang meliuk, ujungnya habis dikikis gambar. u keliling, v dari pangkal ke ujung."""
+    def f(u, v):
+        a = u * TAU; r = 0.46 * (0.55 + 0.45 * halus(v, 0, 0.18)) * (1 - 0.90 * halus(v, 0.15, 1.05)) * (1 + 0.10 * np.sin(3 * a + v * 7))
+        return V(np.cos(a) * r + 0.26 * np.sin(v * 4.6) * v, v * 2.4, -np.sin(a) * r + 0.18 * np.sin(v * 5.4 + 1) * v)
+    m = kisi(16, 12, f, True); m.f = m.f[:, ::-1]
+    return dua_muka(m)
 
 
 def bola():
-    """Bola pijar dengan alur berpusar lembut."""
-    def f(u, v):
-        a, b = u * TAU, (v - 0.5) * np.pi
-        r = 1 + 0.07 * np.sin(3 * a + 5 * b) * np.cos(b) ** 2 + 0.04 * np.sin(5 * a - 7 * b) * np.cos(b) ** 2
-        return V(np.cos(a) * np.cos(b), np.sin(b), -np.sin(a) * np.cos(b)) * r
-    def w(u, v):
-        s = 0.5 + 0.5 * np.sin(3 * u * TAU + 5 * (v - 0.5) * np.pi)
-        return (1, 0.72 + 0.28 * s, 0.55 + 0.35 * s)
-    m = kisi(24, 14, f, True, w); m.f = m.f[:, ::-1]
+    m = kisi(24, 14, lambda u, v: V(np.cos(u * TAU) * np.cos((v - 0.5) * np.pi), np.sin((v - 0.5) * np.pi), -np.sin(u * TAU) * np.cos((v - 0.5) * np.pi)), True)
+    m.f = m.f[:, ::-1]
     return m
-
-
-def paruh():
-    """Separuh bola dengan tepi retak, dipakai berpasangan bara dan es."""
-    n, k = 24, 8
-    def f(u, v):
-        a, b = u * TAU, v * np.pi / 2
-        tepi = 0.10 * (abs(((u * 9) % 1) - 0.5) * 2 - 0.5) * (1 - v) ** 3
-        return V(np.cos(a) * np.cos(b), max(0, np.sin(b)) + tepi, -np.sin(a) * np.cos(b))
-    m = kisi(n, k, f, True); m.f = m.f[:, ::-1]
-    p = list(m.p) + [V(0, 0.02, 0)]; c = len(p) - 1
-    tutup = [(c, i + 1, i) for i in range(n)]
-    dasar = Mesh([m.p[i] for i in range(n + 1)] + [V(0, 0.02, 0)], [(n + 1, i + 1, i) for i in range(n)])
-    return gabung(m, dasar)
 
 
 # ---------- angin ----------
-def sabit():
-    """Bilah sabit mendatar: muka depan melengkung ke -Z, kedua ujungnya habis meruncing, tepinya tajam."""
-    n, k = 34, 8
-    A = np.radians(76)
-    p, f = [], []
-    for i in range(n + 1):
-        a = -A + 2 * A * i / n
-        lebar = 0.34 * np.cos(a / A * np.pi / 2) ** 0.75 + 0.001
-        tebal = 0.055 * np.cos(a / A * np.pi / 2) ** 0.6 + 0.0005
-        luar = V(np.sin(a), 0, -np.cos(a))
-        for j in range(k):
-            w = TAU * j / k
-            # penampang daun: depan tajam, belakang tebal
-            r = np.cos(w) * 0.5
-            y = np.sin(w) * tebal * (1 - 0.55 * np.cos(w))
-            p.append(luar * (1 + lebar * r - lebar * 0.5) + V(0, y, 0))
-    for i in range(n):
-        for j in range(k):
-            a1, b1 = i * k + j, i * k + (j + 1) % k
-            f += [(a1, a1 + k, b1), (b1, a1 + k, b1 + k)]
-    m = Mesh(p, f)
-    return m
+def tebas():
+    """Lembar tebasan mendatar menghadap -Z. u sepanjang busur, v dari ekor ke mata pisau."""
+    A = np.radians(84)
+    def f(u, v):
+        a = -A + 2 * A * u; l = 0.62 * np.cos(a / A * np.pi / 2) ** 0.7 + 0.002; r = 1 - l * (1 - v)
+        return V(np.sin(a) * r, 0.10 * (1 - v) ** 2 * np.cos(a), -np.cos(a) * r)
+    return dua_muka(kisi(36, 4, f))
 
 
-def pita():
-    """Goresan angin: pita tipis melingkar 210 derajat yang naik sedikit dan habis di dua ujungnya."""
-    n = 34
-    t = np.linspace(0, 1, n); a = t * np.radians(210)
-    g = np.stack([np.cos(a), 0.30 * t, -np.sin(a)], 1)
-    return pipa(g, lambda v: 0.105 * np.sin(np.pi * np.clip(v, 0.004, 0.996)) ** 0.8 + 0.001, 6, gepeng=(lambda v: V(0.25 * np.cos(v * 3.66), 1, -0.25 * np.sin(v * 3.66)), 0.22))
+def r_corong(v): return 0.24 + 0.10 * v + 0.66 * v ** 2.3
 
 
 def corong():
-    """Badan tornado: corong halus dengan ulir, sempit di bawah dan mekar di atas."""
-    def r(v): return 0.24 + 0.10 * v + 0.66 * v ** 2.3
-    def f(u, v):
-        a = u * TAU
-        q = r(v) * (1 + 0.055 * np.sin(3 * a - v * 15))
-        return V(np.cos(a) * q + 0.07 * np.sin(v * 5) * (1 - v), v * 3, -np.sin(a) * q + 0.07 * np.cos(v * 4) * (1 - v))
-    m = kisi(30, 18, f, True, lambda u, v: (0.82 + 0.18 * np.sin(3 * u * TAU - v * 15),) * 3)
-    luar = Mesh(m.p, m.f[:, ::-1], m.c)
-    return luar
+    """Kulit tornado, dipasang berlapis dan diputar. Tinggi 3, jari-jari 1 di atas."""
+    return dua_muka(kisi(30, 14, lambda u, v: V(np.cos(u * TAU) * r_corong(v), v * 3, -np.sin(u * TAU) * r_corong(v)), True))
+
+
+def rok():
+    """Cincin angin rendah yang mekar ke luar: kaki tornado, gelombang hantaman, dan putaran di tanah."""
+    return dua_muka(kisi(32, 4, lambda u, v: V(np.cos(u * TAU) * (0.62 + 0.38 * v ** 1.6), 0.42 * v ** 1.4, -np.sin(u * TAU) * (0.62 + 0.38 * v ** 1.6)), True))
+
+
+def _cakram(n, k, cekung):
+    p, t, f = [], [], []
+    for j in range(k + 1):
+        for i in range(n + 1):
+            a, r = i / n * TAU, j / k; q = V(np.cos(a) * r, cekung * (1 - r * r), -np.sin(a) * r); p.append(q); t.append((0.5 + q[0] / 2, 0.5 - q[2] / 2))
+    W = n + 1
+    for j in range(k):
+        for i in range(n):
+            a, b = j * W + i, j * W + i + 1; f += [(a, a + W, b), (b, a + W, b + W)]
+    return Mesh(p, f, None, False, t)
+
+
+def piring():
+    """Cakram pusaran yang sedikit cembung."""
+    return dua_muka(_cakram(32, 4, 0.16))
+
+
+def alas():
+    """Cakram datar untuk gambar di tanah: beku, gosong, lingkaran sihir, cahaya."""
+    return _cakram(28, 2, 0.02)
 
 
 # ---------- es ----------
@@ -205,13 +194,17 @@ def _prisma(sisi, lapis, acak=0.0, seed=0):
     for i in range(sisi):
         j = (i + 1) % sisi
         f += [(b, i, j), (t, L + j, L + i)]
-    y = np.array([q[1] for q in p]); y = (y - y.min()) / np.ptp(y)
-    c = np.stack([0.70 + 0.30 * y, 0.84 + 0.16 * y, 0.93 + 0.07 * y], 1)
-    return Mesh(p, f, c, True)
+    # tiap sisi memakai satu lajur gambar, jadi titik tidak dipakai bersama antar sisi
+    p = np.array(p); y = (p[:, 1] - p[:, 1].min()) / np.ptp(p[:, 1]); q, t, g = [], [], []
+    for n, (a1, b1, c1) in enumerate(f):
+        sisi_ke = (n // 2) % sisi if n < 2 * L else (n - 2 * L) // 2
+        for w in (a1, b1, c1):
+            kiri = w % sisi == sisi_ke; u = (sisi_ke + (0.5 if w >= b else 0.0 if kiri else 1.0)) / sisi; q.append(p[w]); t.append((u, y[w])); g.append(len(g))
+    return Mesh(q, np.array(g).reshape(-1, 3), None, True, t)
 
 
 def kristal():
-    return _prisma(6, [(0, 0.40, 0, 0), (0.25, 0.46, 0, 0), (2.0, 0.36, 0.05, 0.02), (2.95, 0.03, 0.13, 0.05)], 0.16, 3)
+    return _prisma(6, [(0, 0.36, 0, 0), (0.35, 0.45, 0.01, 0), (1.35, 0.41, 0.03, 0.01), (2.15, 0.31, 0.06, 0.02), (2.95, 0.012, 0.15, 0.05)], 0.22, 3)
 
 
 def gugus():
@@ -238,11 +231,6 @@ def serpih():
     return _prisma(4, [(-0.5, 0.02, 0, 0), (-0.05, 0.26, 0.03, 0), (0.6, 0.01, 0, 0.05)], 0.3, 5)
 
 
-def lempeng():
-    """Pijakan es: lempeng bersegi delapan yang tipis, tepinya miring."""
-    return _prisma(9, [(-0.10, 0.80, 0, 0), (0.05, 1.0, 0, 0), (0.10, 0.93, 0, 0)], 0.17, 8)
-
-
 def retak():
     """Garis retak mendatar yang menjalar dari tengah, bercabang."""
     r = np.random.default_rng(4); m = []
@@ -257,41 +245,17 @@ def retak():
 
 
 # ---------- umum ----------
-def cincin():
-    n = 56; a = np.linspace(0, TAU, n + 1)
-    p, f = [], []
-    for w in a[:-1]:
-        for r, y in ((0.955, 0), (0.965, 0.012), (0.99, 0.012), (1.0, 0)):
-            p.append(V(np.cos(w) * r, y, np.sin(w) * r))
-    for i in range(n):
-        for j in range(4):
-            A, B = i * 4 + j, i * 4 + (j + 1) % 4; C, D = ((i + 1) % n) * 4 + j, ((i + 1) % n) * 4 + (j + 1) % 4
-            f += [(A, B, C), (B, D, C)]
-    return Mesh(p, f)
-
-
 def permata():
     """Batu elemen yang mengitari tokoh saat meracik."""
     return _prisma(7, [(-0.75, 0.05, 0, 0), (-0.1, 0.50, 0, 0), (0.22, 0.42, 0, 0), (0.62, 0.06, 0, 0)], 0.0, 1)
 
 
 def tirai():
-    """Aurora: lembar bergelombang yang melingkar, atasnya menipis."""
+    """Aurora: lembar bergelombang yang melingkar."""
     def f(u, v):
-        a = u * np.radians(170); r = 1 + 0.09 * np.sin(a * 6) + 0.05 * v
-        return V(np.cos(a) * r, v * 0.9 * (0.75 + 0.25 * np.sin(a * 3 + 1)) + 0.06 * np.sin(a * 5), -np.sin(a) * r)
-    m = kisi(40, 5, f, False, lambda u, v: (1, 1, 1))
-    b = Mesh(m.p.copy(), m.f[:, ::-1].copy(), m.c.copy())
-    b.p[:, [0, 2]] *= 0.992
-    return gabung(m, b)
-
-
-def bara():
-    """Bongkah bara jatuh dengan ekor pendek ke atas."""
-    n = 13; t = np.linspace(0, 1, n)
-    g = np.stack([0.06 * np.sin(t * 6), t * 2.0, 0.05 * np.cos(t * 5)], 1)
-    r = lambda v: 0.40 * np.sqrt(max(0, 1 - ((v - 0.17) / 0.17) ** 2)) if v < 0.17 else 0.40 * (1 - halus(v, 0.10, 1.0)) ** 1.1 + 0.003
-    return pipa(g, lambda v: max(0.01, r(v)), 10, warna=lambda v: (1, 1 - 0.35 * v, 0.85 - 0.45 * v))
+        a = u * np.radians(200); r = 1 + 0.11 * np.sin(a * 6) + 0.10 * v
+        return V(np.cos(a) * r, v + 0.10 * np.sin(a * 4) * (1 - v), -np.sin(a) * r)
+    return dua_muka(kisi(44, 5, f))
 
 
 # ---------- boneka latihan dan api unggun ----------
@@ -357,8 +321,8 @@ def kayubakar():
     return gabung(*m)
 
 
-DAFTAR = dict(lidah=lidah, bola=bola, paruh=paruh, bara=bara, sabit=sabit, pita=pita, corong=corong, kristal=kristal, gugus=gugus, tombak=tombak,
-              serpih=serpih, lempeng=lempeng, retak=retak, cincin=cincin, permata=permata, tirai=tirai, boneka=boneka, kayubakar=kayubakar)
+DAFTAR = dict(lidah=lidah, bola=bola, tebas=tebas, corong=corong, rok=rok, piring=piring, alas=alas, kristal=kristal, gugus=gugus, tombak=tombak,
+              serpih=serpih, retak=retak, permata=permata, tirai=tirai, boneka=boneka, kayubakar=kayubakar)
 BATAS = 3200  # segitiga per mesh
 
 
@@ -380,10 +344,10 @@ class Glb:
         self.a.append(q); return len(self.a) - 1
 
     def tambah(self, nama, m, letak):
-        p, n, c, f = m.siap(); f = f.reshape(-1)
+        p, n, c, f, t = m.siap(); f = f.reshape(-1); t = np.column_stack([t[:, 0], 1 - t[:, 1]])
         lin = np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
         q = dict(POSITION=self.acc(p.astype("<f4"), "VEC3", 5126, 34962, True), NORMAL=self.acc(n.astype("<f4"), "VEC3", 5126, 34962),
-                 TEXCOORD_0=self.acc(p[:, :2].astype("<f4"), "VEC2", 5126, 34962), COLOR_0=self.acc(np.column_stack([lin, np.ones(len(lin))]).astype("<f4"), "VEC4", 5126, 34962))
+                 TEXCOORD_0=self.acc(t.astype("<f4"), "VEC2", 5126, 34962), COLOR_0=self.acc(np.column_stack([lin, np.ones(len(lin))]).astype("<f4"), "VEC4", 5126, 34962))
         self.m.append(dict(name=nama, primitives=[dict(attributes=q, indices=self.acc(f.astype("<u2"), "SCALAR", 5123, 34963), material=0, mode=4)]))
         self.n.append(dict(name="N_" + nama, mesh=len(self.m) - 1, translation=[float(x) for x in letak])); return len(f) // 3
 
