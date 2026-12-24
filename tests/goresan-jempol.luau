@@ -157,6 +157,17 @@ function J.gambar.zigzag(R, k)
 	end
 	return gores(p, R, k)
 end
+-- satu sudut, dari kiri atau dari kanan; naik = 1 ujungnya di atas
+local function sudut(naik)
+	return function(R, k)
+		local p = geserSudut({ { -0.85, 0.6 * naik }, { R(-k.geser, k.geser), -0.65 * naik }, { 0.85, 0.6 * naik } }, R, k)
+		if R(0, 1) < 0.35 then
+			p[1], p[3] = p[3], p[1]
+		end
+		return gores(p, R, k)
+	end
+end
+J.gambar.puncak, J.gambar.silang = sudut(1), sudut(-1)
 function J.gambar.bintang(R, k)
 	return gores(tutup(geserSudut(sudutan(5, 2), R, { geser = k.geser * 0.6 }), R, k), R, k)
 end

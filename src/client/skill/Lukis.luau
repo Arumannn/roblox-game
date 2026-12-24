@@ -16,8 +16,8 @@ local WARNA = { api = Color3.fromRGB(255, 122, 40), angin = Color3.fromRGB(168, 
 local TOMBOL = { api = Color3.fromRGB(226, 88, 24), angin = Color3.fromRGB(116, 158, 146), es = Color3.fromRGB(52, 142, 190) }
 local TITIK = 28 -- titik waktu di pinggir lingkaran gambar
 local U_TOMBOL = 54
-local KEPING = Vector2.new(66, 54) -- ukuran satu petunjuk bentuk
-local CELAH = 5
+local KEPING = Vector2.new(58, 54) -- ukuran satu petunjuk bentuk
+local CELAH = 3
 
 local Lukis = {}
 Lukis.__index = Lukis
@@ -117,7 +117,7 @@ function Lukis.baru(kendali: any, minta: (string, string?, string?) -> (), waktu
 		local t = buat("TextButton", { Name = bentuk, Size = UDim2.fromOffset(KEPING.X, KEPING.Y), BackgroundColor3 = GELAP, BackgroundTransparency = 0.35, AutoButtonColor = false, Text = "", ZIndex = 2 }, gui)
 		bulatkan(t, UDim.new(0, 10))
 		local garis = buat("UIStroke", { Color = PUTIH, Thickness = 1, Transparency = 0.8, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, t)
-		local nama = buat("TextLabel", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -3), Size = UDim2.new(1, -4, 0, 28), BackgroundTransparency = 1, Font = Enum.Font.GothamBold, TextSize = 12, TextWrapped = true, TextColor3 = PUTIH, Text = "", ZIndex = 3 }, t)
+		local nama = buat("TextLabel", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -3), Size = UDim2.new(1, -2, 0, 26), BackgroundTransparency = 1, Font = Enum.Font.GothamBold, TextSize = 11, TextWrapped = true, TextColor3 = PUTIH, Text = "", ZIndex = 3 }, t)
 		local gambar = pena(t, 3)
 		self.keping[i] = { bentuk = bentuk, peran = Goresan.PERAN[bentuk], t = t, garis = garis, nama = nama, gambar = gambar, menyala = -9 }
 		-- mengetuk petunjuk menampilkan bentuknya samar di lingkaran, untuk ditiru
@@ -325,7 +325,7 @@ local function gambarKeping(self: any, r: any, jam: number)
 			end
 			k.nama.Text = nama
 			k.nama.TextColor3 = if gabung then EMAS else PUTIH
-			k.gambar:gambar(rapi(k.bentuk, Vector2.new(KEPING.X / 2, 14), if k.bentuk == "lingkaran" then 8 else 10), WARNA[e], 2.5, 0)
+			k.gambar:gambar(rapi(k.bentuk, Vector2.new(KEPING.X / 2, 14), 11), WARNA[e], 2, 0) -- garis tipis persis seperti yang digambar
 		end
 		local u = math.clamp((jam - k.menyala) / 0.6, 0, 1)
 		k.t.BackgroundColor3 = WARNA[e]:Lerp(GELAP, u)
@@ -339,7 +339,7 @@ local function gambarGoresan(self: any, jam: number)
 	-- panduan samar: diminta lewat petunjuk, atau bentuk terdekat setelah gagal
 	if c and jam < c.sampai then
 		local u = math.min(1, (c.sampai - jam) / 0.4)
-		self.panduan:gambar(rapi(c.bentuk, self.tengah, self.jari * 0.62), WARNA[self.elemen], 5, 1 - 0.5 * u)
+		self.panduan:gambar(rapi(c.bentuk, self.tengah, self.jari * 0.62), WARNA[self.elemen], 3, 1 - 0.6 * u)
 	else
 		self.contoh = nil
 		self.panduan:gambar({}, PUTIH, 1, 1)

@@ -65,7 +65,8 @@ do
 		table.insert(baris, `{nama} {x.jadi}%`)
 	end
 	print("   bukan mantra tapi jadi mantra: " .. table.concat(baris, ", "))
-	cek("spiral, angka delapan, dan siku ditolak", n.spiral.jadi < 2 and n.delapan.jadi < 2 and n.siku.jadi < 3)
+	cek("spiral dan angka delapan ditolak", n.spiral.jadi < 2 and n.delapan.jadi < 2)
+	-- sejak ada Puncak dan Lembah, siku L memang bisa terbaca sebagai salah satunya; angkanya hanya dicatat di atas
 	cek("coretan acak jarang jadi mantra", n.coretan.jadi < 30, n.coretan.jadi)
 	cek("ketukan dan titik ditolak halus", G.kenali({ V2(5, 5) }, 92).alasan == "kecil" and G.kenali({ V2(5, 5), V2(9, 7) }, 92).alasan == "kecil" and G.kenali({}, 92).alasan == "kecil")
 	for bentuk, p in G.RAPI do
@@ -111,7 +112,7 @@ end
 local function terakhir()
 	return minta[#minta] or {}
 end
-local bentukPeran = { garis = 1, segitiga = 2, lingkaran = 3, zigzag = 4 }
+local bentukPeran = { garis = 1, segitiga = 2, lingkaran = 3, zigzag = 4, puncak = 5, silang = 6 }
 do
 	local w, h = 873, 335
 	local luar = {}
@@ -143,7 +144,7 @@ do
 			U.maju(9)
 		end
 	end
-	cek("4 bentuk x 3 elemen mengeluarkan 12 skill yang benar", #T.galat == 0, T.galat[1])
+	cek("6 simbol x 3 elemen mengeluarkan 18 skill yang benar", #T.galat == 0, T.galat[1])
 end
 do
 	local n = #minta

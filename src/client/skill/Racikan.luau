@@ -19,16 +19,19 @@ local function mantra(kit: any, kunci: string, cf: CFrame, r: number, putar: num
 		return
 	end
 	kit:utuh("alas", c.lingkar, cf * PUTAR(math.pi / 2, 0, 0) * PUTAR(0, putar, 0), V(r * 1.35, 1, r * 1.35), 0.9)
-	if bentuk == "lingkaran" then
-		-- lingkaran di dalam lingkaran
-		kit:utuh("alas", "lingkar_putih", cf * CFrame.new(0, 0, 0.1) * PUTAR(math.pi / 2, 0, 0) * PUTAR(0, -putar * 1.6, 0), V(r * 0.8, 1, r * 0.8), 1)
-		return
-	end
 	local p = Goresan.RAPI[bentuk]
+	if #p > 12 then
+		-- lengkungnya cukup 12 ruas
+		local q = {}
+		for i = 0, 12 do
+			q[i + 1] = p[1 + math.floor(i * (#p - 1) / 12 + 0.5)]
+		end
+		p = q
+	end
 	for i = 2, #p do
 		local a, b = cf * V(p[i - 1].X * r, -p[i - 1].Y * r, 0.08), cf * V(p[i].X * r, -p[i].Y * r, 0.08)
-		-- goresan kuas: tebal di tengah, meruncing di ujung
-		kit:utuh("bola", TINTA[e :: string], CFrame.lookAt((a + b) / 2, b), V(0.09, 0.09, (b - a).Magnitude / 2 + 0.07))
+		-- garis tipis, sama seperti yang digambar
+		kit:utuh("bola", TINTA[e :: string], CFrame.lookAt((a + b) / 2, b), V(0.06, 0.06, (b - a).Magnitude / 2 + 0.05))
 	end
 end
 
