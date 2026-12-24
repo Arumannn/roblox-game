@@ -1,0 +1,92 @@
+{
+  "batang-normal.png": {
+    "id": 89534879773893,
+    "moderasi": "Reviewing",
+    "sha256": "c0ff3b9774681d55905cc55163c31ae1f5f02c8db9f293ee4e1156addafdef3f"
+  },
+  "batang-warna.png": {
+    "id": 123954014255077,
+    "moderasi": "Reviewing",
+    "sha256": "34b877bf6431780aa7bf7a5e0557f18f8be328ca77285cabf2e754249814c015"
+  },
+  "batu-normal.png": {
+    "id": 77678982910573,
+    "moderasi": "Reviewing",
+    "sha256": "5e9e28e0854e413f417fc4051cf4d841b58480b239127b93e19f2011d96dcdb0"
+  },
+  "batu-warna.png": {
+    "id": 115128342370283,
+    "moderasi": "Reviewing",
+    "sha256": "a7f00f0cf77c8cbd11b18352dc2452cf6bb70bc0a6dcd4320b9e51e5957b3d3a"
+  },
+  "daun-normal.png": {
+    "id": 115251118549171,
+    "moderasi": "Reviewing",
+    "sha256": "447058539656208150605386c12ae8dbbc3184ccf68335a6df9bd1de51539b24"
+  },
+  "daun-warna.png": {
+    "id": 122196772963260,
+    "moderasi": "Reviewing",
+    "sha256": "6b9ecbdb7fdeaff729cf477a5de46e4e7185fa5dad20994b077f6ab6263c00c3"
+  },
+  "hutan.glb": {
+    "id": 122284979665155,
+    "moderasi": "Approved",
+    "sha256": "d0abe655e6fd51b206474bb56997776415a4b38e552081521d4a23b90587998d"
+  },
+  "insang-normal.png": {
+    "id": 89977077879771,
+    "moderasi": "Reviewing",
+    "sha256": "0b0e009b9e792bcd9a2ac7742bd43b2f4aa31b642510f543806de64552777af0"
+  },
+  "insang-warna.png": {
+    "id": 83308624813387,
+    "moderasi": "Reviewing",
+    "sha256": "360b38058852781b0846487c5f9e7ab8b7cb88785c48bb1955bbf82615c7f8db"
+  },
+  "kasar.png": {
+    "id": 90985612573108,
+    "moderasi": "Approved",
+    "sha256": "01f0d8167705cdfcbd05e88344f5898780394c3cad48ef294378f8fd5eb63044"
+  },
+  "kulit-normal.png": {
+    "id": 118994817369589,
+    "moderasi": "Reviewing",
+    "sha256": "4670f335edc6393731ef3795f675210baf0654b8f409d5f7eae1a29659d0ef45"
+  },
+  "kulit-warna.png": {
+    "id": 126280066317398,
+    "moderasi": "Reviewing",
+    "sha256": "ab226f9be3ffaf337fef740499dcf8c5b560e1c8ddf7c5978afa24eb2756ed19"
+  },
+  "lumut-normal.png": {
+    "id": 128556559495601,
+    "moderasi": "Reviewing",
+    "sha256": "3638a018111f23adc1ab9602a45c4f2cb11aafc995e29d6fd2a07852f4626145"
+  },
+  "lumut-warna.png": {
+    "id": 104743697377297,
+    "moderasi": "Reviewing",
+    "sha256": "93cc2d2761ccdc445326fb8e0691bafbb345967d02d2e1baece6d32ab1bf19f0"
+  },
+  "rune-normal.png": {
+    "id": 130181098222010,
+    "moderasi": "Reviewing",
+    "sha256": "0230dd9c852c6eb7c58321240c46f77c0f30190b426374f20a433dd1aa2f2fc3"
+  },
+  "rune-warna.png": {
+    "id": 77759924641300,
+    "moderasi": "Reviewing",
+    "sha256": "f02dea9b9b0703022aef294379c825facd02f30576531801feadd5a90fbaf50a"
+  },
+  "tudung-normal.png": {
+    "id": 100120290229483,
+    "moderasi": "Reviewing",
+    "sha256": "3fa695c1e2fd1d2cbe8197c63d70a333d270c29700bd87c30349ee3fe16ae914"
+  },
+  "tudung-warna.png": {
+    "id": 129084105600695,
+    "moderasi": "Reviewing",
+    "sha256": "1bdd24a35fbf33f38d4a5dfbc6942a11975e6cf5fe995adb9a16bf6f025e00bf"
+  }
+}
