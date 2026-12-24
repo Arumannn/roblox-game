@@ -74,6 +74,10 @@ local function ikut(P, t)
 	local a, b = P.pandang + V(0, 6.2, 14.5), P.pandang + V(0, 0.8, -8)
 	return { { a.X, a.Y, a.Z }, { b.X, b.Y, b.Z }, 58 }
 end
+local function malamnya(a)
+	a.malam = 1
+	return a
+end
 local LUAS = kamera({ 0, 12, 50 }, { 0, 4.5, 12 }, 62)
 
 return {
@@ -125,6 +129,9 @@ return {
 	dua("tangan-tirai-salju", "Angin lalu Es, segitiga", 6.0, { "angin", "serang", 0, 16 }, { "es", "tahan", 0, 16 }, 0.6, LUAS),
 	dua("tangan-pusar-salju", "Angin lalu Es, lingkaran", 7.6, { "angin", "serang", 0, 6 }, { "es", "area", 0, 6 }, 0.6, LUAS),
 	dua("tangan-luncur", "Es lalu Angin, zigzag", 5.2, { "es", "serang", 0, -10 }, { "angin", "gerak", 0, -10 }, 0.6, ikut),
+	malamnya(baru("pilar-api-malam", "Malam: Api, puncak", 4.0, "api", "puncak", 0, 6)),
+	malamnya(dua("air-bah-malam", "Malam: Dinding Es kena Bola Api", 5.2, { "es", "tahan", 0, 18 }, { "api", "serang", 0, 6 }, 1.0, LUAS)),
+	malamnya(dua("sayap-bara-malam", "Malam: Api lalu Angin, zigzag", 4.6, { "api", "serang", 0, -10 }, { "angin", "gerak", 0, -10 }, 0.6, ikut)),
 	{
 		id = "slash-api", judul = "Tembok Api + Slash Angin", lama = 6.4, pemain = { { 1, -4, 58, 0 } },
 		aksi = { cepat(0.2, 1, "api", "tahan", -4, 45), select(2, cepat(0.2, 1, "api", "tahan", -4, 45)), tekan(2.0, 1, "angin", "serang", -4, 30), { 2.35, function(P) P:tekan(1, "angin", "serang") end } },
