@@ -28,10 +28,11 @@ Tanda yang dipakai di bawah:
 | 18 skill api, angin, es dengan combonya, dan 7 boneka latihan | Belum pernah dijalankan | Ya, tes dan video | |
 | 12 skill listrik dan tanah dengan semua combonya. Lengkapnya di [SKILL.md](SKILL.md) | Belum dikirim | Ya, tes dan video | |
 | 30 skill Bab 2 (simbol bertumpuk), 10 pukulan tongkat, 8 jurus tiga elemen, layar pilih 6 simbol | Belum dikirim | Ya, tes dan video | |
+| 30 skill Bab 3: zirah, penguat, pusaran, tiga serentak, benteng, waktu | Belum dikirim | Ya, tes dan video | |
 | Duel lawan bot, 1 lawan 1 dan 2 lawan 2 (tempat kosong diisi bot): ronde, skor, main lagi | Belum pernah dijalankan | Ya, 32 tes dan video | |
 | Arena hutan, es, dan gurun yang luas, dengan batas, danau licin, dan pasir | Belum pernah dijalankan | Ya, 73 tes, gambar, dan video | |
 | Mantra digambar dengan jari: 11 goresan dasar dan tumpukannya | Belum pernah dijalankan | Ya, 31 tes. Jempolnya buatan komputer | |
-| 18 simbol lain (90 skill), mantra Bintang, racikan 4 dan 5 elemen | | | Sedang dibuat per kelompok |
+| 12 simbol lain (60 skill), mantra Bintang, racikan 4 dan 5 elemen | | | Sedang dibuat per kelompok |
 | Dunia tanpa ujung, monster, PvP, alat, simpan data | | | Ya, belum dimulai |
 
 "Simulasi" artinya digambar atau dihitung di komputer dengan three.js atau Lune, **bukan** di Roblox. Warna, cahaya, dan kelancarannya bisa berbeda.
@@ -175,6 +176,9 @@ Yang khas:
 - **Tanda dari Bidikan:** Cap Api meledak saat kena api lagi, Bisik Angin membocorkan mantra yang sedang disusun lawan, Kunci Es membekukannya begitu ia mencampur elemen, Tanda Petir membuat kilat berikutnya mengejar, Beban Batu membuatnya tidak bisa lompat.
 - **Racikan dengan Bidikan sebagai simbol terakhir** jadi senjata di tangan: tiga pukulan beruntun dari dekat, misalnya Palu Guntur atau Kipas Api.
 
+- **Bab 3:** Perisai menempelkan zirah di badan, Panah menguatkan, Spiral menyedot, Trisula melepas tiga sekaligus, Segitiga ganda membuat benteng berlapis, Jam mempermainkan waktu.
+- **Skill dua babak:** Kumparan, Batu Pijak, dan Tiga Bilah punya babak kedua. Tombolnya bertuliskan "Lagi", dan mengetuknya tidak memakai isi ulang.
+
 **Enam simbol dibawa.** Menu > Pilih simbol. Satu simbol berlaku untuk kelima elemen, jadi enam simbol berarti 30 skill. Di latihan bebas diganti kapan saja, di pertandingan tidak. Bot juga membawa enam.
 
 - Simbol yang bisa ditumpuk di atas yang baru digambar berbingkai kuning. Kalau induknya tidak dibawa, goresan pertamanya hanya menunggu goresan kedua.
@@ -299,6 +303,7 @@ lune run tests/skill
 lune run tests/skill-aturan
 lune run tests/skill-listrik-tanah
 lune run tests/skill-bab2
+lune run tests/skill-bab3
 lune run tests/goresan
 lune run tests/skill-beban
 lune run tests/skill-arena
