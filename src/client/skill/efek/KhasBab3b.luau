@@ -347,7 +347,7 @@ Gambar["api:segitiga2"] = function(kit, e, umur, m, t)
 		local L = a.lebar / n / 2
 		local g = CF(q) * f.Rotation
 		-- badan benteng: dua susun bongkah berpijar dengan celah lava
-		kit:utuh("bongkah", if menara then "lava_batu" else "lava", g * CF(0, H * 0.28 - 1.2 * (1 - v), 0) * PUTAR(0, i, 0), V(L * 1.2, H * 0.32, 1.35))
+		kit:utuh("bongkah", "lava_batu", g * CF(0, H * 0.28 - 1.2 * (1 - v), 0) * PUTAR(0, i, 0), V(L * 1.2, H * 0.32, 1.35))
 		kit:utuh("bongkah", "lava_batu", g * CF(0, H * 0.74 - 1.2 * (1 - v), 0) * PUTAR(0, i * 2, 0), V(L * (if menara then 1.05 else 0.95), H * 0.27, 1.05))
 		if menara then
 			for sisi = -1, 1, 2 do
@@ -767,8 +767,8 @@ Gambar["es:jampasir"] = function(kit, e, umur, m, t)
 	local buka = rampas((umur - 0.02) / 0.3)
 	local lepas = lunak((umur - a.lama + 0.25) / 0.25)
 	local R = a.r * buka
-	alas(kit, "cahaya_es", p, R * 1.15, 0, 1 - lepas, 0.2)
-	alas(kit, "lingkar_es", p, R, 0.15 * umur, 1 - lepas, 0.34)
+	alas(kit, "cahaya_es", p, R * 0.7, 0, 0.45 * (1 - lepas), 0.2)
+	alas(kit, "lingkar_es", p, R, 0.15 * umur, 0.6 * (1 - lepas), 0.34)
 	alas(kit, "beku", p, R * 0.97, e.id, 0.8)
 	-- kubah tipis yang membatasi waktunya
 	kit:utuh("kubah", "es_kaca", CF(p) * PUTAR(0, 0.3 * umur, 0), V(R, R * 0.82, R), 0.42 * (1 - lepas))

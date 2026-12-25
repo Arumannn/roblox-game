@@ -6,7 +6,7 @@ local PUTAR = CFrame.Angles
 
 local Status = {}
 -- lama tampilnya di HP, sama dengan aturan server
-Status.LAMA = { Terbakar = 3, Lambat = 1.5, Beku = 1.2, Licin = 1, Retak = 4, Tertarik = 0.5, Terangkat = 0.8, Kabur = 1.5, Basah = 4, Gesit = 3, Perisai = 6, Tersetrum = 0.7, Terikat = 2.2, Berat = 4, Diam = 1.5, Tertahan = 0.45 } :: { [string]: number }
+Status.LAMA = { Terbakar = 3, Lambat = 1.5, Beku = 1.2, Licin = 1, Retak = 4, Tertarik = 0.5, Terangkat = 0.8, Kabur = 1.5, Basah = 4, Gesit = 3, Perisai = 6, Tersetrum = 0.7, Terikat = 2.2, Berat = 4, Diam = 1.5, Tertahan = 0.45, Kukuh = 3 } :: { [string]: number }
 
 function Status.punya(b: any, nama: string, kini: number): boolean
 	local s = b.status[nama]

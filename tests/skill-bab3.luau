@@ -96,7 +96,7 @@ do
 	x:lepas(1, "tanah:segilima", { 0, 10 })
 	x:lepas(2, "es:serang", { 0, 30 })
 	x:maju(0.6)
-	cek("Kulit Batu: luka separuh dan berat", luka(x, 1) == 3.5 and dapat(x, 1, "Berat") == 1, luka(x, 1))
+	cek("Kulit Batu: luka separuh dan berat", luka(x, 1) == 3.5 and dapat(x, 1, "Kukuh") == 1, luka(x, 1))
 	x:maju(3)
 	x:lepas(2, "es:serang", { 0, 30 })
 	x:maju(0.6)

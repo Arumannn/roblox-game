@@ -712,7 +712,7 @@ RunService:BindToRenderStep("SkillGambar", Enum.RenderPriority.Camera.Value + 2,
 	laju:maju(akar, h, kini, {
 		medan = medan,
 		beku = saya ~= nil and (Status.punya(saya, "Beku", kini) or Status.punya(saya, "Diam", kini)),
-		berat = saya ~= nil and Status.punya(saya, "Berat", kini),
+		berat = saya ~= nil and (Status.punya(saya, "Berat", kini) or Status.punya(saya, "Kukuh", kini)),
 		lambat = saya ~= nil and Status.punya(saya, "Lambat", kini),
 		tertahan = saya ~= nil and Status.punya(saya, "Tertahan", kini),
 		licin = saya ~= nil and Status.punya(saya, "Licin", kini),

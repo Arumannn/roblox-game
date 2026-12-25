@@ -177,6 +177,7 @@ Data.STATUS = {
 	Diam = "Diam",
 	Pulih = "Pulih",
 	Tertahan = "Tertahan",
+	Kukuh = "Kukuh", -- berat karena zirahnya sendiri: tidak bisa lompat
 }
 
 Data.PETARUNG = { DARAH = 100, R = 1.6, TINGGI = 5.2 } -- badan pemain dan bot

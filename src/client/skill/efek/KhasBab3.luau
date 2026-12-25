@@ -92,12 +92,14 @@ Gambar["angin:segilima"] = function(kit, e, umur, m, t)
 	local lepas = if k then lunak(v / 0.45) else 0
 	-- tiga cincin pita miring yang porosnya sendiri ikut bergoyang
 	for i = 1, 3 do
-		local r = (1.55 + 0.28 * i + 3 * lepas) * buka
+		local r = (1.75 + 0.35 * i + 3 * lepas) * buka
 		local g = f * CF(0, 0.9 - 0.95 * (i - 1), 0) * PUTAR(0.5 * sin(t * 1.7 + i * 2), t * (3.4 + i) * (i % 2 * 2 - 1), 0.5 * cos(t * 1.3 + i * 2))
-		kit:utuh("rok", if i == 2 then "angin_dua" else "angin_pusar", g, V(r, 1.7, r), 1 - lepas)
-		kit:utuh("tebas", "angin_tebas", g * CF(0, 0.2, 0), V(r * 1.02, 3, r * 1.25), 1 - lepas)
+		kit:utuh("rok", if i == 2 then "angin_dua" else "angin_pusar", g, V(r, 2.8, r), 1 - lepas)
+		for sisi = 0, 1 do
+			kit:utuh("tebas", "angin_tebas", g * PUTAR(0, sisi * pi, 0) * CF(0, 0.2, 0), V(r * 1.05, 9, r * 1.5), 1 - lepas)
+		end
 	end
-	kit:utuh("heliks", "angin_tebas", CF(f.Position - V(0, 2.8, 0)) * PUTAR(0, -t * 5, 0), V(1.15, 0.98, 1.15) * buka, 0.9 * (1 - lepas))
+	kit:utuh("heliks", "angin_tebas", CF(f.Position - V(0, 2.8, 0)) * PUTAR(0, -t * 5, 0), V(1.5, 0.98, 1.5) * buka, 1 - lepas)
 	kit:sembur(e.id .. "daun", "daun", f, V(3, 4, 3), 6 * buka, 0.8)
 	kit:sembur(e.id .. "gores", "gores", CF(kaki + V(0, 0.6, 0)), V(3, 0.4, 3), 16 * buka, 0.8)
 	alas(kit, "lingkar_angin", kaki, 3 * buka, -t * 2, 0.9, 0.3)
@@ -202,9 +204,12 @@ Gambar["petir:segilima"] = function(kit, e, umur, m, t)
 		simpul[i] = q
 		local g = CFrame.lookAt(q, f.Position)
 		local nyala = i <= isi
-		kit:utuh("gelang", "besi_hitam", g * PUTAR(pi / 2, 0, 0), V(0.62, 1.5, 0.62) * buka)
-		kit:utuh("gelang", "logam", g * PUTAR(pi / 2, 0, 0) * CF(0, 0.3, 0), V(0.45, 1, 0.45) * buka)
-		local b = (if nyala then 0.52 + 0.08 * sin(t * 23 + i) else 0.24) * buka
+		-- baterai bola: satu gelang tembaga melingkar, tutup kecil di atas dan bawah
+		kit:utuh("gelang", "tembaga", g * PUTAR(0.35 * sin(t * 2 + i), t * 2, 0.35), V(0.86, 0.3, 0.86) * buka)
+		for sisi = -1, 1, 2 do
+			kit:utuh("permata", "tembaga", g * CF(0, 0.72 * sisi * buka, 0), V(0.26, 0.2, 0.26) * buka)
+		end
+		local b = (if nyala then 0.72 + 0.08 * sin(t * 23 + i) else 0.52) * buka
 		kit:utuh("bola", "arus", g * PUTAR(t * 4, t * 6, 0), V(b, b, b))
 		if nyala then
 			local s = V(q.X, kit.tinggi(q.X, q.Z) + 0.2, q.Z)
@@ -243,9 +248,9 @@ end
 
 -- ---------- Kulit Batu: lempeng tanah terbang naik dan menempel ----------
 local LEMPENG = {
-	{ 1.45, 1.0, 0, 0, 0, -0.35, 0.62, 0.42 }, { -1.45, 1.0, 0, 0, 0, 0.35, 0.62, 0.42 }, { 0, 0.4, -0.95, 0.05, 0, 0, 0.72, 0.55 }, { 0, 0.4, 0.95, -0.05, 0, 0, 0.72, 0.55 },
-	{ 1.75, -0.25, 0, 0, 1.571, 0.05, 0.42, 0.42 }, { -1.75, -0.25, 0, 0, 1.571, -0.05, 0.42, 0.42 }, { 0.62, -1.5, -0.55, 0.1, 0.2, 0, 0.42, 0.42 }, { -0.62, -1.5, -0.55, 0.1, -0.2, 0, 0.42, 0.42 },
-	{ 0.62, -1.5, 0.6, -0.1, 0, 0, 0.42, 0.42 }, { -0.62, -1.5, 0.6, -0.1, 0, 0, 0.42, 0.42 },
+	{ 1.35, 0.95, 0, 0, 0, -0.3, 0.7, 0.4 }, { -1.35, 0.95, 0, 0, 0, 0.3, 0.7, 0.4 }, { 0, 0.3, -0.72, 0.05, 0, 0, 0.98, 0.72 }, { 0, 0.3, 0.72, -0.05, 0, 0, 0.98, 0.72 },
+	{ 1.45, -0.2, 0, 0, 1.571, 0.05, 0.5, 0.42 }, { -1.45, -0.2, 0, 0, 1.571, -0.05, 0.5, 0.42 }, { 0.5, -1.6, -0.42, 0.1, 0.1, 0, 0.46, 0.55 }, { -0.5, -1.6, -0.42, 0.1, -0.1, 0, 0.46, 0.55 },
+	{ 0.5, -1.6, 0.42, -0.1, 0, 0, 0.46, 0.55 }, { -0.5, -1.6, 0.42, -0.1, 0, 0, 0.46, 0.55 },
 }
 Gambar["tanah:segilima"] = function(kit, e, umur, m, t)
 	local f, kaki = tubuh(kit, e)
@@ -271,9 +276,9 @@ Gambar["tanah:segilima"] = function(kit, e, umur, m, t)
 	end
 	-- urat menyala di dada dan batu kecil di bahu
 	local nyala = lunak((umur - 0.4) / 0.3)
-	kit:utuh("retak", "retak_tanah", f * CF(0, 0.45, -1.42) * PUTAR(pi / 2, 0, 0.4), V(0.62, 1.4, 0.75) * nyala, 0.7 + 0.3 * sin(t * 4))
+	kit:utuh("retak", "retak_tanah", f * CF(0, 0.35, -1.36) * PUTAR(pi / 2, 0, 0.4), V(0.62, 1.4, 0.75) * nyala, 0.7 + 0.3 * sin(t * 4))
 	for sisi = -1, 1, 2 do
-		kit:utuh("batu", "batu_tua", f * CF(sisi * 1.75, 1.55, 0) * PUTAR(sisi, 1, 0.3), V(0.42, 0.36, 0.42) * nyala)
+		kit:utuh("batu", "batu_tua", f * CF(sisi * 1.45, 1.4, 0) * PUTAR(sisi, 1, 0.3), V(0.5, 0.36, 0.5) * nyala)
 	end
 	alas(kit, "rengkah", kaki, 3.6 * rampas(umur / 0.3), e.id, 1)
 	alas(kit, "lingkar_tanah", kaki, 3.3, t * 0.7, 0.9 * nyala, 0.3)
@@ -302,8 +307,8 @@ Gambar["api:matahari"] = function(kit, e, umur, m, t)
 	local letup = math.max(0, 1 - v / 0.3)
 	-- gagang terpegang di sisi kanan, ujungnya sedikit condong ke depan
 	local g = f * CF(1.75, 0.2, -0.75) * PUTAR(-0.22 - 0.5 * letup, 0, -0.10)
-	kit:utuh("pilar", "kayu", g * CF(0, -2.6, 0), V(0.16, 1.18 * buka, 0.16))
-	kit:utuh("pilar", "batu_tua", g * CF(0, -0.2, 0), V(0.21, 0.35 * buka, 0.21))
+	kit:utuh("pilar", "panah", g * CF(0, -2.6, 0), V(0.2, 1.18 * buka, 0.2))
+	kit:utuh("pilar", "tembaga", g * CF(0, -0.2, 0), V(0.24, 0.35 * buka, 0.24))
 	for i = 1, 4 do
 		-- cakar logam yang memegang baranya
 		kit:utuh("taring", "besi_hitam", g * PUTAR(0, i * pi / 2, 0) * CF(0, 1.85 * buka, -0.42) * PUTAR(0.35, 0, 0), V(0.32, 0.42, 0.42) * buka)
@@ -354,14 +359,16 @@ Gambar["angin:matahari"] = function(kit, e, umur, m, t)
 		local z = 5.5 - 10 * u
 		local pudar = sin(pi * u) * buka
 		for sisi = -1, 1, 2 do
-			kit:utuh("tebas", "angin_tebas", f * CF(sisi * 1.9, -1.7 + 0.5 * i % 2, z) * PUTAR(0, sisi * 0.72, sisi * 0.5), V(1.5, 3.2, 2.4) * (0.7 + 0.4 * u), pudar)
+			kit:utuh("tebas", "angin_tebas", f * CF(sisi * 1.9, -1.7 + 0.5 * i % 2, z) * PUTAR(0, sisi * 0.72, sisi * 0.5), V(2.1, 9, 3.4) * (0.7 + 0.4 * u), pudar)
 		end
 	end
 	-- sepasang layar angin tipis di punggung, terisi lalu melepas
 	for sisi = -1, 1, 2 do
 		for j = 0, 2 do
 			local g = f * CF(sisi * (0.7 + 0.35 * j), 0.9 - 0.75 * j, 0.95) * PUTAR(0.2, sisi * (0.55 + 0.12 * sin(t * 3 + j)), sisi * (0.5 + 0.42 * j))
-			kit:utuh("sabit", if j == 1 then "angin_dua" else "angin_tebas", g * CF(sisi * 1.3, 0, 0) * PUTAR(pi / 2, 0, 0), V(1.35 - 0.2 * j, 0.6, 1.1) * buka, 0.9)
+			-- tiap layar: sabit lebar yang condong ke belakang, berkepak pelan
+			kit:utuh("tebas", if j == 1 then "angin_dua" else "angin_tebas", g * CF(sisi * (1.5 + 0.2 * j), 0.3, 0.2) * PUTAR(pi / 2, 0, sisi * -0.6), V(2.5 - 0.4 * j, 12, 2.8 - 0.4 * j) * buka)
+			kit:utuh("tebas", "angin_tebas", g * CF(sisi * (1.9 + 0.2 * j), 0.5, 0.35) * PUTAR(pi / 2, 0, sisi * -0.6), V(1.9 - 0.3 * j, 8, 1.7) * buka, 0.8)
 		end
 	end
 	kit:utuh("rok", "angin_pusar", CF(kaki + V(0, 0.2, 0)) * PUTAR(0, t * 9, 0), V(2.1, 2.2, 2.1) * buka, 0.8)
@@ -433,7 +440,7 @@ Gambar["petir:matahari"] = function(kit, e, umur, m, t)
 	local buka = kenyal(umur / 0.3) * sisa(umur, a.lama, 0.35)
 	local detak = (umur / a.arus[1]) % 1
 	local pusat = f * CF(0, 3.9, 0) * PUTAR(0.18 * sin(t), 0, 0.18 * cos(t))
-	kit:utuh("gelang", "logam", pusat * PUTAR(0, t * 3, 0), V(1.75, 1.1, 1.75) * buka)
+	kit:utuh("gelang", "tembaga", pusat * PUTAR(0, t * 3, 0), V(1.75, 0.4, 1.75) * buka)
 	kit:utuh("alas", "lingkar_petir", pusat * PUTAR(0, -t * 8, 0), V(2.3, 3, 2.3) * buka)
 	for i, rupa in BATU_ELEMEN do
 		local w = -t * 7 + i * 1.257
@@ -501,7 +508,7 @@ Gambar["tanah:matahari"] = function(kit, e, umur, m, t)
 		local r = 4.6 * (1 - v) ^ 1.4 + 0.5
 		local q = kaki + V(cos(w) * r, 0.3 + (dada.Y - kaki.Y) * v ^ 1.5, sin(w) * r)
 		local lanjut = kaki + V(cos(w + 0.12) * r * 0.86, 0.6 + (dada.Y - kaki.Y) * math.min(1, v + 0.1) ^ 1.5, sin(w + 0.12) * r * 0.86)
-		kit:utuh("bola", "retak_tanah", CFrame.lookAt(q, lanjut), V(0.09, 0.09, 0.85) * (0.5 + u) * sin(pi * v) * tutup)
+		kit:utuh("bola", "retak_tanah", CFrame.lookAt(q, lanjut), V(0.17, 0.17, 1.1) * (0.6 + u) * sin(pi * v) * tutup)
 	end
 	kit:utuh("rok", "tanah_pusar", CF(kaki) * PUTAR(0, t * 1.6, 0), V(2.2, 3 + 6 * u, 2.2), 0.5 * tutup)
 	kit:sembur(e.id .. "naik", "pasir", CF(kaki + V(0, 0.4, 0)), V(9, 0.3, 9), 22 * tutup, 0.8)
@@ -610,21 +617,26 @@ Gambar["angin:spiral"] = function(kit, e, umur, m, t)
 				local u = 0.32 + 0.2 * (j - 1)
 				local w = i * 1.571 + 1.9 * (1 - u) + t * (3.4 - lapis) + lapis * 0.7
 				local r = R * u
-				local q = p + V(cos(w) * r, 1.0 + 2.6 * lapis + 1.4 * (1 - u), sin(w) * r)
-				kit:utuh("tebas", if (i + lapis) % 2 == 0 then "angin_tebas" else "angin_dua", CFrame.lookAt(q, q + V(cos(w), 0.18, sin(w))) * PUTAR(0, 0.55, 0), V(R * 0.24, 6, R * 0.27), pudar)
+				-- rendah di tepi, menanjak ke dinding matanya
+				local q = p + V(cos(w) * r, 0.7 + 1.9 * lapis + 5.5 * (1 - u) ^ 1.6, sin(w) * r)
+				kit:utuh("tebas", if (i + lapis) % 2 == 0 then "angin_tebas" else "angin_dua", CFrame.lookAt(q, q + V(cos(w), -0.35, sin(w))) * PUTAR(0, 0.5, 0), V(R * (0.2 + 0.2 * u), 16, R * 0.36), pudar)
 			end
 		end
 	end
+	-- badan topan: mangkuk awan lebar yang meruncing ke mata, berlapis dan berputar beda laju
+	kit:utuh("corong", "angin_dua", CF(p) * PUTAR(0.03 * sin(t * 2), t * 3.2, 0), V(R * 1.35, 2.0, R * 1.35), 0.95 * pudar)
+	kit:utuh("corong", "angin_pusar", CF(p) * PUTAR(0, t * 5, 0.03 * sin(t * 2.3)), V(R * 0.98, 2.7, R * 0.98), pudar)
+	kit:utuh("corong", "angin_tebas", CF(p) * PUTAR(0, t * 8, 0), V(R * 0.6, 3.6, R * 0.6), 0.85 * pudar)
 	-- dinding matanya dan bibir luarnya
 	for i = 1, 3 do
-		kit:utuh("rok", if i == 2 then "angin_dua" else "angin_pusar", CF(p + V(0, 0.3 + 1.6 * (i - 1), 0)) * PUTAR(0, t * (12 - 2 * i), 0), V(R * (0.26 + 0.05 * i), 5, R * (0.26 + 0.05 * i)), pudar)
+		kit:utuh("rok", if i == 2 then "angin_dua" else "angin_pusar", CF(p + V(0, 0.3 + 2.3 * (i - 1), 0)) * PUTAR(0, t * (12 - 2 * i), 0), V(R * (0.24 + 0.06 * i), 7, R * (0.24 + 0.06 * i)), pudar)
 	end
 	kit:utuh("rok", "angin_pusar", CF(p + V(0, 0.4, 0)) * PUTAR(pi, t * 4, 0) * CF(0, -2, 0), V(R * 1.02, 4.5, R * 1.02), 0.8 * pudar)
-	kit:utuh("piring", "angin_piring", CF(p + V(0, 5.4, 0)) * PUTAR(0, t * 3, 0), V(R * 0.95, 5, R * 0.95), 0.4 * pudar)
+	kit:utuh("piring", "angin_piring", CF(p + V(0, 5.4, 0)) * PUTAR(0, t * 3, 0), V(R * 0.7, 5, R * 0.7), 0.3 * pudar)
 	-- mata yang tenang: cahaya bening turun lurus
 	alas(kit, "cahaya_angin", p, R * 0.42, 0, 1, 0.35)
 	alas(kit, "lingkar_angin", p, R * 0.32, -t, 0.9, 0.4)
-	alas(kit, "lingkar_angin", p, R * 1.05, t * 2.4, 0.9, 0.3)
+	alas(kit, "lingkar_angin", p, R * 1.05, t * 2.4, 0.45, 0.3)
 	for i = 1, 7 do
 		local w = t * (4 + acak(i)) + i * 0.9
 		local r = R * (0.45 + 0.5 * acak(i + 3))
@@ -658,13 +670,17 @@ Gambar["es:spiral"] = function(kit, e, umur, m, t)
 	local buka = rampas(umur / 0.7) * tutup
 	local R = a.r * buka
 	alas(kit, "beku", kaki, R * 0.96, e.id * 0.3, 0.85)
-	alas(kit, "cahaya_es", kaki, R * 1.15, 0, 0.8, 0.2)
-	alas(kit, "lingkar_es", kaki, R, t * 0.6, 1, 0.3)
+	alas(kit, "cahaya_es", kaki, R * 0.7, 0, 0.45, 0.2)
+	alas(kit, "lingkar_es", kaki, R, t * 0.6, 0.5, 0.3)
+	-- dinding kabut yang berputar pelan di tepinya, dan pusaran salju di pinggang
+	kit:utuh("rok", "tirai_salju", CF(kaki) * PUTAR(0, t * 0.9, 0), V(R * 0.94, 8, R * 0.94) * V(1, tutup, 1), 0.9)
+	kit:utuh("rok", "tirai_salju", CF(kaki) * PUTAR(0, -t * 0.6 + 2, 0), V(R * 0.7, 5.5, R * 0.7) * V(1, tutup, 1), 0.8)
+	kit:utuh("rok", "es_pusar", CF(kaki + V(0, 1.4, 0)) * PUTAR(0.06, t * 2.4, 0), V(R * 0.42, 3, R * 0.42), 0.7)
 	-- embusan yang melebar dari badan tiap setengah detik
 	for i = 0, 1 do
 		local v = (umur / (a.napas.tiap * 2) + i / 2) % 1
 		kit:utuh("rok", "es_pusar", CF(kaki + V(0, 0.3, 0)) * PUTAR(0, t * 1.5 + i, 0), V(1 + R * v, 4 * (1 - v) + 0.6, 1 + R * v), (1 - v) * tutup)
-		alas(kit, "lingkar_es", kaki, 1 + (R - 1) * v, -t, (1 - v) * tutup, 0.36)
+		alas(kit, "lingkar_es", kaki, 1 + (R - 1) * v, -t, 0.6 * (1 - v) * tutup, 0.36)
 	end
 	-- salju melayang dalam dua orbit spiral, dan semak kristal di tepinya
 	for i = 1, 14 do
@@ -718,9 +734,11 @@ Gambar["petir:spiral"] = function(kit, e, umur, m, t)
 	for sisi = -1, 1, 2 do
 		-- dua kumparan tembaga yang menggulungnya
 		local c = g * PUTAR(0, 0, 0.5) * CF(0, sisi * (s * 1.45 + 0.35), 0)
-		for j = 0, 2 do
-			kit:utuh("gelang", if j == 1 then "logam" else "besi_hitam", c * CF(0, sisi * 0.24 * j, 0) * PUTAR(0, t * 4 * sisi, 0), V(0.62, 1.5, 0.62) * (0.7 + 0.35 * s) * (1 - 0.14 * j))
+		for j = 0, 3 do
+			local b = (0.7 + 0.35 * s) * (1 - 0.16 * j)
+			kit:utuh("gelang", if j == 0 then "retak_petir" else "tembaga", c * CF(0, sisi * 0.2 * j, 0) * PUTAR(0, t * 4 * sisi, 0), V(0.62 * b, 0.4, 0.62 * b))
 		end
+		kit:utuh("bola", "tembaga", c * CF(0, sisi * 0.78, 0), V(0.2, 0.2, 0.2))
 		sambung(kit, c.Position, g.Position, 0.45, t, sisi + 5)
 	end
 	-- arusnya ditarik dari tanah, makin banyak menjelang penuh
@@ -795,8 +813,13 @@ Gambar["tanah:spiral"] = function(kit, e, umur, m, t)
 	for i = 1, 11 do
 		local w = i * 0.571 - t * 0.35
 		local s = (1.1 + 0.5 * acak(i)) * buka
-		kit:utuh("batu", "pasir_gumpal", CF(pijak(kit, p + V(cos(w) * R, 0, sin(w) * R)) - V(0, 0.25, 0)) * PUTAR(0, -w, 0), V(s * 0.9, s * (0.42 + 0.1 * sin(t * 2 + i)), s * 1.7))
+		kit:utuh("batu", "pasir_gumpal", CF(pijak(kit, p + V(cos(w) * R, 0, sin(w) * R)) - V(0, 0.45, 0)) * PUTAR(0, -w, 0), V(s * 0.95, s * (0.36 + 0.08 * sin(t * 2 + i)), s * 2.5))
 	end
+	alas(kit, "lingkar_tanah", p, R * 0.98, -t * 0.8, 0.7, 0.55)
+	-- tiga gelombang pasir melengkung yang digulung ke tengah
+	lengan(kit, p, R, 3, t, 0.35, function(q, arah, v, i)
+		kit:utuh("tebas", "tanah_tebas", CFrame.lookAt(pijak(kit, q) + V(0, 0.5, 0), q + arah + V(0, 0.5, 0)) * PUTAR(0, 0, 0.5), V(1.8 + 2 * v, 9, 2.8 + 2 * v) * sin(pi * (0.12 + 0.76 * v)))
+	end)
 	-- batu dan tulang pohon yang terseret spiral lalu tenggelam
 	for i = 1, 8 do
 		local v = (i / 8 + t * 0.16) % 1

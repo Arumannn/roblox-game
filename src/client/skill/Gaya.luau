@@ -88,9 +88,10 @@ local Gaya: { [string]: { Rupa } } = {
 	tanah_pusar = g("t_pusar", "c89a5c", 0.30, "a88450", 0.32),
 	tanah_pusar2 = g("t_pusar", "84603a", 0.15, "70543a", 0.25),
 	pasir = g("t_uap", "d8b27a", 0.12, "a88a62", 0.22),
-	pasir_putar = g("t_piring", "dcb478", 0.12, "a8875a", 0.2),
-	pasir_gelap = g("t_piring", "8a6438", 0.08, "664a2c", 0.12),
+	pasir_putar = g("t_piring", "dcb478", 0.14, "c49a62", 0.32),
+	pasir_gelap = g("t_piring", "b08850", 0.10, "664a2c", 0.12),
 	pasir_gumpal = g("t_batu", "ffd89c", 0.18, "d8b888", 0.2, 0),
+	tembaga = { polos("d8843c", S, 0, 0.25), polos("c87834", S, 0, 0.25) },
 	emas = g("t_nyala", "ffd878", 1.1, "ffce66", 1.4),
 	cahaya_tanah = g("t_cahaya", "e8a040", 0.7, "e09a3a", 0.6, 0.4),
 	lingkar_tanah = g("t_lingkar", "f0a84c", 0.9, "ffb048", 1.1, 0.35),
@@ -99,7 +100,7 @@ local Gaya: { [string]: { Rupa } } = {
 	retak_tanah = { polos("ffb24a", N), polos("ffae44", N) },
 	-- lava: celahnya menyala siang malam, keraknya gelap
 	lava = g("t_lava", "ffffff", 0.75, "ffffff", 1.0, 0),
-	lava_batu = g("t_lava", "b8a49a", 0.35, "a89088", 0.5, 0),
+	lava_batu = g("t_lava", "c88a62", 0.5, "c08058", 0.6, 0),
 	kolam = g("t_kolam", "ffffff", 0.75, "ffffff", 1.0),
 	lava_beku = g("t_batu", "6a5c58", 0.10, "5a4e4c", 0.12, 0),
 	-- bahan jurus bertumpuk

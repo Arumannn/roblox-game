@@ -237,7 +237,7 @@ function Bab3.lahir(self: any, e: any, diri: any, asal: Vector3, tuju: Vector3, 
 		end
 	end
 	if a.keras and diri then
-		self:bantu(diri, { "Berat", a.lama }, kini)
+		self:bantu(diri, { "Kukuh", a.lama }, kini)
 	end
 	if a.gesitKawan then
 		Ilmu.kawan(self, e.pemilik, function(s: any)
