@@ -39,8 +39,9 @@ Arman: "Lanjutkan ke semua skillnya" (11.03) dan "Bereskan skill dan semua kombi
 | 1 | 6 simbol di api, angin, es | Di `main` sejak 25 Des 11.09, menunggu Arman menekan Run |
 | 2 | 6 simbol di listrik dan tanah, semua combo arena, semua racikan dua elemen, Meteor | Jadi di simulasi, belum dikirim |
 | 3 | Bab 2: 30 skill, 6 simbol bertumpuk, racikan bantu, racikan tiga elemen sisanya | Jadi di simulasi, belum dikirim |
-| 4 | Bab 3: 30 skill | Dikerjakan |
-| 5, 6 | Bab 4, lalu Bab 5 dengan mantra Bintang dan racikan 4 dan 5 elemen | Menunggu giliran |
+| 4 | Bab 3: 30 skill | Jadi di simulasi, belum dikirim |
+| 5 | Bab 4: 30 skill | Dikerjakan |
+| 6 | Bab 5 dengan mantra Bintang dan racikan 4 dan 5 elemen | Menunggu giliran |
 
 Kelompok 2:
 
@@ -60,6 +61,14 @@ Kelompok 3:
 - Berubah: racikan yang menembus tembok (Jarum Kilat, Bor Gletser) melewati tembok lawan, tidak bergabung dengannya.
 - Berubah: potongan dan pemancar yang 20 detik tidak dipakai dibuang, supaya memori HP tidak terus naik.
 - Tes: `tests/skill-bab2` 63, `tests/goresan` 31, `tests/skill` 58, dan yang lain, semuanya lulus di simulasi. Belum pernah jalan di Roblox.
+
+Kelompok 4:
+
+- Berubah: 30 skill Bab 3. Angkanya di `shared/skill/Kitab`, sifatnya di `server/skill/Bab3`, gambarnya di `efek/KhasBab3` dan `efek/KhasBab3b`.
+- Berubah: skill dua babak. Server memberi izin sementara (`beriGratis`), tombolnya jadi "Lagi".
+- Berubah: semua skill angin dipertegas karena hampir tidak terlihat di lantai terang siang hari. Penyebabnya gambar anginnya terlalu bening. Ada gambar baru `t_angin.png`, jadi satu aset lagi akan diunggah.
+- Tes: `tests/skill-bab3` 49 dan semua tes lama lulus di simulasi. Belum pernah jalan di Roblox.
+- Selanjutnya: Bab 4, lalu Bab 5 dengan mantra Bintang dan racikan 4 dan 5 elemen. Mengirim ke main menunggu izin Arman.
 
 ## Arena fighting (25 Desember 2026)
 
