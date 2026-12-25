@@ -11,7 +11,7 @@ Ingatan proyek: apa yang sudah berubah, kenapa, dan apa langkah berikutnya. Penj
 1. **Tes arena boneka latihan, mantra gambar, 18 skill, dan duel bot di HP Arman.** Kodenya sudah ada, belum pernah jalan di Roblox. Yang harus dilihat: gambar dan nyala skill muncul, tepi api dan kabut di tanah, tombol enak ditekan, pose tokoh, suara, dan FPS saat combo besar.
 2. **Unggah dan lihat tiga arena di HP.** Yang harus dilihat: gambar arena muncul, FPS di tiap arena, rasa licin dan pasir, dan kilau batas.
 3. **Pemain lawan pemain.** Duel bot 1 lawan 1 dan 2 lawan 2 sudah jalan di simulasi; tinggal mencari lawan dan mengisi tempat bot dengan pemain.
-4. **Kelompok 3 sampai 6 dari rancangan sihir lukis:** lihat tabel kelompok di bawah. Bekal 6 simbol + Bintang dan pembukaan skill bertahap belum ada kodenya.
+4. **Kelompok 4 sampai 6 dari rancangan sihir lukis:** lihat tabel kelompok di bawah. Pembukaan skill bertahap belum ada kodenya, dan enam simbol yang dipilih belum disimpan antar permainan.
 
 Di bawah ini ditunda sampai game bertarungnya jadi:
 
@@ -38,8 +38,9 @@ Arman: "Lanjutkan ke semua skillnya" (11.03) dan "Bereskan skill dan semua kombi
 |---|---|---|
 | 1 | 6 simbol di api, angin, es | Di `main` sejak 25 Des 11.09, menunggu Arman menekan Run |
 | 2 | 6 simbol di listrik dan tanah, semua combo arena, semua racikan dua elemen, Meteor | Jadi di simulasi, belum dikirim |
-| 3 | Bab 2: 30 skill, 6 simbol bertumpuk, racikan bantu, racikan tiga elemen sisanya | Dikerjakan |
-| 4, 5, 6 | Bab 3, Bab 4, Bab 5 dengan mantra Bintang dan racikan 4 dan 5 elemen | Menunggu giliran |
+| 3 | Bab 2: 30 skill, 6 simbol bertumpuk, racikan bantu, racikan tiga elemen sisanya | Jadi di simulasi, belum dikirim |
+| 4 | Bab 3: 30 skill | Dikerjakan |
+| 5, 6 | Bab 4, lalu Bab 5 dengan mantra Bintang dan racikan 4 dan 5 elemen | Menunggu giliran |
 
 Kelompok 2:
 
@@ -49,6 +50,16 @@ Kelompok 2:
 - Berubah: bot menilai skill dari angkanya, jadi skill baru langsung dipakainya.
 - Berubah: SKILL.md dibuat dari kode, menggantikan tabel panjang di README.
 - Tes: simulasi saja, belum pernah jalan di Roblox.
+
+Kelompok 3:
+
+- Berubah: 30 skill dari enam simbol bertumpuk, 10 racikan tongkat, 8 jurus tiga elemen (tiap jurus lima sifat). Angkanya di `shared/skill/Kitab`, sifatnya di `server/skill/Ilmu`, gambarnya di `efek/KhasBab2` dan `efek/KhasTongkat`.
+- Berubah: pengenal gambar (`Goresan`) ditulis ulang. Sekarang mengenali 11 goresan dasar dan tumpukannya, dan hanya mencari yang berguna untuk simbol yang dibawa.
+- Berubah: pemain dan bot membawa enam simbol. Layarnya `client/skill/Bekal`, server memeriksanya di `Periksa.bekal`.
+- Berubah: Cakar Kilat dan Pagar Petir dibesarkan karena sulit dibaca dari kamera pemain. Tanda di badan lawan juga dibesarkan.
+- Berubah: racikan yang menembus tembok (Jarum Kilat, Bor Gletser) melewati tembok lawan, tidak bergabung dengannya.
+- Berubah: potongan dan pemancar yang 20 detik tidak dipakai dibuang, supaya memori HP tidak terus naik.
+- Tes: `tests/skill-bab2` 63, `tests/goresan` 31, `tests/skill` 58, dan yang lain, semuanya lulus di simulasi. Belum pernah jalan di Roblox.
 
 ## Arena fighting (25 Desember 2026)
 

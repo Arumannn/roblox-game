@@ -83,6 +83,18 @@ Gambar["angin:ketupat"] = function(kit, e, umur, m, t)
 			kit:utuh("rok", "angin_pusar", CF(q) * PUTAR(0, -t * 6, 0), V(r, 5 * (1.3 - jatuh), r), pudar * 0.8)
 		end
 	end
+	-- kolom udara yang menghunjam tepat sebelum kena, lalu mekar ke samping
+	local k = (umur - a.tunda + 0.16) / 0.16
+	local lepas = lunak((umur - a.tunda - 0.12) / 0.4)
+	if k > 0 and lepas < 1 then
+		local tinggi = 40
+		local kaki = p + V(0, tinggi * (1 - math.min(1, k)), 0)
+		for i = 1, 3 do
+			local r = a.r * (0.34 + 0.2 * i) * (1 + 0.5 * lepas)
+			kit:utuh("tiang", if i == 1 then "angin_tebas" else "angin_pusar", CF(kaki) * PUTAR(0, t * (i % 2 * 2 - 1) * (14 - 3 * i), 0), V(r / 1.6, tinggi / 6.55, r / 1.6), 1 - lepas)
+		end
+		kit:utuh("corong", "angin_pusar", CF(kaki + V(0, 5, 0)) * PUTAR(pi, t * 12, 0), V(a.r * 0.75, 1.6, a.r * 0.75), 1 - lepas)
+	end
 	if u < 1 then
 		alas(kit, "lingkar_angin", p, a.r * (1.25 - 0.25 * u), -t * 3, 1, 0.3)
 		kit:sembur(e.id .. "turun", "gores", CF(p + V(0, 22, 0)) * PUTAR(pi, 0, 0), V(a.r * 1.5, 2, a.r * 1.5), 90, 2)
@@ -95,6 +107,8 @@ Gambar["angin:ketupat"] = function(kit, e, umur, m, t)
 			kit:partikel("debu", p + V(cos(w), 0.1, sin(w)) * a.r * 0.8, 2, V(cos(w), 0.12, sin(w)), 1.1)
 		end
 		kit:partikel("daun", p + V(0, 1, 0), 16, ATAS, 1.3)
+		e.sisa:tambah("tanah", kit.kini, { p = p + V(0, 0.6, 0), r = a.r * 0.8, rupa = "batu", n = 9 })
+		e.sisa:tambah("bekas", kit.kini, { p = p, r = a.r * 0.8, rupa = "rengkah", umur = 2.2 })
 		e.sisa:tambah("cincin", kit.kini, { p = p + V(0, 0.8, 0), r = a.r * 1.5, arah = ATAS, rupa = "angin_pusar" })
 	end
 	-- rumput rebah: goresan menjari di tanah

@@ -27,10 +27,11 @@ Tanda yang dipakai di bawah:
 | Siang dan malam | | Ya, di video hutan dan makhluk | |
 | 18 skill api, angin, es dengan combonya, dan 7 boneka latihan | Belum pernah dijalankan | Ya, tes dan video | |
 | 12 skill listrik dan tanah dengan semua combonya. Lengkapnya di [SKILL.md](SKILL.md) | Belum dikirim | Ya, tes dan video | |
+| 30 skill Bab 2 (simbol bertumpuk), 10 pukulan tongkat, 8 jurus tiga elemen, layar pilih 6 simbol | Belum dikirim | Ya, tes dan video | |
 | Duel lawan bot, 1 lawan 1 dan 2 lawan 2 (tempat kosong diisi bot): ronde, skor, main lagi | Belum pernah dijalankan | Ya, 32 tes dan video | |
 | Arena hutan, es, dan gurun yang luas, dengan batas, danau licin, dan pasir | Belum pernah dijalankan | Ya, 73 tes, gambar, dan video | |
-| Mantra digambar dengan jari (6 simbol dan Bintang) | Belum pernah dijalankan | Ya, 26 tes dan video. Jempolnya buatan komputer | |
-| 24 simbol lain (120 skill), mantra Bintang, racikan 4 dan 5 elemen | | | Sedang dibuat per kelompok |
+| Mantra digambar dengan jari: 11 goresan dasar dan tumpukannya | Belum pernah dijalankan | Ya, 31 tes. Jempolnya buatan komputer | |
+| 18 simbol lain (90 skill), mantra Bintang, racikan 4 dan 5 elemen | | | Sedang dibuat per kelompok |
 | Dunia tanpa ujung, monster, PvP, alat, simpan data | | | Ya, belum dimulai |
 
 "Simulasi" artinya digambar atau dihitung di komputer dengan three.js atau Lune, **bukan** di Roblox. Warna, cahaya, dan kelancarannya bisa berbeda.
@@ -170,13 +171,18 @@ Yang khas:
 - **Sabit Beku:** kena tiga kali dalam 8 detik, musuh membeku.
 - **Listrik:** hampir seketika, meloncat ke lawan lain, dan memutus mantra yang sedang disusun. Menara Petir mengulang jurus listrik yang jatuh di dekatnya. Badan yang basah lebih sakit terkena listrik.
 - **Tanah:** berat dan mengubah medan. Tembok Tanah dan Panggung Batu bisa dipijak, Pilar Naik mengangkatmu, Tinju Batu merobohkan tembok lawan sekali pukul.
+- **Bab 2, simbol bertumpuk:** satu simbol dasar ditambah satu goresan jadi simbol baru. Belah ketupat menjatuhkan sesuatu dari langit, Plus mendorong, Sabit menarik, Kotak mengurung, Mata menipu, Bidikan menandai satu lawan.
+- **Tanda dari Bidikan:** Cap Api meledak saat kena api lagi, Bisik Angin membocorkan mantra yang sedang disusun lawan, Kunci Es membekukannya begitu ia mencampur elemen, Tanda Petir membuat kilat berikutnya mengejar, Beban Batu membuatnya tidak bisa lompat.
+- **Racikan dengan Bidikan sebagai simbol terakhir** jadi senjata di tangan: tiga pukulan beruntun dari dekat, misalnya Palu Guntur atau Kipas Api.
 
+**Enam simbol dibawa.** Menu > Pilih simbol. Satu simbol berlaku untuk kelima elemen, jadi enam simbol berarti 30 skill. Di latihan bebas diganti kapan saja, di pertandingan tidak. Bot juga membawa enam.
+
+- Simbol yang bisa ditumpuk di atas yang baru digambar berbingkai kuning. Kalau induknya tidak dibawa, goresan pertamanya hanya menunggu goresan kedua.
 - Bentuk simbol dibaca dari data rancangan (`Simbol.luau`), contohnya tampil sebagai garis tipis persis seperti digambar.
-- Arah goresan, ukuran, dan titik mulai menggambar bebas. Hanya Puncak dan Lembah yang harus tegak, karena bedanya cuma terbalik. Satu bentuk digambar dengan satu goresan.
+- Arah goresan, ukuran, dan titik mulai menggambar bebas. Hanya Puncak dan Lembah yang harus tegak, karena bedanya cuma terbalik. Yang dikenali hanya simbol yang dibawa, jadi jarang tertukar.
 - **Combo di tangan:** pilih elemen lain lalu gambar lagi sebelum titik putih di pinggir lingkaran habis. Memilih elemen baru menahan racikan 1,7 detik supaya sempat menggambar.
 - Gambar yang tidak jelas tidak mengeluarkan apa pun dan tidak kena isi ulang. Alasannya ditulis, dan bentuk terdekatnya muncul samar.
 - Lupa bentuknya: ketuk gambar kecil di atas lingkaran untuk memunculkan contohnya.
-- Bintang sudah dikenali tapi disimpan untuk mantra besar.
 - Di komputer: 1 sampai 5 memilih elemen, lalu gambar dengan tetikus.
 
 **2. Tombol tahan-geser.**
@@ -193,7 +199,7 @@ Yang khas:
 
 - **Di tangan (racikan):** skill yang akan berdiri hanya boleh jadi simbol terakhir. **Simbol terakhir menentukan wujudnya:**
 
-  Garis menembakkannya, Segitiga membuatnya berdiri, Lingkaran menjatuhkannya di satu area, Zigzag menaruhnya di badanmu. Api lalu Tanah, misalnya, jadi Bom Lava, Tungku Lava, Kolam Lava, atau Selancar Lava. Tiga elemen punya satu jurus besar sendiri, dan simbol terakhir memberi sifat: Tajam, Terjaga, Luas, atau Lincah.
+  Garis menembakkannya, Segitiga membuatnya berdiri, Lingkaran menjatuhkannya di satu area, Zigzag menaruhnya di badanmu, Bidikan menjadikannya senjata di tangan. Api lalu Tanah, misalnya, jadi Bom Lava, Tungku Lava, Kolam Lava, atau Selancar Lava. Tiga elemen punya satu jurus besar sendiri, dan simbol terakhir memberi sifat: Tajam, Terjaga, Luas, Lincah, atau Berbagi.
 
 - **Di arena:** tembok, lantai, tornado, dan pilar harus berdiri dulu, lalu dikenai skill elemen lain, punya sendiri, teman, atau lawan. Kalau keduanya digambar beruntun, yang pertama berdiri dulu lalu yang kedua menyusul.
 
@@ -265,7 +271,7 @@ Panduan lengkap, palet warna, dan jadwal nyala: [PANDUAN-GAYA.md](arsip/referens
 | `src/shared/skill/` | Angka skill, resep, aturan combo, pengenal bentuk gambar (`Goresan`), dan simbolnya (`Simbol`). `Resep` dan `Simbol` dibuat dari data rancangan oleh `scripts/buat-resep-skill.py` dan `scripts/buat-simbol.py` |
 | `src/server/skill/` | `Ruang` (satu arena dan isinya), `Dunia` (jurus, luka, combo), `Cast` (racikan dan isi ulang), `Periksa` (pesan dari HP), `Laga` (ronde dan skor), `Bot` dan `BotBadan` |
 | `src/shared/arena/`, `assets/arena/` | Tiga arena: susunan, lantai, batas, titik mulai, model, dan gambarnya |
-| `src/client/skill/` | Lingkaran gambar (`Lukis`), tombol, pose tokoh, efek, boneka, tulisan. Warna dan nyala ada di `Gaya`, resep partikel di `Partikel`. Rupa khusus tiap skill dan combo ada di `efek/Khas` |
+| `src/client/skill/` | Lingkaran gambar (`Lukis`), layar pilih simbol (`Bekal`), tombol, pose tokoh, efek, boneka, tulisan. Warna dan nyala ada di `Gaya`, resep partikel di `Partikel`. Rupa khusus tiap skill dan combo ada di `efek/Khas` |
 | `assets/skill/` | 1 model berisi semua bentuk skill, gambar, dan 9 suara, semua dibuat dari kode di `sumber/` |
 | `assets/hutan/` | Hutan ringan yang dipakai game: 1 model dan 17 gambar, beserta nomor asetnya di Roblox (`id.json`) |
 | `default.project.json` | Susunan game untuk [Rojo](https://rojo.space). Kode baru harus didaftarkan di sini |
@@ -292,6 +298,8 @@ rojo build -o game.rbxl
 lune run tests/skill
 lune run tests/skill-aturan
 lune run tests/skill-listrik-tanah
+lune run tests/skill-bab2
+lune run tests/goresan
 lune run tests/skill-beban
 lune run tests/skill-arena
 lune run tests/skill-laga

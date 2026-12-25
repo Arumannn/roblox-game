@@ -4,9 +4,9 @@ Dibuat oleh `tests/skill-daftar.luau` dari kode yang dipakai game, jadi jangan d
 
 | Jenis | Sudah jadi | Rancangan |
 | --- | --- | --- |
-| Skill dasar | 30 | 150 |
+| Skill dasar | 60 | 150 |
 | Combo arena | 64 | 64 |
-| Racikan 2 sampai 5 elemen | 48 | 130 |
+| Racikan 2 sampai 5 elemen | 100 | 130 |
 
 "Jadi" berarti aturan, gambar, dan geraknya ada di kode dan lulus tes simulasi, belum tentu sudah dicoba di Roblox.
 
@@ -20,6 +20,30 @@ Dibuat oleh `tests/skill-daftar.luau` dari kode yang dipakai game, jadi jangan d
 | Zigzag | Lompatan Api | Terbang | Seluncur Es | Kedip Kilat | Pilar Naik |
 | Puncak | Pilar Api | Angin Naik | Taring Es | Menara Petir | Panggung Batu |
 | Lembah | Cambuk Bara | Tebas Ganda | Sabit Beku | Cakar Kilat | Tinju Batu |
+| Plus | Semburan Api | Hembusan | Balok Luncur | Tangkis Kilat | Ombak Tanah |
+| Kotak | Tungku | Ruang Hampa | Peti Es | Kurungan Kilat | Benteng Kecil |
+| Sabit | Kait Api | Hirup | Rantai Es | Tali Petir | Panggil Batu |
+| Mata | Jejak Bara | Putar Angin | Bayangan Es | Pulang Kilat | Gali |
+| Belah ketupat | Tetes Lava | Tekanan Langit | Stalaktit | Kilat Pemburu | Batu Runtuh |
+| Bidikan | Cap Api | Bisik Angin | Kunci Es | Tanda Petir | Beban Batu |
+| Panah |  |  |  |  |  |
+| Perisai |  |  |  |  |  |
+| Spiral |  |  |  |  |  |
+| Trisula |  |  |  |  |  |
+| Jam |  |  |  |  |  |
+| Segitiga ganda |  |  |  |  |  |
+| Daun |  |  |  |  |  |
+| Dua puncak |  |  |  |  |  |
+| Simpul |  |  |  |  |  |
+| Lingkaran ganda |  |  |  |  |  |
+| Gada |  |  |  |  |  |
+| Gerbang |  |  |  |  |  |
+| Kompas |  |  |  |  |  |
+| Jendela |  |  |  |  |  |
+| Pusar belah |  |  |  |  |  |
+| Cincin segitiga |  |  |  |  |  |
+| Enam sinar |  |  |  |  |  |
+| Bintang |  |  |  |  |  |
 
 ## Combo di arena
 
@@ -52,18 +76,18 @@ Benda yang berdiri dikenai jurus elemen lain. Simbol yang mengenainya menentukan
 
 Dilukis beruntun di tangan. Simbol terakhir menentukan wujudnya.
 
-| Elemen | Garis, Lembah, dan simbol serang lain | Segitiga dan simbol tahan lain | Lingkaran, Puncak, dan simbol area lain | Zigzag dan simbol gerak lain |
-| --- | --- | --- | --- | --- |
-| Angin + Api | Roda Api | Gapura Kobar | Hujan Percik | Sayap Bara |
-| Angin + Es | Kipas Salju | Tirai Salju | Pusar Salju | Luncur Angin |
-| Angin + Listrik | Slash Kilat | Sangkar Badai | Awan Guntur | Langkah Badai |
-| Angin + Tanah | Ketapel Angin | Batu Melayang | Hujan Kerikil | Kapal Pasir |
-| Api + Es | Retak Suhu | Cermin Suhu | Dua Musim | Langkah Kontras |
-| Api + Listrik | Kilat Surya | Obor Badai | Medan Percikan | Ekor Komet |
-| Api + Tanah | Bom Lava | Tungku Lava | Kolam Lava | Selancar Lava |
-| Es + Listrik | Jarum Kilat | Tembok Prisma | Danau Kaca | Kedip Cermin |
-| Es + Tanah | Tombak Gunung | Benteng Es | Ladang Taring | Luncur Gletser |
-| Listrik + Tanah | Meriam Magnet | Paku Bumi | Lantai Magnet | Kereta Magnet |
+| Elemen | Garis, Lembah, dan simbol serang lain | Segitiga dan simbol tahan lain | Lingkaran, Puncak, dan simbol area lain | Zigzag dan simbol gerak lain | Simbol bantu |
+| --- | --- | --- | --- | --- | --- |
+| Angin + Api | Roda Api | Gapura Kobar | Hujan Percik | Sayap Bara | Kipas Api |
+| Angin + Es | Kipas Salju | Tirai Salju | Pusar Salju | Luncur Angin | Napas Salju |
+| Angin + Listrik | Slash Kilat | Sangkar Badai | Awan Guntur | Langkah Badai | Tongkat Guntur |
+| Angin + Tanah | Ketapel Angin | Batu Melayang | Hujan Kerikil | Kapal Pasir | Sarung Kerikil |
+| Api + Es | Retak Suhu | Cermin Suhu | Dua Musim | Langkah Kontras | Tongkat Dua Suhu |
+| Api + Listrik | Kilat Surya | Obor Badai | Medan Percikan | Ekor Komet | Tinju Surya |
+| Api + Tanah | Bom Lava | Tungku Lava | Kolam Lava | Selancar Lava | Sarung Magma |
+| Es + Listrik | Jarum Kilat | Tembok Prisma | Danau Kaca | Kedip Cermin | Tongkat Kristal |
+| Es + Tanah | Tombak Gunung | Benteng Es | Ladang Taring | Luncur Gletser | Palu Beku |
+| Listrik + Tanah | Meriam Magnet | Paku Bumi | Lantai Magnet | Kereta Magnet | Palu Guntur |
 
 ## Racikan tiga elemen atau lebih
 
@@ -71,8 +95,16 @@ Jurusnya sama untuk semua simbol; simbol terakhir menambah satu sifat.
 
 | Elemen | Jurus | Sifat yang bisa dipilih |
 | --- | --- | --- |
-| Angin + Api + Es | Tornado Aurora | Tajam, Terjaga, Luas, Lincah |
-| Angin + Api + Tanah | Meteor | Tajam, Terjaga, Luas, Lincah |
+| Angin + Api + Es | Tornado Aurora | Tajam, Terjaga, Luas, Lincah, Berbagi |
+| Angin + Api + Listrik | Pedang Fajar | Tajam, Terjaga, Luas, Lincah, Berbagi |
+| Angin + Api + Tanah | Meteor | Tajam, Terjaga, Luas, Lincah, Berbagi |
+| Angin + Es + Listrik | Hujan Jarum | Tajam, Terjaga, Luas, Lincah, Berbagi |
+| Angin + Es + Tanah | Bor Gletser | Tajam, Terjaga, Luas, Lincah, Berbagi |
+| Angin + Listrik + Tanah | Badai Besi | Tajam, Terjaga, Luas, Lincah, Berbagi |
+| Api + Es + Listrik | Garis Putih | Tajam, Terjaga, Luas, Lincah, Berbagi |
+| Api + Es + Tanah | Duri Obsidian | Tajam, Terjaga, Luas, Lincah, Berbagi |
+| Api + Listrik + Tanah | Palu Tempa | Tajam, Terjaga, Luas, Lincah, Berbagi |
+| Es + Listrik + Tanah | Tugu Kutub | Tajam, Terjaga, Luas, Lincah, Berbagi |
 
 ## Beban gambar
 
@@ -80,139 +112,187 @@ Paling banyak dalam satu bingkai, dihitung dari kode. Batasnya 160 potongan, 90.
 
 | Jurus | Kode | Potongan | Segitiga | Partikel per detik | Lampu |
 | --- | --- | --- | --- | --- | --- |
-| Air Bah | `A.sapuan es+api` | 36 | 10092 | 254 | 1 |
-| Angin Naik | `angin:puncak` | 10 | 3964 | 83 | 1 |
-| Api Biru | `A.ledakan api+petir` | 72 | 30508 | 167 | 2 |
-| Arus Tanah | `A.ledakan petir+tanah` | 128 | 53100 | 177 | 3 |
-| Awan Guntur | `R.area angin+petir` | 26 | 11340 | 115 | 1 |
-| Badai Kerikil | `A.sapuan tanah+angin` | 31 | 24744 | 167 | 2 |
-| Badai Pasir | `A.pusaran angin+tanah` | 24 | 22480 | 206 | 1 |
-| Badai Petir | `A.pusaran angin+petir` | 66 | 28840 | 110 | 1 |
-| Batu Melayang | `R.tahan angin+tanah` | 33 | 23724 | 112 | 2 |
-| Benteng Es | `R.tahan es+tanah` | 40 | 12116 | 74 | 2 |
 | Bola Api | `api:serang` | 10 | 6996 | 83 | 1 |
-| Bola Batu | `tanah:serang` | 12 | 9808 | 58 | 1 |
-| Bola Lava | `A.sapuan api+tanah` | 50 | 26260 | 160 | 1 |
-| Bom Lava | `R.serang api+tanah` | 47 | 31124 | 170 | 1 |
-| Bongkah Salju | `A.sapuan es+tanah` | 63 | 14472 | 183 | 1 |
-| Cakar Kilat | `petir:silang` | 36 | 10560 | 64 | 2 |
-| Cambuk Bara | `api:silang` | 45 | 20012 | 126 | 2 |
-| Cermin Suhu | `R.tahan api+es` | 36 | 16400 | 132 | 1 |
-| Danau Kaca | `R.area es+petir` | 50 | 11392 | 136 | 1 |
-| Dinding Es | `es:tahan` | 42 | 1920 | 91 | 1 |
-| Dua Musim | `R.area api+es` | 60 | 14636 | 296 | 3 |
-| Duri Es | `es:area` | 49 | 2532 | 75 | 2 |
-| Ekor Komet | `R.gerak api+petir` | 43 | 17628 | 154 | 1 |
-| Gapura Kobar | `R.tahan angin+api` | 29 | 22652 | 123 | 1 |
-| Hentakan Tanah | `tanah:area` | 59 | 52548 | 122 | 2 |
-| Hujan Api | `api:area` | 21 | 11592 | 256 | 2 |
-| Hujan Kerikil | `R.area angin+tanah` | 44 | 21664 | 316 | 1 |
-| Hujan Percik | `R.area angin+api` | 32 | 16720 | 298 | 3 |
-| Jaring Kilat | `A.sapuan petir+angin` | 74 | 24320 | 50 | 1 |
-| Jarum Kilat | `R.serang es+petir` | 15 | 6076 | 76 | 1 |
-| Kabut Panas | `A.ledakan api+es` | 10 | 7932 | 142 | 1 |
-| Kapal Pasir | `R.gerak angin+tanah` | 29 | 13376 | 216 | 1 |
-| Kedip Cermin | `R.gerak es+petir` | 41 | 9944 | 82 | 3 |
-| Kedip Kilat | `petir:gerak` | 18 | 4744 | 34 | 1 |
-| Kembang Ledak | `A.ledakan petir+api` | 75 | 56088 | 183 | 2 |
-| Kereta Magnet | `R.gerak petir+tanah` | 52 | 19348 | 162 | 1 |
-| Ketapel Angin | `R.serang angin+tanah` | 45 | 34032 | 163 | 2 |
-| Kilat Surya | `R.serang api+petir` | 25 | 15696 | 140 | 1 |
-| Kipas Salju | `R.serang angin+es` | 36 | 5840 | 186 | 1 |
-| Kolam Lava | `R.area api+tanah` | 65 | 29608 | 207 | 2 |
-| Ladang Taring | `R.area es+tanah` | 54 | 12256 | 152 | 2 |
-| Langkah Badai | `R.gerak angin+petir` | 38 | 12088 | 156 | 1 |
-| Langkah Kontras | `R.gerak api+es` | 61 | 13780 | 202 | 1 |
-| Lantai Magnet | `R.area petir+tanah` | 34 | 20236 | 146 | 1 |
-| Ledakan Air Bah | `A.ledakan es+api` | 39 | 13656 | 91 | 3 |
-| Ledakan Api | `A.ledakan api+angin` | 27 | 15916 | 93 | 3 |
-| Ledakan Badai | `A.ledakan angin+petir` | 62 | 21540 | 87 | 3 |
-| Ledakan Beku | `A.ledakan angin+es` | 31 | 6006 | 87 | 3 |
-| Ledakan Jaring | `A.ledakan petir+angin` | 63 | 22100 | 87 | 3 |
-| Ledakan Kerikil | `A.ledakan tanah+angin` | 56 | 42540 | 87 | 3 |
-| Ledakan Kobar | `A.ledakan angin+api` | 26 | 15612 | 93 | 3 |
-| Ledakan Lava | `A.ledakan api+tanah` | 63 | 49024 | 91 | 3 |
-| Ledakan Pasir | `A.ledakan angin+tanah` | 55 | 41980 | 87 | 3 |
-| Ledakan Prisma | `A.ledakan es+petir` | 75 | 19584 | 85 | 3 |
-| Ledakan Salju | `A.ledakan es+tanah` | 68 | 40024 | 85 | 3 |
-| Ledakan Serpihan | `A.ledakan es+angin` | 32 | 6916 | 87 | 3 |
-| Letusan Batu | `A.ledakan tanah+api` | 65 | 47264 | 267 | 3 |
-| Lompatan Api | `api:gerak` | 17 | 8268 | 78 | 1 |
-| Luncur Angin | `R.gerak angin+es` | 15 | 3784 | 100 | 1 |
-| Luncur Gletser | `R.gerak es+tanah` | 64 | 15388 | 232 | 1 |
-| Medan Percikan | `R.area api+petir` | 60 | 28068 | 164 | 1 |
-| Menara Petir | `petir:puncak` | 26 | 12658 | 50 | 2 |
-| Meriam Magnet | `R.serang petir+tanah` | 28 | 14384 | 77 | 1 |
-| Meteor | `R.serang angin+api+tanah` | 103 | 76588 | 401 | 3 |
-| Obor Badai | `R.tahan api+petir` | 38 | 22066 | 140 | 2 |
-| Pagar Petir | `petir:tahan` | 29 | 18414 | 47 | 1 |
-| Paku Bumi | `R.tahan petir+tanah` | 97 | 37032 | 97 | 2 |
-| Panggung Batu | `tanah:puncak` | 32 | 29580 | 75 | 2 |
-| Pelindung Angin | `angin:tahan` | 8 | 2984 | 33 | 1 |
-| Petir Membeku | `A.ledakan petir+es` | 51 | 7772 | 72 | 2 |
-| Pilar Api | `api:puncak` | 27 | 19256 | 89 | 2 |
-| Pilar Naik | `tanah:gerak` | 22 | 20548 | 79 | 2 |
-| Prisma Kilat | `A.sapuan es+petir` | 59 | 20368 | 218 | 2 |
-| Pusar Salju | `R.area angin+es` | 48 | 4548 | 151 | 3 |
-| Retak Suhu | `R.serang api+es` | 28 | 9000 | 138 | 2 |
-| Roda Api | `R.serang angin+api` | 22 | 12196 | 152 | 1 |
-| Sabit Beku | `es:silang` | 21 | 3752 | 73 | 1 |
-| Sambaran | `petir:area` | 39 | 12428 | 56 | 2 |
-| Sangkar Badai | `R.tahan angin+petir` | 30 | 9632 | 128 | 1 |
-| Sayap Bara | `R.gerak angin+api` | 34 | 20684 | 115 | 1 |
-| Selancar Lava | `R.gerak api+tanah` | 50 | 25780 | 222 | 1 |
-| Seluncur Es | `es:gerak` | 15 | 1752 | 63 | 1 |
-| Slash Angin | `angin:serang` | 4 | 1812 | 53 | 1 |
-| Slash Api Biru | `A.sapuan api+petir` | 76 | 31444 | 275 | 1 |
-| Slash Api | `A.sapuan api+angin` | 36 | 17988 | 231 | 2 |
-| Slash Arus | `A.sapuan petir+tanah` | 26 | 13196 | 152 | 2 |
-| Slash Badai | `A.sapuan angin+petir` | 19 | 6392 | 90 | 2 |
-| Slash Beku | `A.sapuan angin+es` | 15 | 2988 | 103 | 2 |
-| Slash Duri | `A.sapuan tanah+es` | 22 | 9792 | 112 | 2 |
-| Slash Kembang | `A.sapuan petir+api` | 50 | 21992 | 192 | 2 |
-| Slash Kilat | `R.serang angin+petir` | 38 | 11132 | 121 | 1 |
-| Slash Kobar | `A.sapuan angin+api` | 36 | 17988 | 231 | 2 |
-| Slash Letusan | `A.sapuan tanah+api` | 43 | 24792 | 243 | 2 |
-| Slash Magnet | `A.sapuan tanah+petir` | 26 | 13196 | 123 | 2 |
-| Slash Pasir | `A.sapuan angin+tanah` | 12 | 9192 | 143 | 2 |
-| Slash Ranting | `A.sapuan petir+es` | 29 | 6992 | 85 | 2 |
-| Slash Serpihan | `A.sapuan es+angin` | 89 | 6396 | 190 | 2 |
-| Slash Uap | `A.sapuan api+es` | 46 | 18588 | 273 | 2 |
-| Taring Es | `es:puncak` | 50 | 7398 | 245 | 1 |
-| Tebas Ganda | `angin:silang` | 10 | 4456 | 80 | 1 |
 | Tembok Api | `api:tahan` | 14 | 7332 | 81 | 1 |
-| Tembok Duri | `A.ledakan tanah+es` | 59 | 11464 | 91 | 2 |
-| Tembok Magnet | `A.ledakan tanah+petir` | 50 | 31588 | 50 | 2 |
-| Tembok Prisma | `R.tahan es+petir` | 40 | 6308 | 87 | 1 |
-| Tembok Tanah | `tanah:tahan` | 24 | 21176 | 67 | 1 |
-| Terbang | `angin:gerak` | 8 | 4416 | 16 | 1 |
-| Terjang Air Bah | `A.terjang es+api` | 42 | 10176 | 200 | 2 |
-| Terjang Api Biru | `A.terjang api+petir` | 54 | 20976 | 214 | 1 |
-| Terjang Api | `A.terjang api+angin` | 32 | 15564 | 189 | 2 |
-| Terjang Arus | `A.terjang petir+tanah` | 35 | 17136 | 183 | 2 |
-| Terjang Badai | `A.terjang angin+petir` | 24 | 7792 | 149 | 2 |
-| Terjang Beku | `A.terjang angin+es` | 31 | 3784 | 150 | 2 |
-| Terjang Duri | `A.terjang tanah+es` | 41 | 12616 | 174 | 2 |
-| Terjang Jaring | `A.terjang petir+angin` | 40 | 12004 | 149 | 2 |
-| Terjang Kembang | `A.terjang petir+api` | 42 | 17544 | 193 | 2 |
-| Terjang Kerikil | `A.terjang tanah+angin` | 20 | 14048 | 165 | 2 |
-| Terjang Kobar | `A.terjang angin+api` | 31 | 15004 | 189 | 2 |
-| Terjang Lava | `A.terjang api+tanah` | 53 | 24604 | 213 | 2 |
-| Terjang Letusan | `A.terjang tanah+api` | 41 | 23836 | 213 | 2 |
-| Terjang Magnet | `A.terjang tanah+petir` | 28 | 14908 | 168 | 2 |
-| Terjang Pasir | `A.terjang angin+tanah` | 17 | 12368 | 167 | 2 |
-| Terjang Prisma | `A.terjang es+petir` | 42 | 7656 | 159 | 2 |
-| Terjang Ranting | `A.terjang petir+es` | 42 | 6324 | 155 | 2 |
-| Terjang Salju | `A.terjang es+tanah` | 41 | 12616 | 174 | 2 |
-| Terjang Serpihan | `A.terjang es+angin` | 32 | 4344 | 150 | 2 |
-| Terjang Uap | `A.terjang api+es` | 49 | 14868 | 204 | 2 |
-| Tinju Batu | `tanah:silang` | 28 | 21180 | 66 | 2 |
-| Tirai Salju | `R.tahan angin+es` | 20 | 6604 | 171 | 1 |
-| Tombak Es | `es:serang` | 15 | 1228 | 71 | 1 |
-| Tombak Gunung | `R.serang es+tanah` | 31 | 12844 | 101 | 1 |
-| Tombak Petir | `petir:serang` | 33 | 10116 | 61 | 1 |
-| Tornado Api | `A.pusaran angin+api` | 42 | 24532 | 328 | 2 |
-| Tornado Aurora | `R.serang angin+api+es` | 76 | 28888 | 344 | 2 |
-| Tornado Beku | `A.pusaran angin+es` | 75 | 9784 | 191 | 2 |
+| Hujan Api | `api:area` | 21 | 11592 | 256 | 2 |
+| Lompatan Api | `api:gerak` | 17 | 8268 | 78 | 1 |
+| Pilar Api | `api:puncak` | 27 | 19256 | 89 | 2 |
+| Cambuk Bara | `api:silang` | 45 | 20012 | 126 | 2 |
+| Semburan Api | `api:plus` | 19 | 13168 | 102 | 2 |
+| Tungku | `api:kotak` | 26 | 18384 | 101 | 2 |
+| Kait Api | `api:sabit` | 37 | 19800 | 68 | 2 |
+| Jejak Bara | `api:mata` | 6 | 2556 | 45 | 1 |
+| Tetes Lava | `api:ketupat` | 43 | 25080 | 98 | 3 |
+| Cap Api | `api:bidik` | 8 | 3948 | 36 | 1 |
+| Slash Angin | `angin:serang` | 4 | 1812 | 53 | 1 |
+| Pelindung Angin | `angin:tahan` | 8 | 2984 | 33 | 1 |
 | Tornado | `angin:area` | 18 | 6436 | 75 | 1 |
+| Terbang | `angin:gerak` | 8 | 4416 | 16 | 1 |
+| Angin Naik | `angin:puncak` | 10 | 3964 | 83 | 1 |
+| Tebas Ganda | `angin:silang` | 10 | 4456 | 80 | 1 |
+| Hembusan | `angin:plus` | 19 | 4160 | 100 | 1 |
+| Ruang Hampa | `angin:kotak` | 43 | 16276 | 34 | 1 |
+| Hirup | `angin:sabit` | 15 | 5624 | 64 | 1 |
+| Putar Angin | `angin:mata` | 11 | 5332 | 47 | 1 |
+| Tekanan Langit | `angin:ketupat` | 47 | 26360 | 117 | 2 |
+| Bisik Angin | `angin:bidik` | 6 | 2216 | 31 | 1 |
+| Tombak Es | `es:serang` | 15 | 1228 | 71 | 1 |
+| Dinding Es | `es:tahan` | 42 | 1920 | 91 | 1 |
+| Duri Es | `es:area` | 49 | 2532 | 75 | 2 |
+| Seluncur Es | `es:gerak` | 15 | 1752 | 63 | 1 |
+| Taring Es | `es:puncak` | 50 | 7398 | 245 | 1 |
+| Sabit Beku | `es:silang` | 21 | 3752 | 73 | 1 |
+| Balok Luncur | `es:plus` | 21 | 8336 | 137 | 1 |
+| Peti Es | `es:kotak` | 17 | 2984 | 40 | 2 |
+| Rantai Es | `es:sabit` | 32 | 12960 | 37 | 2 |
+| Bayangan Es | `es:mata` | 19 | 3284 | 36 | 1 |
+| Stalaktit | `es:ketupat` | 14 | 2676 | 44 | 1 |
+| Kunci Es | `es:bidik` | 7 | 3056 | 36 | 1 |
+| Tombak Petir | `petir:serang` | 33 | 10116 | 61 | 1 |
+| Pagar Petir | `petir:tahan` | 34 | 21534 | 47 | 1 |
+| Sambaran | `petir:area` | 39 | 12428 | 56 | 2 |
+| Kedip Kilat | `petir:gerak` | 18 | 4744 | 34 | 1 |
+| Menara Petir | `petir:puncak` | 26 | 12658 | 50 | 2 |
+| Cakar Kilat | `petir:silang` | 66 | 19488 | 64 | 2 |
+| Tangkis Kilat | `petir:plus` | 18 | 5748 | 29 | 1 |
+| Kurungan Kilat | `petir:kotak` | 42 | 18592 | 52 | 1 |
+| Tali Petir | `petir:sabit` | 15 | 4604 | 18 | 1 |
+| Pulang Kilat | `petir:mata` | 9 | 2544 | 12 | 1 |
+| Kilat Pemburu | `petir:ketupat` | 41 | 12036 | 50 | 3 |
+| Tanda Petir | `petir:bidik` | 11 | 4724 | 35 | 1 |
+| Bola Batu | `tanah:serang` | 12 | 9808 | 58 | 1 |
+| Tembok Tanah | `tanah:tahan` | 24 | 21176 | 67 | 1 |
+| Hentakan Tanah | `tanah:area` | 59 | 52548 | 122 | 2 |
+| Pilar Naik | `tanah:gerak` | 22 | 20548 | 79 | 2 |
+| Panggung Batu | `tanah:puncak` | 32 | 29580 | 75 | 2 |
+| Tinju Batu | `tanah:silang` | 28 | 21180 | 66 | 2 |
+| Ombak Tanah | `tanah:plus` | 34 | 23676 | 196 | 1 |
+| Benteng Kecil | `tanah:kotak` | 48 | 42432 | 84 | 1 |
+| Panggil Batu | `tanah:sabit` | 20 | 14908 | 83 | 2 |
+| Gali | `tanah:mata` | 30 | 18696 | 137 | 2 |
+| Batu Runtuh | `tanah:ketupat` | 42 | 32328 | 150 | 2 |
+| Beban Batu | `tanah:bidik` | 9 | 4736 | 41 | 1 |
+| Slash Kobar | `A.sapuan angin+api` | 36 | 17988 | 231 | 2 |
+| Ledakan Kobar | `A.ledakan angin+api` | 26 | 15612 | 93 | 3 |
+| Terjang Kobar | `A.terjang angin+api` | 31 | 15004 | 189 | 2 |
+| Tornado Api | `A.pusaran angin+api` | 42 | 24532 | 328 | 2 |
+| Slash Beku | `A.sapuan angin+es` | 15 | 2988 | 103 | 2 |
+| Ledakan Beku | `A.ledakan angin+es` | 31 | 6006 | 87 | 3 |
+| Terjang Beku | `A.terjang angin+es` | 31 | 3784 | 150 | 2 |
+| Tornado Beku | `A.pusaran angin+es` | 75 | 9784 | 191 | 2 |
+| Slash Badai | `A.sapuan angin+petir` | 19 | 6392 | 90 | 2 |
+| Ledakan Badai | `A.ledakan angin+petir` | 62 | 21540 | 87 | 3 |
+| Terjang Badai | `A.terjang angin+petir` | 24 | 7792 | 149 | 2 |
+| Badai Petir | `A.pusaran angin+petir` | 66 | 28840 | 110 | 1 |
+| Slash Pasir | `A.sapuan angin+tanah` | 12 | 9192 | 143 | 2 |
+| Ledakan Pasir | `A.ledakan angin+tanah` | 55 | 41980 | 87 | 3 |
+| Terjang Pasir | `A.terjang angin+tanah` | 17 | 12368 | 167 | 2 |
+| Badai Pasir | `A.pusaran angin+tanah` | 24 | 22480 | 206 | 1 |
+| Slash Api | `A.sapuan api+angin` | 36 | 17988 | 231 | 2 |
+| Ledakan Api | `A.ledakan api+angin` | 27 | 15916 | 93 | 3 |
+| Terjang Api | `A.terjang api+angin` | 32 | 15564 | 189 | 2 |
+| Slash Uap | `A.sapuan api+es` | 46 | 18588 | 273 | 2 |
+| Kabut Panas | `A.ledakan api+es` | 10 | 7932 | 142 | 1 |
+| Terjang Uap | `A.terjang api+es` | 49 | 14868 | 204 | 2 |
+| Slash Api Biru | `A.sapuan api+petir` | 76 | 31444 | 275 | 1 |
+| Api Biru | `A.ledakan api+petir` | 72 | 30508 | 167 | 2 |
+| Terjang Api Biru | `A.terjang api+petir` | 54 | 20976 | 214 | 1 |
+| Bola Lava | `A.sapuan api+tanah` | 50 | 26260 | 160 | 1 |
+| Ledakan Lava | `A.ledakan api+tanah` | 63 | 49024 | 91 | 3 |
+| Terjang Lava | `A.terjang api+tanah` | 53 | 24604 | 213 | 2 |
+| Slash Serpihan | `A.sapuan es+angin` | 89 | 6396 | 190 | 2 |
+| Ledakan Serpihan | `A.ledakan es+angin` | 32 | 6916 | 87 | 3 |
+| Terjang Serpihan | `A.terjang es+angin` | 32 | 4344 | 150 | 2 |
+| Air Bah | `A.sapuan es+api` | 36 | 10092 | 254 | 1 |
+| Ledakan Air Bah | `A.ledakan es+api` | 39 | 13656 | 91 | 3 |
+| Terjang Air Bah | `A.terjang es+api` | 42 | 10176 | 200 | 2 |
+| Prisma Kilat | `A.sapuan es+petir` | 59 | 20368 | 218 | 2 |
+| Ledakan Prisma | `A.ledakan es+petir` | 75 | 19584 | 85 | 3 |
+| Terjang Prisma | `A.terjang es+petir` | 42 | 7656 | 159 | 2 |
+| Bongkah Salju | `A.sapuan es+tanah` | 63 | 14472 | 183 | 1 |
+| Ledakan Salju | `A.ledakan es+tanah` | 68 | 40024 | 85 | 3 |
+| Terjang Salju | `A.terjang es+tanah` | 41 | 12616 | 174 | 2 |
+| Jaring Kilat | `A.sapuan petir+angin` | 74 | 24320 | 50 | 1 |
+| Ledakan Jaring | `A.ledakan petir+angin` | 63 | 22100 | 87 | 3 |
+| Terjang Jaring | `A.terjang petir+angin` | 40 | 12004 | 149 | 2 |
+| Slash Kembang | `A.sapuan petir+api` | 50 | 21992 | 192 | 2 |
+| Kembang Ledak | `A.ledakan petir+api` | 75 | 56088 | 183 | 2 |
+| Terjang Kembang | `A.terjang petir+api` | 42 | 17544 | 193 | 2 |
+| Slash Ranting | `A.sapuan petir+es` | 29 | 6992 | 85 | 2 |
+| Petir Membeku | `A.ledakan petir+es` | 51 | 7772 | 72 | 2 |
+| Terjang Ranting | `A.terjang petir+es` | 42 | 6324 | 155 | 2 |
+| Slash Arus | `A.sapuan petir+tanah` | 26 | 13196 | 152 | 2 |
+| Arus Tanah | `A.ledakan petir+tanah` | 128 | 53100 | 177 | 3 |
+| Terjang Arus | `A.terjang petir+tanah` | 35 | 17136 | 183 | 2 |
+| Badai Kerikil | `A.sapuan tanah+angin` | 31 | 24744 | 167 | 2 |
+| Ledakan Kerikil | `A.ledakan tanah+angin` | 56 | 42540 | 87 | 3 |
+| Terjang Kerikil | `A.terjang tanah+angin` | 20 | 14048 | 165 | 2 |
+| Slash Letusan | `A.sapuan tanah+api` | 43 | 24792 | 243 | 2 |
+| Letusan Batu | `A.ledakan tanah+api` | 65 | 47264 | 267 | 3 |
+| Terjang Letusan | `A.terjang tanah+api` | 41 | 23836 | 213 | 2 |
+| Slash Duri | `A.sapuan tanah+es` | 22 | 9792 | 112 | 2 |
+| Tembok Duri | `A.ledakan tanah+es` | 59 | 11464 | 91 | 2 |
+| Terjang Duri | `A.terjang tanah+es` | 41 | 12616 | 174 | 2 |
+| Slash Magnet | `A.sapuan tanah+petir` | 26 | 13196 | 123 | 2 |
+| Tembok Magnet | `A.ledakan tanah+petir` | 50 | 31588 | 50 | 2 |
+| Terjang Magnet | `A.terjang tanah+petir` | 28 | 14908 | 168 | 2 |
+| Roda Api | `R.serang angin+api` | 22 | 12196 | 152 | 1 |
+| Gapura Kobar | `R.tahan angin+api` | 29 | 22652 | 123 | 1 |
+| Hujan Percik | `R.area angin+api` | 32 | 16720 | 298 | 3 |
+| Sayap Bara | `R.gerak angin+api` | 34 | 20684 | 115 | 1 |
+| Kipas Api | `R.bantu angin+api` | 30 | 21096 | 74 | 2 |
+| Kipas Salju | `R.serang angin+es` | 36 | 5840 | 186 | 1 |
+| Tirai Salju | `R.tahan angin+es` | 20 | 6604 | 171 | 1 |
+| Pusar Salju | `R.area angin+es` | 48 | 4548 | 151 | 3 |
+| Luncur Angin | `R.gerak angin+es` | 15 | 3784 | 100 | 1 |
+| Napas Salju | `R.bantu angin+es` | 31 | 8732 | 153 | 1 |
+| Slash Kilat | `R.serang angin+petir` | 38 | 11132 | 121 | 1 |
+| Sangkar Badai | `R.tahan angin+petir` | 30 | 9632 | 128 | 1 |
+| Awan Guntur | `R.area angin+petir` | 26 | 11340 | 115 | 1 |
+| Langkah Badai | `R.gerak angin+petir` | 38 | 12088 | 156 | 1 |
+| Tongkat Guntur | `R.bantu angin+petir` | 15 | 8728 | 61 | 1 |
+| Ketapel Angin | `R.serang angin+tanah` | 45 | 34032 | 163 | 2 |
+| Batu Melayang | `R.tahan angin+tanah` | 33 | 23724 | 112 | 2 |
+| Hujan Kerikil | `R.area angin+tanah` | 44 | 21664 | 316 | 1 |
+| Kapal Pasir | `R.gerak angin+tanah` | 29 | 13376 | 216 | 1 |
+| Sarung Kerikil | `R.bantu angin+tanah` | 31 | 29344 | 99 | 1 |
+| Retak Suhu | `R.serang api+es` | 28 | 9000 | 138 | 2 |
+| Cermin Suhu | `R.tahan api+es` | 36 | 16400 | 132 | 1 |
+| Dua Musim | `R.area api+es` | 60 | 14636 | 296 | 3 |
+| Langkah Kontras | `R.gerak api+es` | 61 | 13780 | 202 | 1 |
+| Tongkat Dua Suhu | `R.bantu api+es` | 13 | 9524 | 82 | 1 |
+| Kilat Surya | `R.serang api+petir` | 25 | 15696 | 140 | 1 |
+| Obor Badai | `R.tahan api+petir` | 38 | 22066 | 140 | 2 |
+| Medan Percikan | `R.area api+petir` | 60 | 28068 | 164 | 1 |
+| Ekor Komet | `R.gerak api+petir` | 43 | 17628 | 154 | 1 |
+| Tinju Surya | `R.bantu api+petir` | 33 | 22352 | 49 | 2 |
+| Bom Lava | `R.serang api+tanah` | 47 | 31124 | 170 | 1 |
 | Tungku Lava | `R.tahan api+tanah` | 34 | 27328 | 168 | 1 |
+| Kolam Lava | `R.area api+tanah` | 65 | 29608 | 207 | 2 |
+| Selancar Lava | `R.gerak api+tanah` | 50 | 25780 | 222 | 1 |
+| Sarung Magma | `R.bantu api+tanah` | 71 | 49348 | 216 | 3 |
+| Jarum Kilat | `R.serang es+petir` | 15 | 6076 | 76 | 1 |
+| Tembok Prisma | `R.tahan es+petir` | 40 | 6308 | 87 | 1 |
+| Danau Kaca | `R.area es+petir` | 50 | 11392 | 136 | 1 |
+| Kedip Cermin | `R.gerak es+petir` | 41 | 9944 | 82 | 3 |
+| Tongkat Kristal | `R.bantu es+petir` | 55 | 14060 | 53 | 1 |
+| Tombak Gunung | `R.serang es+tanah` | 31 | 12844 | 101 | 1 |
+| Benteng Es | `R.tahan es+tanah` | 40 | 12116 | 74 | 2 |
+| Ladang Taring | `R.area es+tanah` | 54 | 12256 | 152 | 2 |
+| Luncur Gletser | `R.gerak es+tanah` | 64 | 15388 | 232 | 1 |
+| Palu Beku | `R.bantu es+tanah` | 62 | 28722 | 122 | 3 |
+| Meriam Magnet | `R.serang petir+tanah` | 28 | 14384 | 77 | 1 |
+| Paku Bumi | `R.tahan petir+tanah` | 97 | 37032 | 97 | 2 |
+| Lantai Magnet | `R.area petir+tanah` | 34 | 20236 | 146 | 1 |
+| Kereta Magnet | `R.gerak petir+tanah` | 52 | 19348 | 162 | 1 |
+| Palu Guntur | `R.bantu petir+tanah` | 63 | 34192 | 95 | 3 |
+| Tornado Aurora | `R.serang angin+api+es` | 76 | 28888 | 344 | 2 |
+| Pedang Fajar | `R.serang angin+api+petir` | 66 | 28056 | 280 | 2 |
+| Meteor | `R.serang angin+api+tanah` | 103 | 76588 | 401 | 3 |
+| Hujan Jarum | `R.serang angin+es+petir` | 140 | 18028 | 176 | 1 |
+| Bor Gletser | `R.serang angin+es+tanah` | 67 | 26900 | 264 | 1 |
+| Badai Besi | `R.serang angin+petir+tanah` | 46 | 34796 | 117 | 2 |
+| Garis Putih | `R.serang api+es+petir` | 34 | 13100 | 158 | 2 |
+| Duri Obsidian | `R.serang api+es+tanah` | 79 | 52160 | 159 | 3 |
+| Palu Tempa | `R.serang api+petir+tanah` | 118 | 84384 | 336 | 3 |
+| Tugu Kutub | `R.serang es+petir+tanah` | 78 | 32932 | 145 | 3 |

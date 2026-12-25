@@ -603,7 +603,8 @@ Gambar["TIGA|api+petir+tanah"] = function(kit, e, umur, m, t)
 	end
 	local pudar = kenyal(umur / 0.3) * (1 - lunak((umur - a.lama + 0.35) / 0.35))
 	if pudar > 0.03 then
-		local g = f * CF(0, 1.2, 5.0 * s) * PUTAR(rad(66) - rad(156) * u, 0, 0)
+		-- diayun dari samping kanan, supaya tidak pernah lewat di depan kamera pemainnya
+		local g = f * PUTAR(0, rad(72), 0) * CF(0, 1.2, 5.0 * s) * PUTAR(rad(58) - rad(148) * u, 0, 0)
 		kit:utuh("palu", "besi_hitam", g, V(s, s, s) * pudar)
 		-- kepalanya membara
 		local kepala = g * CF(0, 4.1 * s * pudar, 0)

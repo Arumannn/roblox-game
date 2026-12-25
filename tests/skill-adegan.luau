@@ -85,7 +85,7 @@ local function malamnya(a)
 end
 local LUAS = kamera({ 0, 12, 50 }, { 0, 4.5, 12 }, 62)
 
-return {
+local daftar = {
 	satu("bola-api", "Api: serang", 3.0, "api", "serang", -3, 34),
 	satu("tembok-api", "Api: tahan", 3.0, "api", "tahan", -4, 40),
 	satu("hujan-api", "Api: area", 4.4, "api", "area", -7, 33),
@@ -204,3 +204,84 @@ return {
 		kamera = kamera({ -23, 10, 72 }, { -5, 8.5, 36 }, 60),
 	},
 }
+
+-- ---------- Bab 2: simbol bertumpuk, pukulan tongkat, dan jurus tiga elemen ----------
+local Muat = require("./skill-muat")
+local fs = require("@lune/fs")
+local M = Muat.baru(if fs.isFile("default.project.json") then "." else "..")
+local Data = M.butuh(M.RS.Skill.Data)
+local NAMA_SIMBOL = {}
+for _, s in M.butuh(M.RS.Skill.Simbol) do
+	NAMA_SIMBOL[s.peran] = s.nama
+end
+local DEKAT = kamera({ 14, 7, 38 }, { 0, 3, 17 }, 62)
+local DEPAN = kamera({ 0, 10.5, 47 }, { 0, 5, 14 }, 60)
+local DIRI = kamera({ 9, 9, 52 }, { 0, 2.5, 27 }, 60)
+-- berjalan sesudah jurusnya keluar, untuk yang ditinggal di belakang pemain
+local function sambilJalan(a, x, z, laju, t)
+	table.insert(a.aksi, { t or 0.75, function(P)
+		P:ke(1, x + 4, z - 12, laju)
+	end })
+	return a
+end
+-- kunci, lama, x, z, kamera (nil = kamera pemain)
+for _, q in {
+	{ "api:ketupat", 2.7, 0, 14, DEPAN, 15 }, { "angin:ketupat", 2.3, 0, 14, DEPAN, 15 }, { "es:ketupat", 2.4, 0, 14, DEPAN, 15 }, { "petir:ketupat", 2.9, 0, 14, DEPAN, 15 }, { "tanah:ketupat", 2.7, 0, 14, DEPAN, 15 },
+	{ "api:plus", 2.4, 0, 14, DEKAT, 21 }, { "angin:plus", 1.8, 0, 14, DEKAT, 21 }, { "es:plus", 2.4, 0, 6, DEKAT }, { "petir:plus", 1.7, 0, 18, DEKAT, 23 }, { "tanah:plus", 2.2, 0, 6, DEKAT },
+	{ "api:sabit", 2.0, 0, 7, DEKAT }, { "angin:sabit", 2.1, 0, 10, DEKAT }, { "es:sabit", 2.0, 0, 7, DEKAT }, { "petir:sabit", 1.7, 0, -14, ikut }, { "tanah:sabit", 2.0, 0, 7, DEKAT },
+	{ "api:kotak", 4.0, 0, 20, DEPAN }, { "angin:kotak", 3.0, 0, 14, DEPAN, 15 }, { "es:kotak", 3.2, 0, 6, DIRI }, { "petir:kotak", 3.4, 0, 14, DEPAN, 15 }, { "tanah:kotak", 2.4, 0, 6, DIRI },
+	{ "api:mata", 3.0, 0, 6, DIRI }, { "angin:mata", 1.8, 0, -8, ikut }, { "es:mata", 3.6, 0, 6, DIRI }, { "petir:mata", 3.6, 0, 6, DIRI }, { "tanah:mata", 2.6, 0, -8, ikut },
+	{ "api:bidik", 1.9, 0, 15, DEKAT, 16 }, { "angin:bidik", 1.9, 0, 15, DEKAT, 16 }, { "es:bidik", 1.9, 0, 15, DEKAT, 16 }, { "petir:bidik", 1.9, 0, 15, DEKAT, 16 }, { "tanah:bidik", 1.9, 0, 15, DEKAT, 16 },
+} do
+	local e, peran = string.match(q[1], "(%a+):(%a+)")
+	local a = baru("k3-" .. e .. "-" .. peran, `{Data.NAMA_ELEMEN[e]}: {NAMA_SIMBOL[peran]}`, q[2], e, peran, q[3], q[4], q[5])
+	if q[6] then
+		-- jurus jarak dekat: bonekanya digeser ke depan pemain
+		table.insert(a.aksi, 2, { 0, function(P)
+			for id, x in { [-101] = 0, [-102] = -5, [-103] = 5 } do
+				local s, b, p = P.dunia:cari(id), P.boneka.daftar[id], G(P, x, q[6] - math.abs(x) * 0.3)
+				s.x, s.z, s.rx, s.rz = p.X, p.Z, p.X, p.Z
+				b.x, b.z, b.tx, b.tz = p.X, p.Z, p.X, p.Z
+			end
+		end })
+	end
+	table.insert(daftar, a)
+end
+for _, a in daftar do
+	if a.id == "k3-api-mata" then
+		sambilJalan(a, 8, 12, 20)
+	elseif a.id == "k3-es-mata" then
+		sambilJalan(a, 9, 16, 9)
+	elseif a.id == "k3-petir-mata" then
+		sambilJalan(a, 10, 14, 14)
+		table.insert(a.aksi, tekan(2.6, 1, "petir", "mata", 0, 6))
+	elseif a.id == "k3-angin-kotak" then
+		-- peluru lawan yang masuk ke ruangnya hampir berhenti
+		table.insert(a.aksi, { 0, function(P)
+			P:tambahPemain(2, 4, -26, 180, "b")
+		end })
+	end
+end
+local function tongkat(id, a, b)
+	local x = dua("k3-tongkat-" .. id, `{Data.NAMA_ELEMEN[a]} lalu {Data.NAMA_ELEMEN[b]}, bidikan`, 2.8, { a, "serang", 0, 20 }, { b, "bidik", 0, 20 }, 0.6, DEKAT)
+	table.insert(x.aksi, 2, { 0, function(P)
+		for k, q in { [-101] = { 0, 22 }, [-102] = { -5, 20 }, [-103] = { 5, 20 } } do
+			local s, d, p = P.dunia:cari(k), P.boneka.daftar[k], G(P, q[1], q[2])
+			s.x, s.z, s.rx, s.rz = p.X, p.Z, p.X, p.Z
+			d.x, d.z, d.tx, d.tz = p.X, p.Z, p.X, p.Z
+		end
+	end })
+	return x
+end
+for _, a in {
+	tongkat("kipas-api", "angin", "api"), tongkat("dua-suhu", "api", "es"), tongkat("magma", "api", "tanah"), tongkat("palu-beku", "es", "tanah"), tongkat("palu-guntur", "petir", "tanah"), tongkat("guntur", "angin", "petir"),
+	tiga("k3-pedang", "Api, Angin, Listrik", 4.6, "api", "angin", "petir"), tiga("k3-obsidian", "Api, Es, Tanah", 5.2, "api", "es", "tanah"), tiga("k3-sinar", "Api, Es, Listrik", 4.2, "api", "es", "petir"),
+	tiga("k3-palu-tempa", "Api, Listrik, Tanah", 5.0, "api", "petir", "tanah"), tiga("k3-bor", "Angin, Es, Tanah", 3.8, "angin", "es", "tanah"), malamnya(tiga("k3-hujan-jarum", "Malam: Angin, Es, Listrik", 6.0, "angin", "es", "petir")),
+	tiga("k3-badai-besi", "Angin, Listrik, Tanah", 6.2, "angin", "petir", "tanah"), malamnya(tiga("k3-kutub", "Malam: Es, Listrik, Tanah", 6.0, "es", "petir", "tanah")),
+} do
+	if not string.find(a.id, "tongkat") then
+		a.kamera = if a.id == "k3-hujan-jarum" or a.id == "k3-pedang" then kamera({ 3, 11, 50 }, { 0, 10, 8 }, 66) else kamera({ 2, 10, 46 }, { 0, 6, 8 }, 62)
+	end
+	table.insert(daftar, a)
+end
+return daftar
