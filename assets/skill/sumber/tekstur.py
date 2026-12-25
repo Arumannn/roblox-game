@@ -169,6 +169,71 @@ def lingkar():
     tulis("t_lingkar", np.ones(3), np.clip(s + sinar * (1 - s), 0, 1))
 
 
+def sel(x, y, benih, n):
+    """Jarak ke titik terdekat dan ke batas antar petak (untuk retakan berpetak). x, y 0..n, menyambung."""
+    a = np.random.default_rng(benih); gx, gy, id_ = a.random((n, n)), a.random((n, n)), a.random((n, n))
+    d1 = np.full_like(x, 9); d2 = np.full_like(x, 9); nomor = np.zeros_like(x); ix, iy = np.floor(x).astype(int), np.floor(y).astype(int)
+    for j in (-1, 0, 1):
+        for i in (-1, 0, 1):
+            kx, ky = (ix + i) % n, (iy + j) % n; d = np.hypot(ix + i + gx[ky, kx] - x, iy + j + gy[ky, kx] - y)
+            dekat = d < d1; d2 = np.where(dekat, d1, np.minimum(d2, d)); nomor = np.where(dekat, id_[ky, kx], nomor); d1 = np.minimum(d1, d)
+    return d1, d2 - d1, nomor
+
+
+def petir_acak(n, benih, cabang, lebar=0.006, sebar=0.5):
+    """Kilat bercabang yang tumbuh dari tengah ke tepi. Mengembalikan peta terang n x n."""
+    from PIL import ImageDraw, ImageFilter
+    a = np.random.default_rng(benih); im = Image.new("L", (n, n)); d = ImageDraw.Draw(im)
+    def tumbuh(x, y, w, panjang, tebal, tingkat):
+        k = max(4, int(panjang * 26))
+        for i in range(k):
+            w += a.normal() * sebar; w0 = w; L = panjang / k; x1, y1 = x + np.cos(w0) * L, y + np.sin(w0) * L; t = tebal * (1 - 0.75 * i / k)
+            d.line([(x * n, y * n), (x1 * n, y1 * n)], fill=int(255 * (1 - 0.45 * i / k)), width=max(1, int(t * n))); x, y = x1, y1; b = w - np.arctan2(y - .5, x - .5); w -= np.arctan2(np.sin(b), np.cos(b)) * 0.30 * (i > 1)
+            if tingkat and a.random() < 0.26: tumbuh(x, y, w + a.choice([-1, 1]) * a.uniform(0.5, 1.1), panjang * (1 - i / k) * 0.55, t * 0.65, tingkat - 1)
+    for k in range(cabang): tumbuh(.5, .5, k / cabang * TAU + a.uniform(-.2, .2), a.uniform(.34, .47), lebar, 2)
+    inti = np.asarray(im, np.float32) / 255; halo = np.asarray(im.filter(ImageFilter.GaussianBlur(n / 70)), np.float32) / 255; jauh = np.asarray(im.filter(ImageFilter.GaussianBlur(n / 26)), np.float32) / 255
+    return inti, halo, jauh
+
+
+def nyala():
+    """Lidah api tanpa warna, supaya bisa dijadikan api biru atau hijau lewat warna Gaya."""
+    u, v = uv(512, 1024); n = putar_derau(D[0], u, 0, v * 2.4, okt=4, r=0.9); n2 = putar_derau(D[1], u, 3, v * 5, okt=3, r=1.5)
+    q = 1.08 - v * 1.02 + n * 0.75 + n2 * 0.25; c = np.clip(q * 1.15 - 0.10, 0.22, 1) ** 1.3; tulis("t_nyala", np.dstack([c] * 3), halus(q, 0.10, 0.34) * halus(v, 0.02, 0.30))
+
+
+def tanahlistrik():
+    # batu: petak pecah dengan celah gelap, tepi petak terang, lapisan endapan mendatar
+    u, v = uv(1024, 1024); n = putar_derau(D[0], u, 0, v * 2.2, r=1.1); h = putar_derau(D[1], u, 2, v * 9, r=1.45, okt=4); g = putar_derau(D[2], u, 7, v * 26, r=4.1, okt=3)
+    x, y = (u * 5 + 0.30 * n) % 5, (v * 5 + 0.30 * h) % 5; d, tepi, no = sel(x, y, 5, 5); _, tepi2, no2 = sel((u * 13 + 0.2 * h) % 13, (v * 13 + 0.2 * n) % 13, 9, 13)
+    celah = 1 - halus(tepi, 0.015, 0.075); celah2 = (1 - halus(tepi2, 0.01, 0.07)) * halus(n, -0.05, 0.3); lapis = 0.5 + 0.5 * np.sin((v * 7 + 0.35 * n + 0.10 * h) * TAU)
+    q = np.clip(0.44 + 0.30 * (no - 0.5) + 0.12 * (no2 - 0.5) + 0.16 * lapis - 0.08 + 0.34 * h + 0.20 * g + 0.22 * np.exp(-((tepi - 0.11) / 0.05) ** 2), 0, 1)
+    rgb = lereng(q, [(0, (72, 52, 38)), (0.35, (128, 96, 68)), (0.65, (182, 144, 104)), (1, (232, 204, 162))]); k = np.clip(celah + 0.55 * celah2, 0, 1)[..., None]
+    tulis("t_batu", rgb * (1 - 0.82 * k), np.ones_like(u))
+    # tanah merekah: lempeng tanah terangkat di sekitar retakan
+    u, v = uv(1024, 1024); x, y = u * 2 - 1, v * 2 - 1; r = np.hypot(x, y); w = np.arctan2(y, x); n = D[0](x * 2.4, y * 2.4, 3, 4); h = D[1](x * 9, y * 9, 3, 4)
+    a_, b_ = (x + 1) * 3.5 + 0.25 * n, (y + 1) * 3.5 + 0.25 * h; _, tepi, no = sel(a_ % 7, b_ % 7, 21, 7); sinar = np.abs(((w / TAU * 9 + 0.25 * n + 0.3 * r) % 1) - 0.5) * 2 * r
+    retak = np.maximum(1 - halus(tepi, 0.02, 0.10), (1 - halus(sinar, 0.02, 0.09)) * (r > 0.05)); q = np.clip(0.40 + 0.42 * (no - 0.5) + 0.4 * h + 0.25 * np.exp(-((tepi - 0.16) / 0.07) ** 2), 0, 1)
+    rgb = lereng(q, [(0, (64, 42, 26)), (0.5, (140, 98, 60)), (1, (216, 174, 118))]) * (1 - 0.86 * retak[..., None])
+    a = halus(0.86 + n * 0.55 - r, 0, 0.12) * (1 - halus(r, 0.88, 0.99)); tulis("t_rengkah", rgb, np.clip(a * (0.62 + 0.38 * halus(0.8 - r, 0, 0.5) + 0.5 * retak), 0, 1))
+    # bekas sambaran: cabang kilat yang masih menyala di tanah hangus
+    inti, halo, jauh = petir_acak(1024, 6, 13, 0.0055, 0.42); hangus = halus(0.80 + n * 0.6 - r, 0, 0.5) * 0.62
+    c = np.clip(inti * 1.0 + halo * 1.8, 0, 1); rgb = lereng(c, [(0, (22, 17, 24)), (0.25, (150, 84, 20)), (0.6, (255, 206, 70)), (1, (255, 255, 236))]); tulis("t_sambar", rgb, np.clip(hangus + halo * 2.4 + inti, 0, 1) * (1 - halus(r, 0.90, 0.99)))
+    # lembar arus: busur-busur mendatar yang menyambung kiri kanan, untuk pagar, kubah, dan jaring
+    u, v = uv(1024, 512); s = np.zeros_like(u); lembut = np.zeros_like(u); a = np.random.default_rng(14)
+    for k in range(9):
+        c = (k + 0.5) / 9; f = 1 + k % 3; gel = 0.045 * np.sin(u * TAU * f + a.uniform(0, 6)) + 0.075 * putar_derau(D[k % 4], u, k * 3, 0 * v, r=2.6, okt=5); e = np.abs(v - c - gel)
+        kuat = 0.35 + 0.65 * halus(putar_derau(D[(k + 1) % 4], u, k * 5, 0 * v, r=1.3, okt=2), -0.25, 0.25); s = np.maximum(s, (1 - halus(e, 0.004, 0.012)) * kuat); lembut = np.maximum(lembut, np.exp(-(e / 0.035) ** 1.2) * kuat)
+    for k in range(16):
+        c = a.random(); y0 = a.uniform(0, .75); l = a.uniform(.12, .3); gel = 0.03 * putar_derau(D[k % 4], v * 1.0, k * 7, 0 * v, r=3, okt=4) + 0.02 * np.sin(v * 40 + k); e = np.abs((u - c - gel + .5) % 1 - .5); m = halus(v, y0, y0 + .02) * (1 - halus(v, y0 + l, y0 + l + .02))
+        s = np.maximum(s, (1 - halus(e, 0.002, 0.006)) * m * .9); lembut = np.maximum(lembut, np.exp(-(e / 0.016) ** 1.2) * m * .8)
+    rgb = lereng(np.clip(s + 0.45 * lembut, 0, 1), [(0, (255, 176, 40)), (0.45, (255, 224, 96)), (1, (255, 255, 244))]); tepi = halus(v, 0, 0.04) * (1 - halus(v, 0.96, 1)); tulis("t_arus", rgb, np.clip(s + 0.55 * lembut + 0.05, 0, 1) * tepi)
+    # partikel: busur kecil dan kerikil
+    inti, halo, jauh = petir_acak(512, 31, 3, 0.016, 0.62); tulis("busur", lereng(np.clip(inti + halo, 0, 1), [(0, (255, 190, 60)), (1, (255, 255, 255))]), np.clip(inti + halo * 1.7 + jauh * 0.6, 0, 1))
+    u, v = uv(256, 256); x, y = u * 2 - 1, v * 2 - 1; q = np.ones_like(u) * 9
+    for k, (c, t) in enumerate(((0.2, .62), (1.35, .70), (2.3, .58), (3.4, .66), (4.4, .60), (5.4, .72))): q = np.minimum(q, t - x * np.cos(c) - y * np.sin(c))
+    c = np.clip(0.55 + 0.5 * (x * -0.5 + y * 0.7) + 0.5 * D[0](x * 3, y * 3, 0, 3), 0.2, 1); tulis("kerikil", np.dstack([c] * 3), halus(q, 0, 0.05))
+
+
 def partikel():
     u, v = uv(512, 512); x, y = u * 2 - 1, v * 2 - 1; r = np.hypot(x, y); w = np.arctan2(y, x); q = 1 - halus(r, 0.75, 0.98)
     sinar = lambda a, t: np.clip(1 - np.abs(-x * np.sin(a) + y * np.cos(a)) / (t * np.clip(1 - np.abs(x * np.cos(a) + y * np.sin(a)), 0, 1) ** 1.6 + 1e-5), 0, 1)
@@ -179,7 +244,7 @@ def partikel():
 
 
 def ikon():
-    """Tiga lambang putih di tombol HP: nyala, angin, dan bunga es."""
+    """Lambang putih di tombol HP: nyala, angin, bunga es, kilat, dan gunung batu."""
     from PIL import ImageDraw
     from math import cos, sin, pi
     def simpan(nama, gambar):
@@ -206,8 +271,14 @@ def ikon():
             a = k * pi / 3 + pi / 6; p = lambda r, s=0: (512 + r * cos(a) - s * sin(a), 512 + r * sin(a) + s * cos(a))
             garis(d, [p(0), p(430)], 62)
             for g in (-1, 1): garis(d, [p(225), p(355, g * 130)], 50)
-    simpan("api", api); simpan("angin", angin); simpan("es", es)
+    def petir(d):
+        d.polygon([(610, 50), (230, 590), (470, 590), (380, 975), (800, 400), (545, 400), (690, 50)], fill=255)
+    def tanah(d):
+        d.polygon([(60, 900), (330, 330), (450, 480), (620, 160), (964, 900)], fill=255)
+        d.line([(600, 330), (545, 480), (640, 610), (585, 760)], fill=0, width=44, joint="curve")
+        d.line([(318, 470), (365, 600), (290, 720)], fill=0, width=38, joint="curve")
+    simpan("api", api); simpan("angin", angin); simpan("es", es); simpan("petir", petir); simpan("tanah", tanah)
 
 
 if __name__ == "__main__":
-    for fn in (globals()[n] for n in (sys.argv[2:] or ["permukaan", "partikel", "ikon"])): fn()
+    for fn in (globals()[n] for n in (sys.argv[2:] or ["permukaan", "partikel", "ikon", "tanahlistrik", "nyala"])): fn()

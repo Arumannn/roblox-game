@@ -159,24 +159,48 @@ local function nama(id: number): string
 	return if p then p.DisplayName elseif id < 0 then "Bot" else "teman"
 end
 
--- dinding es benar-benar menahan pemain; tiap HP memasang penahannya sendiri
-local penahan: { [number]: BasePart } = {}
-local function pasangPenahan(e: any)
-	if e.bentuk ~= "tembok" or not table.find(e.elemen, "es") then
+-- dinding es dan batu benar-benar menahan pemain, dan batu bisa dipijak; tiap HP memasang penahannya sendiri
+local penahan: { [number]: Model } = {}
+local function pasangPenahan(e: any, kini: number)
+	local a = e.angka
+	local isi = a.padat or (if e.bentuk == "tembok" and table.find(e.elemen, "es") then { { a.lebar, a.tinggi - 1, 2, 0 } } else nil)
+	if not isi then
 		return
 	end
-	local p = Instance.new("Part")
-	p.Name = "SkillPenahan"
-	p.Anchored = true
-	p.Transparency = 1
-	p.CastShadow = false
-	p.Size = Vector3.new(e.angka.lebar, e.angka.tinggi, 2)
-	p.CFrame = CFrame.lookAt(e.asal, e.asal + Vector3.new(e.arah.X, 0, e.arah.Z)) * CFrame.new(0, e.angka.tinggi / 2 - 1, 0)
-	p.Parent = Workspace
-	penahan[e.id] = p
-	task.delay(e.angka.lama + 1, function()
-		p:Destroy()
-		penahan[e.id] = nil
+	local wadah = Instance.new("Model")
+	wadah.Name = "SkillPenahan"
+	local datar = Vector3.new(e.arah.X, 0, e.arah.Z)
+	local tempat = CFrame.lookAt(e.asal, e.asal + (if datar.Magnitude > 0.01 then datar else Vector3.zAxis))
+	-- tumbuh dari tanah selama 0,25 detik, jadi yang berdiri di atasnya ikut terangkat, bukan terjepit di dalamnya
+	local mulai = os.clock() + math.max(0, (a.tunda or 0) - (kini - e.mulai))
+	for _, q in isi do
+		local p = Instance.new("Part")
+		p.Name = "Isi"
+		p.Anchored = true
+		p.Transparency = 1
+		p.CastShadow = false
+		p.Size = Vector3.new(q[1], q[2], q[3])
+		-- lapis yang lebih rendah ada di sisi pemiliknya, jadi tangga untuk naik
+		p.CFrame = tempat * CFrame.new(0, -q[2], q[4])
+		p.Parent = wadah
+	end
+	wadah.Parent = Workspace
+	penahan[e.id] = wadah
+	task.spawn(function()
+		local u = 0
+		while u < 1 and wadah.Parent do
+			u = math.clamp((os.clock() - mulai) / 0.25, 0, 1)
+			for i, p in wadah:GetChildren() do
+				(p :: BasePart).CFrame = tempat * CFrame.new(0, isi[i][2] * (u - 0.5) - (1 - u) * isi[i][2] * 0.5, isi[i][4])
+			end
+			task.wait()
+		end
+	end)
+	task.delay(a.lama + 1.5, function()
+		wadah:Destroy()
+		if penahan[e.id] == wadah then
+			penahan[e.id] = nil
+		end
 	end)
 end
 
@@ -225,9 +249,12 @@ function Aksi.lahir(k, kini)
 	if not e then
 		return
 	end
-	pasangPenahan(e)
+	pasangPenahan(e, kini)
 	if e.bentuk == "terjang" and k.p == SAYA.UserId then
 		laju:terjang(e, kini)
+	end
+	if e.angka.kedip then
+		tokoh:hilang(k.p, kini + e.angka.lama)
 	end
 	if #e.elemen > 1 then
 		papan:combo(e.hasil.nama, if k.q then `{nama(k.p)} dan {nama(k.q)}` else nama(k.p), kini)
@@ -297,6 +324,9 @@ function Aksi.kena(k, kini)
 		if k.s == SAYA.UserId and k.y then
 			laju:angkat(k.y)
 		end
+		if k.s == SAYA.UserId and k.i then
+			laju:ikat(k.i, kini)
+		end
 	end
 	if letak and k.l > 0 then
 		papan:luka(letak + Vector3.new(0, 3, 0), k.l, kini)
@@ -333,7 +363,30 @@ function Aksi.panahHabis(k)
 	end
 end
 function Aksi.tahan(k)
-	kit:partikel("keping", k.a, 6, Vector3.yAxis)
+	efek:tahan(k)
+end
+for _, j in { "sambar", "titik", "jalur", "mendarat" } do
+	Aksi[j] = function(k, kini)
+		efek[j](efek, k, kini)
+	end
+end
+function Aksi.sisa(k)
+	efek:tinggal(k)
+end
+function Aksi.putus(k, kini)
+	local _, akar = Tokoh.badan(k.s)
+	if akar then
+		efek:putus(akar.Position, kini)
+	end
+	if k.s == SAYA.UserId then
+		lapor("Mantramu putus tersetrum")
+	end
+end
+-- isi ulang yang dipercepat Cakar Kilat
+function Aksi.siap(k)
+	if k.s == SAYA.UserId then
+		kendali.siap[k.e] = k.u
+	end
 end
 for _, j in { "jatuh", "bangun", "pulih", "tembak", "boneka", "petarung", "pergi" } do
 	Aksi[j] = function(k, kini)
@@ -548,6 +601,7 @@ RunService:BindToRenderStep("SkillGambar", Enum.RenderPriority.Camera.Value + 2,
 		lambat = saya ~= nil and Status.punya(saya, "Lambat", kini),
 		licin = saya ~= nil and Status.punya(saya, "Licin", kini),
 		gesit = saya ~= nil and Status.punya(saya, "Gesit", kini),
+		terikat = saya ~= nil and Status.punya(saya, "Terikat", kini),
 		jatuh = saya ~= nil and saya.jatuh ~= nil,
 		tarik = if saya and akar and Status.punya(saya, "Tertarik", kini) then efek:tarikan(akar.Position, SAYA.UserId, kini) else nil,
 	})

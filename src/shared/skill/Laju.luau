@@ -59,6 +59,11 @@ function Laju.angkat(self: any, laju: number)
 	self.lempar = laju
 end
 
+-- Terikat: tidak bisa lebih jauh dari jari-jari ini. i = { x, z, r }
+function Laju.ikat(self: any, i: { number }, kini: number)
+	self.tali = i
+end
+
 -- Pindah ruang atau dikembalikan server: semua dorongan berhenti
 function Laju.henti(self: any)
 	self.gerak, self.luncur, self.lempar = nil, nil, nil
@@ -102,6 +107,16 @@ function Laju.maju(self: any, akar: BasePart?, h: Humanoid?, kini: number, keada
 		self.gerak, g = nil, nil
 		-- berhenti tanpa terlempar jauh
 		akar.AssemblyLinearVelocity *= 0.35
+	end
+
+	if keadaan.terikat and self.tali and not keadaan.jatuh then
+		local d = Vector3.new(akar.Position.X - self.tali[1], 0, akar.Position.Z - self.tali[2])
+		if d.Magnitude > self.tali[3] then
+			-- ditarik kembali ke tepi talinya, dan terjangannya berhenti
+			self.gerak, g = nil, nil
+			local v = akar.AssemblyLinearVelocity
+			akar.AssemblyLinearVelocity = Vector3.new(0, v.Y, 0) - d.Unit * math.min(30, (d.Magnitude - self.tali[3]) * 8)
+		end
 	end
 
 	if self.lempar then

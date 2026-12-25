@@ -43,7 +43,7 @@ function Efek.baru(kit: any, letakPemain: (number) -> CFrame?): any
 end
 
 function Efek.letak(self: any, e: any, kini: number): Vector3
-	if e.bentuk == "terjang" then
+	if e.bentuk == "terjang" or e.bentuk == "badan" then
 		local cf = self.letakPemain(e.pemilik)
 		return if cf then cf.Position else e.letak
 	end
@@ -233,6 +233,18 @@ end
 -- Bara yang dijatuhkan Sayap Bara, dan kilau peluru yang melewati Cermin Suhu
 function Efek.bara(self: any, k: any, kini: number)
 	local p = k.a + V(0, 0.8, 0)
+	local e = self.jurus[k.id]
+	if e and e.hasil.angka.gerakan then
+		-- meledak atau retak di bawah kaki yang bergerak
+		local es = table.find(e.elemen, "es") ~= nil
+		self.kit:partikel("kilat_petir", p, 1, V(0, 1, 0), 0.7)
+		self.kit:partikel("percik_petir", p, 10, V(0, 1, 0), 0.9)
+		self.kit:partikel(if es then "keping" else "ledakan", p, if es then 8 else 1, V(0, 1, 0), if es then 1 else 0.6)
+		self.kit:partikel(if es then "gelombang_es" else "gelombang_petir", k.a + V(0, 0.4, 0), 1, V(0, 1, 0), 0.4)
+		self.sisa:tambah("petir", kini, { p = p, r = 3.5 })
+		self.kit:bunyi(if es then "pecah" else "petir", p, 0.4)
+		return
+	end
 	self.kit:partikel("ledakan", p, 1, V(0, 1, 0), 0.9)
 	self.kit:partikel("percik", p, 7, V(0, 1, 0), 0.9)
 	self.kit:partikel("gelombang", k.a + V(0, 0.4, 0), 1, V(0, 1, 0), 0.5)
@@ -243,6 +255,87 @@ end
 function Efek.cermin(self: any, k: any, kini: number)
 	self.kit:partikel("kerlip", k.a, 10, V(0, 1, 0), 1)
 	self.sisa:tambah("cincin", kini, { p = k.a, r = 5, arah = V(0, 0, 1), rupa = "es_pusar" })
+	if k.w == "prisma" then
+		self.kit:partikel("percik_es", k.a, 14, V(0, 1, 0), 1.1)
+		self.kit:partikel("kilat_petir", k.a, 1, V(0, 1, 0), 1)
+	end
+end
+
+-- Kilat yang meloncat dari titik ke titik: Tombak Petir, menara, awan, prisma
+function Efek.sambar(self: any, k: any, kini: number)
+	local h = k.h
+	local tebal = if k.w == "menara" then 0.7 elseif k.w == "awan" then 0.75 else 1.15
+	self.sisa:tambah("kilat", kini, { h = h, tebal = tebal, umur = if k.w then 0.26 else 0.36 })
+	local a, b = h[1], h[#h]
+	self.kit:partikel("kilat_petir", a, 1, V(0, 1, 0), 0.5)
+	self.kit:partikel("kilat_petir", b, 1, V(0, 1, 0), 0.95 * tebal)
+	self.kit:partikel("percik_petir", b, 12, a - b, 0.9)
+	self.kit:partikel("sengat", b, 4, V(0, 1, 0), 1.1)
+	self.kit:cahaya(b, Hiasan.CORAK.petir.cahaya, 4, 34, 0.14)
+	self.kit:bunyi("petir", b, if k.w then 0.45 else 0.9)
+	self.kit:getar(if k.w then 0.08 else 0.22, b)
+end
+
+-- Titik yang akan meletus di bawah kaki lawan. k.t = kapan
+function Efek.titik(self: any, k: any, kini: number)
+	local e = self.jurus[k.id]
+	if e then
+		e.titik, e.saat = k.h, k.t
+	end
+end
+
+-- Kilat menyambar jalur sabit yang baru lewat
+function Efek.jalur(self: any, k: any, kini: number)
+	local ke = k.b - k.a
+	local n = math.clamp(math.floor(ke.Magnitude / 15), 2, 6)
+	for i = 1, n do
+		local p = k.a + ke * ((i - 0.5) / n)
+		p = V(p.X, self.kit.tinggi(p.X, p.Z), p.Z)
+		self.sisa:tambah("kilat", kini + 0.03 * i, { h = { p + V(5, 38, -3), p }, tebal = 1.1, umur = 0.32 })
+		self.sisa:tambah("bekas", kini + 0.03 * i, { p = p, r = 6.5, rupa = "sambar", umur = 1.6 })
+		self.kit:partikel("percik_petir", p + V(0, 1, 0), 9, V(0, 1, 0), 1)
+		self.kit:partikel("kilat_petir", p + V(0, 2, 0), 1, V(0, 1, 0), 0.9)
+	end
+	local t = k.a + ke / 2
+	self.kit:cahaya(t + V(0, 6, 0), Hiasan.CORAK.petir.cahaya, 6, 70, 0.2)
+	self.kit:bunyi("petir", t, 1)
+	self.kit:getar(0.5, t)
+	self.kit:jeda(0.05, t)
+end
+
+-- Jurus yang jatuh dari langit baru saja mendarat
+function Efek.mendarat(self: any, k: any, kini: number)
+	local e = self.jurus[k.id]
+	if e then
+		e.darat = kini
+	end
+end
+
+-- Benda berdiri terkikis peluru
+function Efek.tahan(self: any, k: any)
+	local e = self.jurus[k.id]
+	local c = Hiasan.CORAK[if e then e.elemen[1] else "es"]
+	self.kit:partikel(c.percik, k.a, 8, V(0, 1, 0), 0.8)
+	self.kit:partikel(c.awan, k.a, 2, V(0, 1, 0), 0.5)
+	if e then
+		e.goyah = self.kit.kini
+	end
+end
+
+-- Batu Melayang tinggal n
+function Efek.tinggal(self: any, k: any)
+	local e = self.jurus[k.id]
+	if e then
+		e.isi = k.n
+	end
+end
+
+-- Mantra yang sedang disusun putus
+function Efek.putus(self: any, p: Vector3, kini: number)
+	self.sisa:tambah("cincin", kini, { p = p + V(0, 1.5, 0), r = 4, arah = V(0, 0, 1), rupa = "petir_pusar" })
+	self.kit:partikel("sengat", p + V(0, 1.5, 0), 6, V(0, 1, 0), 1)
+	self.kit:partikel("percik_petir", p + V(0, 1.5, 0), 10, V(0, 1, 0), 0.8)
+	self.kit:bunyi("petir", p, 0.5)
 end
 
 -- Kilat dan percikan di badan yang terkena. elemen = isi jurusnya

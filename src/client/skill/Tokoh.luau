@@ -101,9 +101,32 @@ function Tokoh.batal(self: any, id: number)
 	self:ambil(id).racik = nil
 end
 
+-- Badan tidak terlihat sampai waktu ini, misalnya selama jadi kilat
+function Tokoh.hilang(self: any, id: number, sampai: number)
+	self:ambil(id).hilang = sampai
+end
+
+local function tembuskan(c: Model, nilai: number)
+	for _, x in c:GetDescendants() do
+		if x:IsA("BasePart") or x:IsA("Decal") then
+			(x :: any).LocalTransparencyModifier = nilai
+		end
+	end
+end
+
 function Tokoh.pasang(self: any)
 	local kini = self.waktu()
 	for id, d in self.isi do
+		if d.hilang then
+			local c = Tokoh.badan(id)
+			local selesai = kini > d.hilang
+			if c then
+				tembuskan(c, if selesai then 0 else 1)
+			end
+			if selesai then
+				d.hilang = nil
+			end
+		end
 		if not d.racik and not d.jurus then
 			continue
 		end

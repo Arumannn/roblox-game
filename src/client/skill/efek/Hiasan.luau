@@ -62,6 +62,42 @@ function Hiasan.es(kit: any, cf: CFrame, s: number, t: number, i: number)
 	end
 end
 
+-- Kilat dari a ke b: batang patah-patah yang bentuknya berganti 20 kali per detik, dengan selubung cahaya. tebal 1 = kilat biasa.
+function Hiasan.sambung(kit: any, a: Vector3, b: Vector3, tebal: number, t: number, benih: number, pudar: number?, halo: string?)
+	local d = b - a
+	local jauh = d.Magnitude
+	if jauh < 0.3 then
+		return
+	end
+	local ganti = math.floor(t * 20)
+	local n = math.clamp(math.ceil(jauh / 26), 1, 4)
+	local arah = d / jauh
+	local f = CFrame.lookAt(a, a + (if math.abs(arah.Y) > 0.98 then arah + V(0.03, 0, 0) else arah)) * PUTAR(-math.pi / 2, 0, 0)
+	local l = math.min(jauh / n, 14) * (0.55 + 0.45 * tebal)
+	for k = 1, n do
+		local g = benih * 7.3 + ganti * 3.7 + k * 1.9
+		local balik = acak(g + 2) > 0.5
+		local cf = f * CFrame.new(0, jauh * (if balik then k else k - 1) / n, 0) * PUTAR(if balik then math.pi else 0, acak(g) * 6.283, 0)
+		local s = V(l, jauh / n, l)
+		kit:utuh("petir", "kilat_inti", cf, s, pudar)
+		kit:utuh("selubung", halo or "kilat_halo", cf, s, (pudar or 1) * (0.75 + 0.25 * acak(g + 5)))
+	end
+end
+
+function Hiasan.petir(kit: any, cf: CFrame, s: number, t: number, i: number)
+	-- busur pendek yang menggelepar dari tanah
+	if acak(math.floor(t * 9) + i * 3.1) > 0.35 then
+		local a = acak(i + math.floor(t * 9)) * 6.28
+		Hiasan.sambung(kit, cf.Position, (cf * CFrame.new(cos(a) * s * 0.35, s, sin(a) * s * 0.35)).Position, 0.35, t, i)
+	end
+end
+
+function Hiasan.tanah(kit: any, cf: CFrame, s: number, t: number, i: number)
+	local g = acak(i)
+	local b = s * (0.30 + 0.16 * g)
+	kit:utuh("batu", if i % 3 == 0 then "batu_tua" else "batu", cf * CFrame.new(0, b * 0.45, 0) * PUTAR(g * 3, i * 1.9, 0.4 * g), V(b, b * (0.9 + 0.4 * acak(i + 7)), b * 0.9))
+end
+
 -- Serpihan yang melayang (di tornado, ekor, dan ledakan)
 Hiasan.layang = {
 	api = function(kit: any, cf: CFrame, s: number, t: number, i: number)
@@ -75,6 +111,16 @@ Hiasan.layang = {
 	es = function(kit: any, cf: CFrame, s: number, t: number, i: number)
 		kit:utuh("serpih", if i % 3 == 0 then "es_terang" else "es", cf * PUTAR(t * 3 + i, i * 1.3, t * 2.2 + i), V(s, s, s) * 1.35)
 	end,
+	petir = function(kit: any, cf: CFrame, s: number, t: number, i: number)
+		if acak(math.floor(t * 11) + i * 2.3) > 0.45 then
+			local d = (cf * PUTAR(i, t * 3, i * 2)).UpVector * s * 1.7
+			Hiasan.sambung(kit, cf.Position - d, cf.Position + d, 0.3, t, i)
+		end
+	end,
+	tanah = function(kit: any, cf: CFrame, s: number, t: number, i: number)
+		local b = s * (0.34 + 0.22 * acak(i))
+		kit:utuh("batu", if i % 3 == 0 then "batu_tua" else "batu", cf * PUTAR(t * 3 + i, i * 1.3, t * 2 + i), V(b, b * 0.85, b * 1.1))
+	end,
 }
 
 -- rupa dan partikel tiap elemen
@@ -85,6 +131,10 @@ Hiasan.CORAK = {
 		percik = "gores", kecil = "daun", awan = "debu", kilat = "kilat_es", gelombang = "gelombang_angin", pijar = "pijar_angin", cahaya = Color3.fromRGB(190, 240, 225), bunyi = "angin", pecah = "angin" },
 	es = { bola = "es_terang", tebas = "es_tebas", pusar = "es_pusar", pusar2 = "es_pusar_tua", lingkar = "lingkar_es", bekas = "beku", cahayaTanah = "cahaya_es", retak = "retak_es",
 		percik = "percik_es", kecil = "keping", awan = "kabut", kilat = "kilat_es", gelombang = "gelombang_es", pijar = "pijar_es", cahaya = Color3.fromRGB(130, 215, 255), bunyi = "es", pecah = "pecah" },
+	petir = { bola = "arus", tebas = "petir_tebas", pusar = "petir_pusar", pusar2 = "petir_pusar2", lingkar = "lingkar_petir", bekas = "sambar", cahayaTanah = "cahaya_petir", retak = "retak_petir",
+		percik = "percik_petir", kecil = "sengat", awan = "awan_badai", kilat = "kilat_petir", gelombang = "gelombang_petir", pijar = "pijar_petir", cahaya = Color3.fromRGB(255, 220, 90), bunyi = "petir", pecah = "petir" },
+	tanah = { bola = "batu", tebas = "tanah_tebas", pusar = "tanah_pusar", pusar2 = "tanah_pusar2", lingkar = "lingkar_tanah", bekas = "rengkah", cahayaTanah = "cahaya_tanah", retak = "retak_tanah",
+		percik = "kerikil", kecil = "kerikil", awan = "debu_tanah", kilat = "kilat", gelombang = "gelombang_tanah", pijar = "pijar_tanah", cahaya = Color3.fromRGB(255, 190, 110), bunyi = "tanah", pecah = "tanah" },
 } :: { [string]: any }
 
 return Hiasan

@@ -25,5 +25,15 @@ local isi: { [string]: Mesh } = {
 	heliks = { ukuran = { 2.05, 5.229, 1.9739 }, tengah = { 0.0, 2.6145, 0.0 }, segitiga = 576 },
 	boneka = { ukuran = { 4.1188, 5.6273, 2.4327 }, tengah = { 0.0, 2.8063, 0.0 }, segitiga = 3040 },
 	kayubakar = { ukuran = { 4.4219, 1.6493, 4.3252 }, tengah = { 0.0716, 0.6043, -0.0164 }, segitiga = 1940 },
+	petir = { ukuran = { 0.233, 1.0153, 0.3598 }, tengah = { -0.0402, 0.4989, 0.0832 }, segitiga = 260 },
+	selubung = { ukuran = { 0.319, 1.0626, 0.4024 }, tengah = { -0.0374, 0.4924, 0.0678 }, segitiga = 312 },
+	menara = { ukuran = { 2.705, 6.4229, 2.985 }, tengah = { 0.3375, 3.1086, 0.0 }, segitiga = 2598 },
+	batu = { ukuran = { 1.9721, 1.9034, 1.8072 }, tengah = { -0.0169, -0.0788, 0.0323 }, segitiga = 884 },
+	lempeng = { ukuran = { 2.1063, 3.176, 1.3192 }, tengah = { 0.028, 0.0567, 0.0136 }, segitiga = 972 },
+	pilar = { ukuran = { 1.9553, 4.1, 1.8282 }, tengah = { 0.0, 2.05, 0.0 }, segitiga = 1512 },
+	kepalan = { ukuran = { 2.6048, 1.7722, 3.4516 }, tengah = { -0.1997, 0.0117, 0.384 }, segitiga = 2460 },
+	kubah = { ukuran = { 2.0, 1.0, 2.0 }, tengah = { 0.0, 0.5, 0.0 }, segitiga = 1064 },
+	panggung = { ukuran = { 2.117, 0.8721, 2.1094 }, tengah = { -0.0245, 0.3667, -0.0114 }, segitiga = 2064 },
+	lembar = { ukuran = { 2.0, 1.0, 0.06 }, tengah = { 0.0, 0.5, 0.0 }, segitiga = 128 },
 }
 return isi

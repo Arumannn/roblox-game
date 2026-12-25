@@ -47,14 +47,24 @@ def pecah():
     return s
 def kena():
     t = T(0.25); return np.sin(2 * np.pi * np.cumsum(210 * np.exp(-t * 26) + 95) / SR) * turun(t, 22) + saring(bising(len(t)), 700, 3500) * turun(t, 60) * .8
+def petir():
+    t = T(1.0); s = saring(bising(len(t)), 1200, 13000) * turun(t, 34) * 1.6
+    for k0 in (0, .035, .06, .11, .19): k = int(k0 * SR); s[k:] += saring(bising(len(t) - k), 500, 8000) * turun(t[:len(t) - k], 48) * (1 - 3 * k0)
+    dengung = np.sign(np.sin(2 * np.pi * 118 * t)) * (rng.random(len(t)) > .25) * turun(t, 9) * .20
+    return s + saring(dengung, 200, 5000) + saring(bising(len(t)), 50, 260) * naik(t, .05) * turun(t, 4.5) * 1.1
+def tanah():
+    t = T(1.1); f = 74 * np.exp(-t * 4) + 30; s = np.sin(2 * np.pi * np.cumsum(f) / SR) * turun(t, 5.5) * 1.2 + saring(bising(len(t)), 40, 420) * naik(t, .02) * turun(t, 5)
+    for _ in range(30): k = int(rng.random() ** 1.4 * .6 * SR); s[k:] += saring(bising(len(t) - k), 300, 1900) * turun(t[:len(t) - k], rng.uniform(60, 120)) * .35 * rng.random()
+    return s
 def gabung():
     t = T(1.1); s = saring(bising(len(t)), 300 + 4000 * t, 900 + 9000 * t) * naik(t, .25) * (t < .27) * .5; k = int(.24 * SR); d = t[:len(t) - k]
     s[k:] += .42 * (denting(d, 523, 5) + denting(d, 784, 5) + .7 * denting(d, 1046, 6)) + np.sin(2 * np.pi * np.cumsum(120 * np.exp(-d * 9) + 45) / SR) * turun(d, 6) * .8; return s
 
 
-def main(repo):
+def main(repo, pilih):
     t = repo / "assets/skill"
-    for nama, fn in dict(racik=racik, gabung=gabung, api=api, ledak=ledak, angin=angin, pusar=pusar, es=es, pecah=pecah, kena=kena).items():
+    for nama, fn in dict(racik=racik, gabung=gabung, api=api, ledak=ledak, angin=angin, pusar=pusar, es=es, pecah=pecah, kena=kena, petir=petir, tanah=tanah).items():
+        if pilih and nama not in pilih: continue
         s = fn(); s = s / np.abs(s).max() * 0.82
         if nama != "pusar": n = min(len(s), int(.04 * SR)); s[-n:] *= np.linspace(1, 0, n)
         p = Path("/tmp") / f"{nama}.wav"
@@ -62,4 +72,4 @@ def main(repo):
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(p), "-c:a", "libvorbis", "-q:a", "3", str(t / f"{nama}.ogg")], check=True); print(nama, round(len(s) / SR, 2), "detik")
 
 
-main(Path(sys.argv[1]))
+main(Path(sys.argv[1]), sys.argv[2:])

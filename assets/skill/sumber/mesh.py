@@ -401,8 +401,133 @@ def kayubakar():
     return gabung(*m)
 
 
+# ---------- listrik ----------
+def jalur_petir(benih, n=11, ayun=0.13):
+    """Garis patah dari (0,0,0) ke (0,1,0): simpangannya besar di tengah dan nol di dua ujung."""
+    a = np.random.default_rng(benih); g = []
+    for k in range(n):
+        v = k / (n - 1); q = ayun * min(1, v * 5, (1 - v) * 5) * (1 if k % 2 else -1)
+        w = a.uniform(-0.9, 0.9) + (benih % 3); g.append(V(np.cos(w) * q * a.uniform(0.5, 1.2), v + (a.uniform(-0.25, 0.25) / n if 0 < k < n - 1 else 0), np.sin(w) * q * a.uniform(0.5, 1.2)))
+    return g
+
+
+def petir(tebal=1.0, sisi=5):
+    """Kilat setinggi 1: satu batang patah-patah dan tiga cabang. Selubungnya memakai jalur yang sama dengan jari-jari lebih besar."""
+    g = jalur_petir(4); m = [pipa(g, lambda v: 0.020 * tebal * (1 - 0.35 * v), sisi)]
+    for k, (d, l) in {2: ((0.8, 0.35, 0.3), 0.24), 5: ((-0.7, 0.45, 0.5), 0.28), 7: ((0.2, 0.4, -0.9), 0.20)}.items():
+        d = V(*d) / np.linalg.norm(d); s = V(-d[1], d[0], 0.2)
+        c = [g[k] + d * l * t + s * (0.035 if i % 2 else -0.035) * (0 < i < 4) for i, t in enumerate(np.linspace(0, 1, 5))]
+        m.append(pipa(c, lambda v: 0.012 * tebal * (1 - 0.8 * v), sisi))
+    return gabung(*m)
+
+
+def selubung(): return petir(3.6, 6)
+
+
+def menara():
+    """Tiang besi berpucuk bola: kaki tiga, gelang kumparan, dan bola di puncak. Tinggi 6,4."""
+    besi, tua, emas = (0.44, 0.47, 0.54), (0.24, 0.26, 0.32), (0.86, 0.66, 0.30); m = []
+    m.append(pipa([V(0, y, 0) for y in np.linspace(0.2, 5.1, 8)], lambda v: 0.34 - 0.18 * v, 12, warna=lambda v: tua if v < 0.1 else besi))
+    for k in range(3):
+        w = k * TAU / 3; d = V(np.cos(w), 0, np.sin(w))
+        m.append(pipa([d * 1.35 + V(0, 0, 0), d * 1.05 + V(0, 0.5, 0), d * 0.45 + V(0, 1.5, 0), d * 0.12 + V(0, 2.5, 0)], lambda v: 0.20 - 0.08 * v, 8, warna=lambda v: tua))
+        m.append(pipa([d * 1.35 + V(0, -0.05, 0), d * 1.35 + V(0, 0.16, 0)], 0.34, 10, warna=lambda v: tua))
+    for k in range(5):
+        y = 2.5 + k * 0.48; r = 0.56 - 0.045 * k
+        m.append(pipa([V(np.cos(q) * r, y, np.sin(q) * r) for q in np.linspace(0, TAU, 21)], 0.085, 7, warna=lambda v: emas))
+    b = bola(); m.append(geser(Mesh(b.p, b.f, np.tile((0.93, 0.95, 1.0), (len(b.p), 1)), False, b.t), (0, 5.6, 0), s=0.72))
+    return gabung(*m)
+
+
+# ---------- tanah ----------
+def derau3(p, benih, n=5):
+    a = np.random.default_rng(benih); q = np.zeros(len(p))
+    for k in range(n):
+        d = a.normal(size=3); d /= np.linalg.norm(d); f = 1.6 * 1.55 ** k; q += np.sin(p @ d * f + a.uniform(0, TAU)) / 1.5 ** k
+    return q / 2.2
+
+
+def batu(benih=3, nu=26, nv=18):
+    """Bongkah: bola yang dipepat beberapa bidang lalu diberi lekuk halus, jadi bersudut tumpul seperti batu sungai yang pecah."""
+    m = kisi(nu, nv, lambda u, v: V(np.cos(u * TAU) * np.cos((v - 0.5) * np.pi), np.sin((v - 0.5) * np.pi), -np.sin(u * TAU) * np.cos((v - 0.5) * np.pi)), True); m.f = m.f[:, ::-1]
+    a = np.random.default_rng(benih); p = m.p.copy()
+    for _ in range(11):
+        d = a.normal(size=3); d /= np.linalg.norm(d); h = a.uniform(0.70, 0.90); t = p @ d; p -= np.outer(np.maximum(0, t - h) * 0.88, d)
+    m.p = p * (1 + 0.045 * derau3(p, benih + 1))[:, None]
+    return m
+
+
+def balok(w, h, l, benih, bulat=0.16, n=7, kasar=0.05):
+    """Balok batu dengan tepi tumpul dan muka tidak rata. UV menurut muka terbesarnya."""
+    p, f, uv = [], [], []
+    for sumbu in range(3):
+        for sisi in (-1, 1):
+            o = len(p); u, v = [k for k in range(3) if k != sumbu]
+            for j in range(n + 1):
+                for i in range(n + 1):
+                    q = np.zeros(3); q[sumbu] = sisi; q[u] = i / n * 2 - 1; q[v] = j / n * 2 - 1; p.append(q); uv.append((i / n * 0.5 + 0.25 * (sumbu == 1), j / n * 0.5 + 0.25 * sisi + 0.25))
+            for j in range(n):
+                for i in range(n):
+                    a, b = o + j * (n + 1) + i, o + j * (n + 1) + i + 1; c, d = a + n + 1, b + n + 1
+                    k = (sisi > 0) ^ (sumbu == 1); f += [(a, b, d), (a, d, c)] if k else [(a, d, b), (a, c, d)]
+    p = np.array(p); s = V(w, h, l) / 2; q = p * s; dalam = np.clip(q, -(s - bulat), s - bulat); d = q - dalam; pj = np.linalg.norm(d, axis=1, keepdims=True)
+    q = dalam + d / np.maximum(pj, 1e-9) * np.minimum(pj, bulat); arah = q / np.maximum(np.linalg.norm(q, axis=1, keepdims=True), 1e-9)
+    return Mesh(q + arah * (kasar * derau3(q * 2.2 / max(w, h) * 1.6, benih))[:, None], f, None, False, uv)
+
+
+def lempeng():
+    """Satu lempeng dinding: tegak, kakinya lebih tebal, pucuknya miring dan gompal. Lebar 2, tinggi 3."""
+    m = balok(2.0, 3.0, 1.0, 5, 0.20, 9, 0.10); y = (m.p[:, 1] + 1.5) / 3
+    m.p[:, 0] *= 1.06 - 0.14 * y; m.p[:, 2] *= 1.22 - 0.42 * y; m.p[:, 1] += 0.24 * halus(y, 0.7, 1) * m.p[:, 0] - 0.30 * halus(y, 0.8, 1) * np.maximum(0, np.sin(m.p[:, 0] * 4 + 1))
+    m.p[:, 2] += 0.07 * np.sin(m.p[:, 1] * 4.2); return m
+
+
+def pilar():
+    """Pilar bersegi enam dari ruas batu yang sedikit bergeser. Jari-jari 1, tinggi 4."""
+    m = []; a = np.random.default_rng(8)
+    for k, (y0, y1) in enumerate(((0, 1.15), (1.1, 1.95), (1.9, 3.05), (3.0, 4.0))):
+        r = (1.0, 0.93, 0.97, 0.90)[k]; g = a.uniform(0, 1)
+        def f(u, v, r=r, y0=y0, y1=y1, g=g):
+            w = u * TAU; s = np.cos(np.pi / 6) / np.cos((w + g * 0.2) % (np.pi / 3) - np.pi / 6); q = r * (0.35 + 0.65 * s) * (1 - 0.10 * (1 - halus(v, 0, 0.12)) - 0.10 * halus(v, 0.88, 1))
+            return V(np.cos(w) * q, y0 + (y1 - y0) * v, -np.sin(w) * q)
+        q = kisi(24, 7, f, True); q.f = q.f[:, ::-1]; q.t = q.t * V(2, 0.28) + V(0, 0.25 * k); m.append(q)
+    def tutup(u, v): return V(np.cos(u * TAU) * 0.81 * v, 4.0 + 0.10 * (1 - v) + 0.04 * np.sin(u * TAU * 3) * v, np.sin(u * TAU) * 0.81 * v)
+    q = kisi(24, 4, tutup, True); q.f = q.f[:, ::-1]; m.append(q); return gabung(*m)
+
+
+def kepalan():
+    """Kepalan batu menghadap -Z: punggung tangan, empat jari menekuk, dan ibu jari."""
+    m = [geser(balok(2.1, 1.75, 1.6, 21, 0.42, 6, 0.06), (0, 0, 0.45))]
+    for k in range(4):
+        y = 0.62 - 0.41 * k; m.append(geser(balok(0.62, 0.44, 1.15, 30 + k, 0.17, 4, 0.04), (0.02 + 0.03 * (k % 2), y, -0.62 - 0.10 * (1 - abs(k - 1.2) / 2)), s=1.0)); m.append(geser(balok(1.05, 0.42, 0.62, 40 + k, 0.17, 4, 0.04), (-0.42, y, -0.98 - 0.06 * (1 - abs(k - 1.2) / 2))))
+    m.append(geser(balok(0.52, 0.5, 1.25, 50, 0.20, 4, 0.05), (-1.12, 0.30, -0.45), putar("y", 0.35))); m.append(geser(balok(1.5, 1.35, 1.2, 51, 0.36, 5, 0.07), (0, -0.05, 1.45)))
+    q = gabung(*m); q.p[:, 0] *= 1.0; return q
+
+
+def kubah():
+    """Setengah bola untuk kurungan, dua muka supaya terlihat dari dalam."""
+    m = kisi(28, 10, lambda u, v: V(np.cos(u * TAU) * np.cos(v * np.pi / 2), np.sin(v * np.pi / 2), -np.sin(u * TAU) * np.cos(v * np.pi / 2)), True); m.f = m.f[:, ::-1]; m.t = m.t * V(3, 1)
+    return dua_muka(m)
+
+
+def panggung():
+    """Panggung persegi: muka atasnya rata untuk dipijak, sisinya bongkah bertumpuk. Lebar 2, tinggi 0,8."""
+    m = [geser(balok(2.0, 0.42, 2.0, 61, 0.09, 8, 0.015), (0, 0.59, 0))]; a = np.random.default_rng(4)
+    for k in range(4):
+        for i in range(3):
+            w = k * np.pi / 2; x = (i - 1) * 0.62; q = balok(0.66, 0.52, 0.42, 70 + k * 3 + i, 0.10, 3, 0.04)
+            m.append(geser(geser(q, (x, 0.24 + a.uniform(-.03, .03), 0.80 + a.uniform(-.05, .07))), R=putar("y", w)))
+    return gabung(*m)
+
+
+def lembar():
+    """Lembar tegak dua muka, lebar 2 tinggi 1, sedikit beruas supaya bisa dipakai melengkung."""
+    return dua_muka(kisi(8, 4, lambda u, v: V(u * 2 - 1, v, 0.03 * np.sin(u * TAU))))
+
+
 DAFTAR = dict(lidah=lidah, bola=bola, tebas=tebas, corong=corong, rok=rok, piring=piring, alas=alas, kristal=kristal, gugus=gugus, tombak=tombak,
-              serpih=serpih, retak=retak, permata=permata, tirai=tirai, tiang=tiang, taring=taring, sabit=sabit, ruas=ruas, ombak=ombak, roda=roda, heliks=heliks, boneka=boneka, kayubakar=kayubakar)
+              serpih=serpih, retak=retak, permata=permata, tirai=tirai, tiang=tiang, taring=taring, sabit=sabit, ruas=ruas, ombak=ombak, roda=roda, heliks=heliks, boneka=boneka, kayubakar=kayubakar,
+              petir=petir, selubung=selubung, menara=menara, batu=batu, lempeng=lempeng, pilar=pilar, kepalan=kepalan, kubah=kubah, panggung=panggung, lembar=lembar)
 BATAS = 3200  # segitiga per mesh
 
 

@@ -10,7 +10,7 @@ local PUTAR = CFrame.Angles
 local ATAS = V(0, 1, 0)
 
 local Gambar: { [string]: (kit: any, s: any, u: number, t: number) -> () } = {}
-local UMUR = { api = 0.42, angin = 0.55, es = 0.95, tiang = 0.5, garis = 3, pijak = 3, bekas = 2.8, kumpul = 0.35, cincin = 0.38, lecut = 1.3, taring = 2.9, mahkota = 1.5, tunas = 1.15, tancap = 1.7, genang = 2.6, batu = 1.1 }
+local UMUR = { api = 0.42, angin = 0.55, es = 0.95, tiang = 0.5, garis = 3, pijak = 3, bekas = 2.8, kumpul = 0.35, cincin = 0.38, lecut = 1.3, taring = 2.9, mahkota = 1.5, tunas = 1.15, tancap = 1.7, genang = 2.6, batu = 1.1, petir = 0.5, tanah = 1.15, kilat = 0.3, runtuh = 1.5, tombol = 0.8 }
 
 -- lidah api memancar ke segala arah lalu menyusut, di bawah gumpalan ledakannya
 function Gambar.api(kit, s, u, t)
@@ -240,6 +240,69 @@ function Gambar.batu(kit, s, u, t)
 			local b = (0.9 + 1.1 * acak(i + 3)) * (1 - lunak((u - 0.7) / 0.3))
 			kit:utuh("bola", "bongkah", CFrame.new(p) * PUTAR(umur * 9 + i, i, umur * 6), V(b, b * 0.66, b * 0.82) * 0.8)
 		end
+	end
+end
+
+-- cabang kilat yang memancar dari titik hantam dan merayap di tanah
+function Gambar.petir(kit, s, u, t)
+	local pudar = 1 - lunak((u - 0.35) / 0.65)
+	for i = 1, 6 do
+		local w = i * 1.047 + s.benih + math.floor(t * 12) * 0.7
+		local jauh = s.r * (0.7 + 0.6 * acak(i * 3 + math.floor(t * 16)))
+		local q = s.p + V(cos(w) * jauh, 0, sin(w) * jauh)
+		local naik = if i % 2 == 0 then s.r * 0.55 * acak(i + 4) + 0.4 else 0.4
+		Hiasan.sambung(kit, s.p, V(q.X, kit.tinggi(q.X, q.Z) + naik, q.Z), 0.45, t, i, pudar)
+	end
+end
+
+-- bongkah yang terlempar, jatuh, lalu diam sebentar di tanah
+function Gambar.tanah(kit, s, u, t)
+	local umur = u * UMUR.tanah
+	local n = s.n or 11
+	for i = 1, n do
+		local w = i / n * 6.283 + s.benih
+		local laju = s.r * (0.9 + 1.3 * acak(i + 5))
+		local naik = 14 + 16 * acak(i + 11)
+		local henti = naik * 2 / 72 + 0.12
+		local v = math.min(umur, henti)
+		local x, z = s.p.X + cos(w) * laju * v * 1.4, s.p.Z + sin(w) * laju * v * 1.4
+		local y = math.max(kit.tinggi(x, z) + 0.2, s.p.Y - 1 + naik * v - 36 * v * v)
+		local b = (0.35 + 0.65 * acak(i + 2) ^ 1.5) * math.clamp(s.r / 7, 0.5, 1.8) * (1 - lunak((u - 0.75) / 0.25))
+		kit:utuh("batu", s.rupa or (if i % 3 == 0 then "batu_tua" else "batu"), CFrame.new(x, y, z) * PUTAR(v * 11 + i, i, v * 8), V(b, b * 0.85, b * 1.1))
+	end
+end
+
+-- satu sambungan kilat lewat beberapa titik; menyala penuh lalu berkedip dua kali sebelum hilang
+function Gambar.kilat(kit, s, u, t)
+	local kedip = if u < 0.35 then 1 elseif math.floor(u * 14) % 2 == 0 then 0.9 * (1 - u) else 0.35 * (1 - u)
+	for i = 2, #s.h do
+		local a, b = s.h[i - 1], s.h[i]
+		Hiasan.sambung(kit, a, b, s.tebal or 0.8, t, i + s.nomor, kedip, s.halo)
+		if (s.tebal or 0.8) > 1 and u < 0.5 then
+			Hiasan.sambung(kit, a, b, (s.tebal or 1) * 0.6, t + 3, i + s.nomor + 40, kedip * 0.8, "kilat_ungu")
+		end
+	end
+	if s.langit then
+		local p = s.h[#s.h]
+		local r = 2.6 * (s.tebal or 1) * (1 - u * 0.6)
+		kit:utuh("tiang", "arus", CFrame.new(p) * PUTAR(0, t * 5, 0), V(r, (s.h[1] - p).Magnitude / 6.5 * 0.6, r), kedip * 0.7)
+	end
+end
+
+-- dinding atau pilar batu yang roboh jadi bongkahan. s.lebar = panjangnya, s.arah = hadapnya
+function Gambar.runtuh(kit, s, u, t)
+	local umur = u * UMUR.runtuh
+	local kanan = V(-s.arah.Z, 0, s.arah.X)
+	local n = s.n or 12
+	for i = 1, n do
+		local x = (acak(i * 3 + s.benih) - 0.5) * s.lebar
+		local mulai = s.tinggi * (0.15 + 0.8 * acak(i + 9))
+		local p = s.p + kanan * x + s.arah * ((acak(i + 4) - 0.5) * 7 * math.min(umur, 0.7))
+		local dasar = kit.tinggi(p.X, p.Z)
+		local b = (0.7 + 0.8 * acak(i + 2)) * (1 - lunak((u - 0.7) / 0.3)) * (s.tinggi / 10)
+		p = V(p.X, math.max(dasar + b * 0.4, dasar + mulai - 45 * umur * umur), p.Z)
+		local putar = math.min(umur, 0.6) * 5
+		kit:utuh("batu", s.rupa or (if i % 3 == 0 then "batu_tua" else "batu"), CFrame.new(p) * PUTAR(putar + i, i * 2, putar * 0.7), V(b, b * 0.8, b * 1.15))
 	end
 end
 

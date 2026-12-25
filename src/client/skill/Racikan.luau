@@ -8,7 +8,7 @@ local PUTAR = CFrame.Angles
 
 local Racikan = {}
 
-local TINTA = { api = "retak_api", angin = "putih", es = "retak_es" } :: { [string]: string }
+local TINTA = { api = "retak_api", angin = "putih", es = "retak_es", petir = "retak_petir", tanah = "retak_tanah" } :: { [string]: string }
 
 -- Bentuk mantranya melayang di depan dada, jadi semua orang melihat apa yang baru digambar
 local function mantra(kit: any, kunci: string, cf: CFrame, r: number, putar: number)
@@ -58,6 +58,22 @@ function Racikan.gambar(kit: any, r: any, cf: CFrame, kini: number, id: any)
 			kit:utuh("rok", "angin_pusar", CFrame.new(p - V(0, 0.3, 0)) * PUTAR(0.2, kini * 13, 0), V(0.85, 2.0, 0.85) * masuk)
 			kit:utuh("rok", "angin_dua", CFrame.new(p) * PUTAR(math.pi, kini * 11, 0), V(0.7, 1.6, 0.7) * masuk, 0.8)
 			kit:sembur(kunciSembur, "daun", CFrame.new(p), V(1, 0.5, 1), 5, 0.6)
+		elseif e == "petir" then
+			kit:utuh("bola", "kilat_inti", CFrame.new(p), V(1, 1, 1) * 0.30 * masuk)
+			kit:utuh("bola", "arus", CFrame.new(p) * PUTAR(kini * 9, kini * 7, 0), V(1, 1, 1) * 0.62 * masuk)
+			for k = 1, 2 do
+				local w = math.floor(kini * 12) * 1.7 + k * 3.1
+				Hiasan.sambung(kit, p, p + V(math.cos(w), 0.7 * math.sin(w * 2), math.sin(w)) * 1.7 * masuk, 0.22, kini, i + k)
+			end
+			kit:sembur(kunciSembur, "sengat", CFrame.new(p), V(0.8, 0.8, 0.8), 12, 0.5)
+		elseif e == "tanah" then
+			kit:utuh("batu", "batu", CFrame.new(p) * PUTAR(kini * 2, kini * 3, 0), V(1, 0.9, 1) * 0.68 * masuk)
+			for k = 1, 4 do
+				local w = kini * 5 + k * 1.571
+				local b = (0.18 + 0.08 * (k % 2)) * masuk
+				kit:utuh("batu", "batu_tua", CFrame.new(p + V(math.cos(w), 0.4 * math.sin(w * 2 + k), math.sin(w)) * 1.15) * PUTAR(w, w, 0), V(b, b, b))
+			end
+			kit:sembur(kunciSembur, "debu_tanah", CFrame.new(p), V(0.8, 0.5, 0.8), 6, 0.25)
 		else
 			kit:utuh("permata", "es_terang", CFrame.new(p) * PUTAR(0.3, kini * 4, 0.2), V(1, 1.25, 1) * 0.85 * masuk)
 			for k = 1, 3 do

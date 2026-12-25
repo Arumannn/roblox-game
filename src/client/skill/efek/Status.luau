@@ -6,7 +6,7 @@ local PUTAR = CFrame.Angles
 
 local Status = {}
 -- lama tampilnya di HP, sama dengan aturan server
-Status.LAMA = { Terbakar = 3, Lambat = 1.5, Beku = 1.2, Licin = 1, Retak = 4, Tertarik = 0.5, Terangkat = 0.8, Kabur = 1.5, Basah = 4, Gesit = 3, Perisai = 6 } :: { [string]: number }
+Status.LAMA = { Terbakar = 3, Lambat = 1.5, Beku = 1.2, Licin = 1, Retak = 4, Tertarik = 0.5, Terangkat = 0.8, Kabur = 1.5, Basah = 4, Gesit = 3, Perisai = 6, Tersetrum = 0.7, Terikat = 2.2 } :: { [string]: number }
 
 function Status.punya(b: any, nama: string, kini: number): boolean
 	local s = b.status[nama]
@@ -83,6 +83,25 @@ function Status.gambar(kit: any, b: any, tegak: CFrame, dasar: Vector3, s: numbe
 			kit:utuh("rok", if i == 0 then "es_pusar" else "angin_pusar", CFrame.new(tegak.Position + V(0, (2.9 - 2.4 * i) * s, 0)) * PUTAR(i * math.pi * 0, kini * (4 - 8 * i), 0), V(2.3, 3.1, 2.3) * s, 0.75)
 		end
 		Hiasan.alas(kit, "lingkar_es", dasar, 2.6 * s, kini * 2, 0.9, 0.2)
+	end
+	if punya(b, "Tersetrum", kini) then
+		-- busur yang menggelepar di sekujur badan, dan mantra yang putus di atas kepala
+		for i = 1, 3 do
+			local g = math.floor(kini * 14) * 2.3 + i * 5.1 + acak
+			local a1, a2 = Hiasan.acak(g) * 6.28, Hiasan.acak(g + 1) * 6.28
+			local dari = (tegak * CFrame.new(math.cos(a1) * 1.1 * s, (0.6 + 4 * Hiasan.acak(g + 2)) * s, math.sin(a1) * 1.1 * s)).Position
+			Hiasan.sambung(kit, dari, (tegak * CFrame.new(math.cos(a2) * 1.2 * s, (0.6 + 4 * Hiasan.acak(g + 3)) * s, math.sin(a2) * 1.2 * s)).Position, 0.2, kini, i)
+		end
+		kit:sembur("status" .. id .. "setrum", "sengat", tegak * CFrame.new(0, 2.6 * s, 0), V(2, 4, 2) * s, 22, 0.62 * s)
+	end
+	if punya(b, "Terikat", kini) then
+		-- tali kilat dari kaki ke empat titik di tanah
+		for i = 1, 4 do
+			local a = i * 1.571 + acak
+			local q = dasar + V(math.cos(a), 0, math.sin(a)) * 3.4 * s
+			Hiasan.sambung(kit, V(q.X, kit.tinggi(q.X, q.Z) + 0.1, q.Z), tegak.Position + V(0, 1.6 * s, 0), 0.25, kini, i)
+		end
+		Hiasan.alas(kit, "lingkar_petir", dasar, 3.6 * s, kini * 2, 0.9, 0.2)
 	end
 	if punya(b, "Licin", kini) then
 		Hiasan.alas(kit, "beku", dasar, 2 * s, acak, 0.9, 0.2)
