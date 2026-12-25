@@ -623,10 +623,19 @@ Gambar["angin:spiral"] = function(kit, e, umur, m, t)
 			end
 		end
 	end
-	-- badan topan: mangkuk awan lebar yang meruncing ke mata, berlapis dan berputar beda laju
-	kit:utuh("corong", "angin_dua", CF(p) * PUTAR(0.03 * sin(t * 2), t * 3.2, 0), V(R * 1.35, 2.0, R * 1.35), 0.95 * pudar)
-	kit:utuh("corong", "angin_pusar", CF(p) * PUTAR(0, t * 5, 0.03 * sin(t * 2.3)), V(R * 0.98, 2.7, R * 0.98), pudar)
-	kit:utuh("corong", "angin_tebas", CF(p) * PUTAR(0, t * 8, 0), V(R * 0.6, 3.6, R * 0.6), 0.85 * pudar)
+	-- dinding mata: corong tinggi yang ujungnya mekar jadi payung awan berputar di atas arena
+	local tinggi = 13 * buka
+	kit:utuh("corong", "angin_dua", CF(p) * PUTAR(0.04 * sin(t * 2), t * 4, 0), V(R * 0.95, tinggi / 3, R * 0.95), pudar)
+	kit:utuh("corong", "angin_dua", CF(p) * PUTAR(0, t * 7, 0.04 * sin(t * 2.3)), V(R * 0.6, tinggi / 2.9, R * 0.6), pudar)
+	kit:utuh("tiang", "angin_dua", CF(p) * PUTAR(0, t * 9, 0), V(R * 0.2, tinggi / 6.55, R * 0.2), pudar)
+	for i = 1, 6 do
+		local w = i * 1.047 + t * 2.2
+		local r = R * 0.72
+		local q = p + V(cos(w) * r, tinggi + 0.5 * sin(t * 3 + i), sin(w) * r)
+		kit:utuh("tebas", if i % 2 == 0 then "angin_tebas" else "angin_dua", CFrame.lookAt(q, q + V(cos(w), 0.22, sin(w))) * PUTAR(0, 0.5, 0), V(R * 0.42, 14, R * 0.5), pudar)
+	end
+	kit:utuh("rok", "angin_dua", CF(p + V(0, tinggi + 0.6, 0)) * PUTAR(0, t * 3, 0), V(R * 0.95, 2.4, R * 0.95), 0.9 * pudar)
+	kit:sembur(e.id .. "awan", "debu", CF(p + V(0, tinggi, 0)), V(R * 1.5, 0.6, R * 1.5), 16, 1.6)
 	-- dinding matanya dan bibir luarnya
 	for i = 1, 3 do
 		kit:utuh("rok", if i == 2 then "angin_dua" else "angin_pusar", CF(p + V(0, 0.3 + 2.3 * (i - 1), 0)) * PUTAR(0, t * (12 - 2 * i), 0), V(R * (0.24 + 0.06 * i), 7, R * (0.24 + 0.06 * i)), pudar)
@@ -748,10 +757,10 @@ Gambar["petir:spiral"] = function(kit, e, umur, m, t)
 		sambung(kit, q + V(0, 0.2, 0), g.Position, 0.34, t, i + 20)
 	end
 	alas(kit, "lingkar_petir", kaki, 3.6 + 1.8 * u, t * (2 + 4 * u), 1, 0.3)
-	alas(kit, "cahaya_petir", kaki, 5 + 3 * u, 0, 0.8, 0.2)
+	alas(kit, "cahaya_petir", kaki, 4 + 2 * u, 0, 0.35, 0.2)
 	kit:sembur(e.id .. "serap", "serap", g, V(6, 6, 6), 30 + 40 * u, 1.2)
 	kit:sembur(e.id .. "sengat", "sengat", g, V(s * 2, s * 2, s * 2), 14 + 20 * u, 0.8)
-	kit:cahaya(g.Position, Hiasan.CORAK.petir.cahaya, 3 + 4 * u, 40)
+	kit:cahaya(g.Position, Hiasan.CORAK.petir.cahaya, 1 + 1.4 * u, 30)
 	if u >= 1 and e:sekali("penuh") then
 		kit:partikel("kilat_petir", g.Position, 1, ATAS, 1.3)
 		e.sisa:tambah("cincin", kit.kini, { p = g.Position, r = 7, arah = ATAS, rupa = "petir_pusar" })

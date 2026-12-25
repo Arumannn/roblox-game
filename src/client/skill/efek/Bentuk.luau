@@ -164,7 +164,9 @@ function Badan.slash(kit, e, umur, m, t)
 		kit:sembur(e.id .. "kabut", "kabut", ekor, V(a.lebar * 0.6, 1, 1.4), 14, 0.7)
 		kit:sembur(e.id .. "keping", "keping", ekor, V(a.lebar * 0.7, 1, 2), 26, 1)
 	elseif utama == "angin" then
-		kit:sembur(e.id .. "daun", "daun", ekor, V(a.lebar * 0.6, 1, 1.5), 7, 1)
+		-- badan arus di belakang mata pisaunya, supaya terbaca di lantai terang
+		kit:utuh("tebas", "angin_dua", f * CFrame.new(0, y - 0.1, s * 0.62 + 0.9) * PUTAR(rad(30), 0, rad(16)), V(s, s * 2.2, s) * 0.95)
+		kit:sembur(e.id .. "daun", "daun", ekor, V(a.lebar * 0.6, 1, 1.5), 16, 1.1)
 	end
 	if berisi(e, "petir") then
 		-- kilat berlari di mata pisaunya dan menyambar tanah di bawahnya
@@ -380,6 +382,10 @@ function Badan.tembok(kit, e, umur, m, t)
 			local warna = if api then "api_pusar" elseif es then "es_pusar" else "angin_pusar"
 			kit:utuh("piring", "angin_piring", muka * PUTAR(0, t * 5, 0), V(jari, jari * 1.6, jari))
 			kit:utuh("piring", "angin_piring", muka * CFrame.new(0, 0.7, 0) * PUTAR(0, t * 9 + 1, 0), V(jari, jari * 1.6, jari) * 0.66, 0.9)
+			if not api and not es then
+				kit:utuh("rok", "angin_dua", muka * PUTAR(0, t * 7, 0), V(jari * 0.98, 3.4, jari * 0.98))
+				kit:utuh("rok", "angin_dua", muka * CFrame.new(0, 0.4, 0) * PUTAR(0, t * 11, 0), V(jari * 0.55, 3, jari * 0.55), 0.8)
+			end
 			kit:utuh("rok", warna, muka * CFrame.new(0, -0.5, 0) * PUTAR(0, t * 7, 0), V(jari, jari * 0.8, jari) * 1.05, 0.9)
 			kit:sembur(e.id .. "gores" .. i, "gores", muka, V(jari, 0.4, jari), 8, 0.7)
 		end

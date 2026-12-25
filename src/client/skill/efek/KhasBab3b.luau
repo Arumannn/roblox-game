@@ -116,7 +116,7 @@ Habis["api:salju"] = ya
 local function bilahAngin(kit, g: CFrame, s: number, t: number, pudar: number)
 	kit:utuh("sabit", "angin_tebas", g, V(1.35, 1.8, 1.3) * s, pudar)
 	kit:utuh("tebas", "angin_tebas", g * CF(0, 0, 0.12), V(1.6, 5, 1.7) * s, pudar)
-	kit:utuh("tebas", "angin_dua", g * CF(0, 0, 0.6 * s), V(1.35, 4, 1.4) * s, 0.7 * pudar)
+	kit:utuh("tebas", "angin_dua", g * CF(0, 0, 0.6 * s), V(1.6, 5, 1.7) * s, pudar)
 end
 Gambar["angin:salju"] = function(kit, e, umur, m, t)
 	local f, kaki = tubuh(kit, e)
@@ -127,9 +127,9 @@ Gambar["angin:salju"] = function(kit, e, umur, m, t)
 		local v = kenyal((umur - 0.1 * i) / 0.3) * tutup
 		local w = t * 2.6 + i * 2.094
 		local d = V(cos(w), 0, sin(w))
-		local q = f.Position + d * 2.7 + V(0, 0.4 + 0.35 * sin(t * 2.4 + i), 0)
+		local q = f.Position + d * 3.1 + V(0, 0.4 + 0.35 * sin(t * 2.4 + i), 0)
 		-- mata pisaunya menghadap searah putaran, berdiri tegak
-		bilahAngin(kit, CFrame.lookAt(q, q + V(-d.Z, 0, d.X)) * PUTAR(0, 0, pi / 2 + 0.25 * sin(t * 2 + i)), 1.05 * v, t, 1)
+		bilahAngin(kit, CFrame.lookAt(q, q + V(-d.Z, 0, d.X)) * PUTAR(0, 0, pi / 2 + 0.25 * sin(t * 2 + i)), 1.75 * v, t, 1)
 		kit:sembur(e.id .. "ekor" .. i, "gores", CFrame.lookAt(q, q + V(-d.Z, 0, d.X)) * PUTAR(pi / 2, 0, 0), V(0.4, 0.3, 2), 12 * tutup, 0.8)
 	end
 	kit:utuh("rok", "angin_pusar", CF(f.Position - V(0, 0.6, 0)) * PUTAR(0.1, t * 4, 0), V(2.9, 2, 2.9) * tutup, 0.6)
@@ -147,7 +147,7 @@ end
 Gambar["G.bilahangin"] = function(kit, e, umur, m, t)
 	local p = e.letak
 	local f = CFrame.lookAt(p, p + e.arah)
-	bilahAngin(kit, f * PUTAR(0, 0, t * 13 + e.id), 1.35 * kenyal(umur / 0.12), t, 1)
+	bilahAngin(kit, f * PUTAR(0, 0, t * 13 + e.id), 1.9 * kenyal(umur / 0.12), t, 1)
 	kit:utuh("heliks", "angin_pusar", f * CF(0, 0, 0.4) * PUTAR(pi / 2, 0, 0) * PUTAR(0, t * 15, 0), V(0.7, 1.3, 0.7), 0.7)
 	kit:sembur(e.id .. "gores", "gores", f * PUTAR(pi / 2, 0, 0), V(1.6, 0.3, 1.6), 40, 1.2)
 end
@@ -727,13 +727,13 @@ Gambar["angin:jampasir"] = function(kit, e, umur, m, t)
 		local pudar = if v < u then math.max(0, 1 - (u - v) * 3) else 0.9
 		if pudar > 0.03 then
 			local q = e.asal + d * v
-			kit:utuh("patung", if i == n then "angin_tebas" else "hampa_isi", hadap(pijak(kit, q), if d.Magnitude > 1 then -d else e.arah), V(0.85, 0.85, 0.85), pudar)
+			kit:utuh("patung", "angin_dua", hadap(pijak(kit, q), if d.Magnitude > 1 then -d else e.arah), V(0.85, 0.85, 0.85), pudar)
 		end
 	end
 	if d.Magnitude > 2 then
 		local f = CFrame.lookAt(badan, badan + d)
 		kit:utuh("heliks", "angin_tebas", f * CF(0, 0, -2) * PUTAR(pi / 2, 0, 0) * PUTAR(0, -t * 20, 0), V(1.6, 1.7, 1.6))
-		kit:utuh("rok", "angin_pusar", f * PUTAR(pi / 2, 0, 0) * PUTAR(0, -t * 16, 0), V(2.4, 7, 2.4), 0.85)
+		kit:utuh("rok", "angin_dua", f * PUTAR(pi / 2, 0, 0) * PUTAR(0, -t * 16, 0), V(2.8, 9, 2.8))
 		kit:sembur(e.id .. "gores", "gores", f * PUTAR(-pi / 2, 0, 0), V(3, 0.4, 4), 60, 1.6)
 	end
 	-- muka jam di tempat tujuannya, jarumnya berputar mundur

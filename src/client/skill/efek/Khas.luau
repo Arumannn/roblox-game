@@ -223,6 +223,7 @@ Gambar["angin:silang"] = function(kit, e, umur, m, t)
 		kit:utuh("tebas", "angin_tebas", g, V(s, s * 1.8, s), if k % 2 == 0 then 1 else 0.85)
 	end
 	kit:utuh("piring", "angin_piring", pusat * PUTAR(rad(90), 0, 0) * PUTAR(0, putar * 0.8, 0), V(R, R * 0.8, R) * 1.02, 0.9)
+	kit:utuh("rok", "angin_dua", pusat * PUTAR(rad(90), 0, 0) * PUTAR(0, putar * 1.2, 0), V(R * 0.9, 5, R * 0.9))
 	kit:utuh("piring", "angin_pusar", pusat * CF(0, 0, -0.5) * PUTAR(rad(90), 0, 0) * PUTAR(0, putar * 1.5, 0), V(R, R, R) * 0.46, 0.9)
 	-- dua pita yang terpilin di belakangnya
 	local panjang = math.min(18, a.laju * (if balik then umur - a.jarak / a.laju else umur))

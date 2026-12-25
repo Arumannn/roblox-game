@@ -44,7 +44,8 @@ local Gaya: { [string]: { Rupa } } = {
 	-- angin
 	angin_tebas = g("t_tebas_angin", "ffffff", 0.7, "d8fff0", 1.0),
 	angin_pusar = g("t_pusar", "ffffff", 0.6, "cdf5e8", 0.8),
-	angin_dua = g("t_pusar", "7fa396", 0.05, "7fd0bd", 0.7),
+	angin_dua = g("t_angin", "ffffff", 0.15, "c8fff0", 0.6),
+	rusuk_angin = { polos("4fa394", S, 0.05), polos("8ff0d8", N, 0.1) },
 	angin_piring = g("t_piring", "ffffff", 0.6, "cdf5e8", 0.9),
 	cahaya_angin = g("t_cahaya", "dff6ec", 0.5, "9fe8d2", 0.5, 0.45),
 	lingkar_angin = g("t_lingkar", "f2fffa", 0.9, "c8fff0", 1.1),

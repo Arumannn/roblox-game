@@ -80,7 +80,7 @@ Gambar["angin:ketupat"] = function(kit, e, umur, m, t)
 			local pudar = math.min(1, v * 4) * (1 - lunak((v - 1) / 0.35))
 			local q = p + V(0, 32 * (1 - jatuh) + 0.6, 0)
 			kit:utuh("piring", if i % 2 == 0 then "angin_piring" else "angin_pusar", CF(q) * PUTAR(0, t * (5 - i), 0), V(r, 3, r), pudar)
-			kit:utuh("rok", "angin_pusar", CF(q) * PUTAR(0, -t * 6, 0), V(r, 5 * (1.3 - jatuh), r), pudar * 0.8)
+			kit:utuh("rok", "angin_dua", CF(q) * PUTAR(0, -t * 6, 0), V(r, 5 * (1.3 - jatuh), r), pudar)
 		end
 	end
 	-- kolom udara yang menghunjam tepat sebelum kena, lalu mekar ke samping
@@ -91,9 +91,9 @@ Gambar["angin:ketupat"] = function(kit, e, umur, m, t)
 		local kaki = p + V(0, tinggi * (1 - math.min(1, k)), 0)
 		for i = 1, 3 do
 			local r = a.r * (0.34 + 0.2 * i) * (1 + 0.5 * lepas)
-			kit:utuh("tiang", if i == 1 then "angin_tebas" else "angin_pusar", CF(kaki) * PUTAR(0, t * (i % 2 * 2 - 1) * (14 - 3 * i), 0), V(r / 1.6, tinggi / 6.55, r / 1.6), 1 - lepas)
+			kit:utuh("tiang", if i == 1 then "angin_tebas" else "angin_dua", CF(kaki) * PUTAR(0, t * (i % 2 * 2 - 1) * (14 - 3 * i), 0), V(r / 1.6, tinggi / 6.55, r / 1.6), 1 - lepas)
 		end
-		kit:utuh("corong", "angin_pusar", CF(kaki + V(0, 5, 0)) * PUTAR(pi, t * 12, 0), V(a.r * 0.75, 1.6, a.r * 0.75), 1 - lepas)
+		kit:utuh("corong", "angin_dua", CF(kaki + V(0, 5, 0)) * PUTAR(pi, t * 12, 0), V(a.r * 0.75, 1.6, a.r * 0.75), 1 - lepas)
 	end
 	if u < 1 then
 		alas(kit, "lingkar_angin", p, a.r * (1.25 - 0.25 * u), -t * 3, 1, 0.3)
@@ -477,10 +477,11 @@ Gambar["angin:sabit"] = function(kit, e, umur, m, t)
 	local L = a.jarak * buka
 	-- pusaran terbalik: mulut lebar di depan, ujungnya di telapak, semuanya bergerak masuk
 	kit:utuh("corong", "angin_pusar", f * PUTAR(-pi / 2, 0, 0) * PUTAR(0, -t * 13, 0), V(L * 0.40, L * 0.32, L * 0.32), 0.85)
-	kit:utuh("corong", "angin_dua", f * PUTAR(-pi / 2, 0, 0) * PUTAR(0, -t * 17, 0), V(L * 0.27, L * 0.30, L * 0.22), 0.8)
+	kit:utuh("corong", "angin_dua", f * PUTAR(-pi / 2, 0, 0) * PUTAR(0, -t * 17, 0), V(L * 0.36, L * 0.32, L * 0.29))
+	kit:utuh("heliks", "angin_tebas", f * CF(0, 0, -L * 0.2) * PUTAR(-pi / 2, 0, 0) * PUTAR(0, -t * 15, 0), V(L * 0.07, L * 0.13, L * 0.07))
 	for i = 1, 4 do
 		local u = 1 - (i / 4 + t * 1.8) % 1
-		kit:utuh("rok", "angin_pusar", f * CF(0, 0, -u * L * 0.95) * PUTAR(-pi / 2, 0, 0) * PUTAR(0, -t * 12, 0), V(0.6 + u * L * 0.34, 2.5, 0.6 + u * L * 0.27), (1 - u) * buka)
+		kit:utuh("rok", if i % 2 == 0 then "angin_dua" else "angin_pusar", f * CF(0, 0, -u * L * 0.95) * PUTAR(-pi / 2, 0, 0) * PUTAR(0, -t * 12, 0), V(0.6 + u * L * 0.34, 2.5, 0.6 + u * L * 0.27), (1 - u) * buka)
 	end
 	for i = 1, 9 do
 		local u = 1 - (i / 9 + t * 1.5) % 1
@@ -488,6 +489,9 @@ Gambar["angin:sabit"] = function(kit, e, umur, m, t)
 		Hiasan.layang.angin(kit, f * CF(cos(w) * u * L * 0.3, sin(w) * u * L * 0.24, -u * L * 0.9), 1.4, t, i)
 	end
 	kit:sembur(e.id .. "masuk", "gores", f * CF(0, 0, -a.jarak * 0.8) * PUTAR(pi / 2, 0, 0), V(a.jarak * 0.5, 2, a.jarak * 0.35), 90 * buka, 1.8)
+	-- debu lantai ikut tersedot, jadi arah hisapnya terbaca
+	kit:sembur(e.id .. "debu", "debu", CF(pijak(kit, f.Position + f.LookVector * a.jarak * 0.65) + V(0, 1, 0)), V(a.jarak * 0.55, 0.6, a.jarak * 0.4), 34 * buka, 0.7)
+	kit:sembur(e.id .. "daun", "daun", f * CF(0, 0, -a.jarak * 0.7) * PUTAR(pi / 2, 0, 0), V(a.jarak * 0.35, 2, a.jarak * 0.25), 26 * buka, 1.4)
 	kit:sembur(e.id .. "serap", "serap", f, V(5, 5, 5), 50 * buka, 1.2)
 	-- peluru yang tersimpan mengitari tangan
 	for i = 1, e.isi or 0 do
@@ -671,10 +675,12 @@ Gambar["angin:kotak"] = function(kit, e, umur, m, t)
 	-- empat dinding udara dan rusuk tipisnya
 	for i = 1, 4 do
 		local w = f * PUTAR(0, i * pi / 2, 0)
-		kit:utuh("lembar", "hampa_isi", w * CF(0, 0, -s), V(s, h, 1), 0.9)
-		kit:utuh("bola", "lingkar_putih", w * CF(s, h / 2, -s), V(0.14, h / 2, 0.14), 0.9)
-		kit:utuh("bola", "lingkar_putih", w * CF(0, h, -s), V(s, 0.12, 0.12), 0.9)
-		kit:utuh("bola", "lingkar_putih", w * CF(0, 0, -s), V(s, 0.12, 0.12), 0.9)
+		kit:utuh("lembar", "hampa_isi", w * CF(0, 0, -s), V(s, h, 1))
+		kit:utuh("lembar", "angin_dua", w * CF(0, 0, -s * 0.99), V(s, h, 1), 0.7 + 0.2 * sin(t * 2 + i))
+		kit:utuh("bola", "rusuk_angin", w * CF(s, h / 2, -s), V(0.24, h / 2, 0.24))
+		kit:utuh("bola", "rusuk_angin", w * CF(0, h, -s), V(s, 0.2, 0.2))
+		kit:utuh("bola", "rusuk_angin", w * CF(0, 0, -s), V(s, 0.2, 0.2))
+		kit:utuh("permata", "rusuk_angin", w * CF(s, h, -s) * PUTAR(0, t, 0), V(0.5, 0.42, 0.5) * buka)
 	end
 	-- persegi tekanan yang merapat ke tengah: udara di dalamnya ditarik keluar
 	for i = 0, 2 do
@@ -682,7 +688,7 @@ Gambar["angin:kotak"] = function(kit, e, umur, m, t)
 		for k = 1, 4 do
 			local w = f * CF(0, h * (0.15 + 0.7 * v), 0) * PUTAR(0, k * pi / 2, 0)
 			local r = s * (1 - 0.85 * v)
-			kit:utuh("bola", "angin_pusar", w * CF(0, 0, -r), V(r, 0.09, 0.09), 0.8 * (1 - v))
+			kit:utuh("bola", "rusuk_angin", w * CF(0, 0, -r), V(r, 0.13, 0.13), 1 - v)
 		end
 	end
 	-- debu dan daun yang nyaris diam
@@ -882,15 +888,17 @@ Gambar["angin:mata"] = function(kit, e, umur, m, t)
 	local f = CFrame.lookAt(badan, badan + e.laju)
 	-- badannya terurai jadi pita yang melilit jalannya
 	kit:utuh("heliks", "angin_tebas", f * CF(0, 0, -2) * PUTAR(pi / 2, 0, 0) * PUTAR(0, t * 22, 0), V(1.7, 1.9, 1.7))
-	kit:utuh("heliks", "angin_pusar", f * CF(0, 0, -1) * PUTAR(pi / 2, 0, 0) * PUTAR(0, t * 16 + 2, 0), V(2.5, 2.3, 2.5), 0.85)
+	kit:utuh("heliks", "angin_dua", f * CF(0, 0, -1) * PUTAR(pi / 2, 0, 0) * PUTAR(0, t * 16 + 2, 0), V(2.5, 2.3, 2.5))
+	kit:utuh("corong", "angin_dua", f * CF(0, 0, -2) * PUTAR(pi / 2, 0, 0) * PUTAR(0, t * 18, 0), V(2.6, 3.4, 2.6), 0.9)
 	for i = 1, 4 do
 		kit:utuh("rok", if i % 2 == 0 then "angin_dua" else "angin_pusar", CF(badan + V(0, -3 + 1.3 * i, 0)) * PUTAR(0.15 * sin(t * 9 + i), t * (14 + i), 0), V(1.1 + 0.35 * i, 2.6, 1.1 + 0.35 * i))
 	end
 	local ekor = f * PUTAR(pi / 2, 0, 0)
 	kit:sembur(e.id .. "gores", "gores", ekor, V(3, 0.5, 4), 60, 1.6)
-	kit:sembur(e.id .. "daun", "daun", ekor, V(3, 0.5, 4), 22, 1.1)
+	kit:sembur(e.id .. "daun", "daun", ekor, V(3, 0.5, 4), 40, 1.3)
+	kit:sembur(e.id .. "debu", "debu", CF(pijak(kit, badan) + V(0, 0.8, 0)), V(3, 0.4, 3), 46, 0.75)
 	if e:tiap("bayang", kit.kini, 0.07) then
-		e.sisa:tambah("cincin", kit.kini, { p = badan, r = 3, arah = e.laju, rupa = "angin_pusar", umur = 0.45 })
+		e.sisa:tambah("cincin", kit.kini, { p = badan, r = 3, arah = e.laju, rupa = "angin_dua", umur = 0.7 })
 	end
 	alas(kit, "cahaya_angin", badan, 4.5, 0, 0.8, 0.3)
 end

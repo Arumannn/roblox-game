@@ -62,6 +62,7 @@ def permukaan():
     kabut = halus(putar_derau(D[0], u + v * 0.35, 0, v * 3.2, r=1.1) + 0.10, 0, 0.55) * 0.30
     tepi = halus(v, 0, 0.05) * (1 - halus(v, 0.88, 1.0))
     c = 0.80 + 0.20 * s; tulis("t_pusar", np.dstack([c, c, c]), np.clip(s * 0.95 + kabut, 0, 1) * tepi)
+    angin()
     # tebasan: u sepanjang busur, v dari ekor (0) ke mata pisau (1)
     u, v = uv(2048, 512); ujung = np.clip(np.sin(np.pi * u), 0, 1) ** 0.55
     tajam = halus(v, 0.88, 0.955) * (1 - halus(v, 0.965, 0.995)); isi = halus(v, 0.02, 0.92) ** 1.7
@@ -80,6 +81,17 @@ def permukaan():
     u, v = uv(1024, 512); n = putar_derau(D[0], u, 0, v * 0.25, r=3.4); m = putar_derau(D[1], u, 0, v * 0.12, r=9, okt=2)
     a = np.clip(0.35 + n * 1.3 + m * 0.7, 0, 1) * halus(v, 0, 0.10) * (1 - v) ** 1.25 * 1.7
     tulis("t_aurora", lereng(np.clip(v * 1.15 + n * 0.25, 0, 1), [(0, (200, 255, 214)), (0.18, (70, 246, 168)), (0.5, (54, 190, 226)), (0.8, (150, 92, 246)), (1, (214, 80, 214))]), a)
+
+
+def angin():
+    """Arus angin yang terbaca di atas lantai terang maupun gelap: badan hijau tua tembus, garis arus putih tebal yang punya bayangan di bawahnya."""
+    u, v = uv(2048, 1024)
+    tebal = np.maximum(coretan(u, v, 21, 26, 0.050, 0.42, 0.16), coretan(u, v, 22, 60, 0.018, 0.34, 0.16))
+    bayang = np.roll(tebal, 34, 0); halusan = coretan(u, v, 23, 120, 0.006, 0.24, 0.16)
+    n = putar_derau(D[1], u + v * 0.35, 0, v * 3.0, r=1.3); badan = halus(n + 0.16, 0, 0.5)
+    putih = np.clip(tebal * 1.25 + 0.6 * halusan, 0, 1); tepi = halus(v, 0, 0.05) * (1 - halus(v, 0.90, 1.0))
+    rgb = lereng(np.clip(putih, 0, 1), [(0, (38, 112, 106)), (0.35, (84, 170, 158)), (0.7, (206, 244, 234)), (1, (255, 255, 255))])
+    tulis("t_angin", rgb, np.clip(putih * 0.95 + 0.62 * bayang + 0.40 * badan, 0, 0.96) * tepi)
 
 
 def air():

@@ -233,7 +233,7 @@ for _, q in {
 	{ "api:mata", 3.0, 0, 6, DIRI }, { "angin:mata", 1.8, 0, -8, ikut }, { "es:mata", 3.6, 0, 6, DIRI }, { "petir:mata", 3.6, 0, 6, DIRI }, { "tanah:mata", 2.6, 0, -8, ikut },
 	{ "api:bidik", 1.9, 0, 15, DEKAT, 16 }, { "angin:bidik", 1.9, 0, 15, DEKAT, 16 }, { "es:bidik", 1.9, 0, 15, DEKAT, 16 }, { "petir:bidik", 1.9, 0, 15, DEKAT, 16 }, { "tanah:bidik", 1.9, 0, 15, DEKAT, 16 },
 } do
-	local e, peran = string.match(q[1], "(%a+):(%a+)")
+	local e, peran = string.match(q[1], "(%a+):(%w+)")
 	local a = baru("k3-" .. e .. "-" .. peran, `{Data.NAMA_ELEMEN[e]}: {NAMA_SIMBOL[peran]}`, q[2], e, peran, q[3], q[4], q[5])
 	if q[6] then
 		-- jurus jarak dekat: bonekanya digeser ke depan pemain
@@ -300,20 +300,21 @@ local function serang(t, id, elemen, x, z, y, peran)
 	local a, b = cepat(t, id, elemen, peran or "serang", x, z, y)
 	return { a, b }
 end
-local SAMPING = kamera({ 12, 7.5, 47 }, { 0, 3, 26 }, 60)
-local LEBAR = kamera({ 4, 13, 54 }, { 0, 4, 10 }, 64)
+local SAMPING = kamera({ 7, 6.6, 42.5 }, { 0.5, 3, 24 }, 60)
+local LEBAR = kamera({ 3, 9.5, 46 }, { 0, 3.5, 12 }, 58)
+local ZIRAH = kamera({ 7, 5.6, 40 }, { 0, 3, 30 }, 58)
 -- kunci, lama, x, z, kamera, tambahan
 for _, q in {
-	{ "api:segilima", 3.6, 0, 6, SAMPING, { jalan(1.0, 0, 14, 12) } },
-	{ "angin:segilima", 3.4, 0, 6, SAMPING, { musuh(2, 2), serang(1.0, 2, "es", 0, 32) } },
-	{ "es:segilima", 3.8, 0, 6, SAMPING, { musuh(2, 6), serang(0.9, 2, "tanah", 0, 32), serang(2.0, 2, "tanah", 0, 32) } },
-	{ "petir:segilima", 5.0, 0, 6, SAMPING, { musuh(3, 4), serang(0.8, 2, "tanah", 0, 32), serang(1.7, 2, "tanah", 0, 32), serang(3.0, 1, "petir", 0, 7) } },
-	{ "tanah:segilima", 3.0, 0, 6, SAMPING, { musuh(2, 6), serang(0.8, 2, "tanah", 0, 32) } },
-	{ "api:matahari", 3.8, 0, 7, SAMPING, { serang(1.3, 1, "api", 0, 7) } },
+	{ "api:segilima", 3.6, 0, 6, PEMAIN, { jalan(1.0, 0, 14, 12) } },
+	{ "angin:segilima", 3.4, 0, 6, ZIRAH, { musuh(0, 12), serang(1.0, 2, "es", 0, 32) } },
+	{ "es:segilima", 3.8, 0, 6, ZIRAH, { musuh(0, 12), serang(0.9, 2, "tanah", 0, 32), serang(2.0, 2, "es", 0, 32) } },
+	{ "petir:segilima", 8.8, 0, 6, ZIRAH, { musuh(0, 12), serang(4.8, 2, "tanah", 0, 32), serang(5.7, 2, "es", 0, 32), serang(7.2, 1, "petir", 0, 12) } },
+	{ "tanah:segilima", 3.0, 0, 6, ZIRAH, { musuh(0, 12), serang(0.8, 2, "tanah", 0, 32) } },
+	{ "api:matahari", 9.0, 0, 7, SAMPING, { serang(7.1, 1, "api", 0, 7) } },
 	{ "angin:matahari", 3.2, 0, 7, ikut, { jalan(0.9, -12, 0, 26), jalan(1.7, 14, -6, 26) } },
 	{ "es:matahari", 2.4, 0, 7, SAMPING, {} },
 	{ "petir:matahari", 4.4, 0, 7, SAMPING, { serang(1.0, 1, "api", 0, 7), serang(1.8, 1, "es", -6, 5), serang(2.6, 1, "petir", 6, 4) } },
-	{ "tanah:matahari", 5.6, 0, 7, SAMPING, { serang(3.6, 1, "tanah", 0, 9, nil, "area") } },
+	{ "tanah:matahari", 5.6, 0, 7, SAMPING, {} },
 	{ "api:spiral", 3.2, 0, 7, LEBAR }, { "angin:spiral", 4.4, 0, 6, LEBAR }, { "es:spiral", 3.4, 0, 20, LEBAR, { jalan(0.6, 0, 18, 12) } },
 	{ "petir:spiral", 4.4, 0, 7, SAMPING, { tekan(3.0, 1, "petir", "spiral", 0, 7) } }, { "tanah:spiral", 5.0, 0, 6, LEBAR },
 	{ "api:salju", 3.6, 0, 14, LEBAR, { musuh(-14, 14), jalan(1.4, 0, 14, 16, 2) } },
@@ -325,11 +326,11 @@ for _, q in {
 	{ "es:segitiga2", 4.4, 0, 16, LEBAR, { musuh(2, -14), serang(1.2, 2, "tanah", 0, 30, 6), serang(2.1, 2, "tanah", 0, 30, 6) } },
 	{ "petir:segitiga2", 3.6, 0, 6, LEBAR }, { "tanah:segitiga2", 3.6, 0, 0, kamera({ 0, 24, 66 }, { 0, 6, 4 }, 74) },
 	{ "api:jampasir", 5.0, 0, 7, LEBAR },
-	{ "angin:jampasir", 4.2, 0, 7, kamera({ -4, 15, 58 }, { -2, 2, 24 }, 66) },
+	{ "angin:jampasir", 4.2, 0, 7, kamera({ -5, 8, 45 }, { -7, 2, 24 }, 62) },
 	{ "es:jampasir", 4.4, 0, 16, LEBAR, { musuh(2, 0), serang(1.0, 2, "es", 0, 32), serang(1.6, 2, "api", 0, 32) } },
 	{ "petir:jampasir", 4.8, 0, 7, SAMPING }, { "tanah:jampasir", 3.6, 0, 7, LEBAR },
 } do
-	local e, peran = string.match(q[1], "(%a+):(%a+)")
+	local e, peran = string.match(q[1], "(%a+):(%w+)")
 	local a = baru("k4-" .. e .. "-" .. peran, `{Data.NAMA_ELEMEN[e]}: {NAMA_SIMBOL[peran]}`, q[2], e, peran, q[3], q[4], q[5])
 	for _, x in q[6] or {} do
 		for _, y in if type(x[1]) == "table" then x else { x } do
@@ -338,12 +339,22 @@ for _, q in {
 	end
 	if q[1] == "angin:jampasir" then
 		-- berjalan dulu, baru kembali ke tempat yang tadi
-		a.aksi = { { 0, kumpulkan }, jalan(0, -16, 20, 17), tekan(2.3, 1, e, peran, 0, 7) }
+		a.aksi = { { 0, kumpulkan }, jalan(0, -15, 24, 13), tekan(2.3, 1, e, peran, 0, 7) }
 	elseif q[1] == "petir:jampasir" then
 		-- ada mantra yang diulang
 		a.aksi = { { 0, kumpulkan }, tekan(0.1, 1, "api", "serang", 0, 7), select(2, cepat(0.1, 1, "api", "serang", 0, 7)), tekan(1.1, 1, e, peran, 0, 7) }
 	elseif q[1] == "tanah:jampasir" then
 		a.aksi = { { 0, kumpulkan }, tekan(0.1, 1, "api", "tahan", 0, 14), select(2, cepat(0.1, 1, "api", "tahan", 0, 14)), tekan(1.3, 1, e, peran, 0, 14) }
+	end
+	if peran == "segilima" and e ~= "api" or q[1] == "es:segitiga2" or q[1] == "es:jampasir" then
+		-- bonekanya minggir supaya tembakan lawan sampai
+		table.insert(a.aksi, 2, { 0, function(P)
+			for id, x in { [-101] = -14, [-102] = -20, [-103] = 14 } do
+				local s, b, p = P.dunia:cari(id), P.boneka.daftar[id], G(P, x, 2)
+				s.x, s.z, s.rx, s.rz = p.X, p.Z, p.X, p.Z
+				b.x, b.z, b.tx, b.tz = p.X, p.Z, p.X, p.Z
+			end
+		end })
 	end
 	table.insert(daftar, a)
 end
