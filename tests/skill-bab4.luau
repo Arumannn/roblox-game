@@ -132,9 +132,9 @@ do
 	cek("dua kali lagi di udara", lempar() == 3 and #x.D.urut == 0, lempar())
 
 	x, e = coba("es:bintang4", -30, 0.6)
-	cek("Tangga Es empat anak tangga", #e.angka.padat == 4 and x.D.jurus[e.id] ~= nil)
+	cek("Tangga Es tujuh anak tangga", #e.angka.padat == 7 and x.D.jurus[e.id] ~= nil)
 	local naik = true
-	for i = 2, 4 do
+	for i = 2, 7 do
 		naik = naik and e.angka.padat[i][7] > e.angka.padat[i - 1][7]
 	end
 	cek("makin jauh makin tinggi", naik)

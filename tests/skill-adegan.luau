@@ -358,4 +358,43 @@ for _, q in {
 	end
 	table.insert(daftar, a)
 end
+
+-- ---------- Bab 4: pemulih, lompatan, penyambung, gelang, hantaman langit, dan penjaga ----------
+local function teman(x, z, rebah)
+	return { 0, function(P)
+		P:tambahPemain(2, x + 4, z - 12, 0)
+		if rebah then
+			P.dunia:kenakan(P.dunia:cari(2), 200, {}, P.t, nil, 0, 0)
+		end
+	end }
+end
+local TINGGI = kamera({ 9, 13, 50 }, { 0, 6, 14 }, 62)
+for _, q in {
+	{ "api:semanggi", 3.4, 0, 18, SAMPING, { teman(-4, 26) } }, { "angin:semanggi", 2.2, 0, 7, SAMPING, { teman(-5, 26) } }, { "es:semanggi", 4.0, 0, 18, SAMPING, { jalan(1.6, -5.5, 14, 16) } },
+	{ "petir:semanggi", 2.8, 3, 20, SAMPING, { teman(3, 20, true) } }, { "tanah:semanggi", 3.4, 0, 20, SAMPING, { musuh(0, -4), serang(1.4, 2, "tanah", 0, 32) } },
+	{ "api:bintang4", 3.0, 0, -10, kamera({ 14, 12, 56 }, { 0, 13, 12 }, 74) }, { "angin:bintang4", 3.4, 0, 7, TINGGI, { tekan(0.75, 1, "angin", "bintang4", 0, 7), tekan(1.35, 1, "angin", "bintang4", 0, 7) } },
+	{ "es:bintang4", 4.0, 0, 7, kamera({ 22, 12, 40 }, { 0, 6, 17 }, 60), { jalan(1.0, 0, 5, 13) } }, { "petir:bintang4", 3.0, 0, 7, ikut, { jalan(0.4, -14, 4, 38), jalan(1.2, 16, -4, 38) } },
+	{ "tanah:bintang4", 3.0, 0, -16, TINGGI },
+	{ "api:sabit2", 3.4, 0, 6, SAMPING, { tekan(-0.9, 1, "tanah", "puncak", 0, 4) } }, { "angin:sabit2", 2.4, -7, 2, SAMPING, { teman(-7, 0) } },
+	{ "es:sabit2", 3.4, 0, 0, LEBAR, { musuh(1, 2), jalan(0.8, 0, -8, 24) } }, { "petir:sabit2", 1.8, 0, 7, SAMPING }, { "tanah:sabit2", 3.6, 0, 7, LEBAR },
+	{ "api:lingkaran2", 4.6, 0, 6, LEBAR }, { "angin:lingkaran2", 4.0, 0, 6, LEBAR }, { "es:lingkaran2", 3.0, 0, 6, LEBAR }, { "petir:lingkaran2", 2.2, 0, 20, TINGGI, { musuh(6, 14) } },
+	{ "tanah:lingkaran2", 3.6, 0, 16, kamera({ 6, 26, 62 }, { 0, 2, 22 }, 58), { musuh(0, 12) } },
+	{ "api:permata", 4.4, 0, 6, TINGGI }, { "angin:permata", 2.4, 0, 6, kamera({ 12, 11, 52 }, { -2, 5, 8 }, 66) }, { "es:permata", 3.4, 0, 6, TINGGI }, { "petir:permata", 2.8, 0, 6, TINGGI },
+	{ "tanah:permata", 3.2, 0, 6, TINGGI },
+	{ "api:gerbang", 3.6, 0, 7, SAMPING }, { "angin:gerbang", 5.6, 0, 7, kamera({ 6, 8, 47 }, { 0, 4.5, 20 }, 62), { serang(1.4, 1, "es", 0, 7), serang(3.2, 1, "api", 0, 7) } },
+	{ "es:gerbang", 4.6, -5, 20, SAMPING, { serang(1.4, 1, "api", 0, 7), serang(2.8, 1, "petir", 0, 7) } }, { "petir:gerbang", 4.4, 0, 20, SAMPING, { musuh(4, 22) } },
+	{ "tanah:gerbang", 5.4, 0, 20, kamera({ 11, 6.5, 40 }, { 0, 4.5, 18 }, 60), {} },
+} do
+	local e, peran = string.match(q[1], "(%a+):(%w+)")
+	local a = baru("k5-" .. e .. "-" .. peran, `{Data.NAMA_ELEMEN[e]}: {NAMA_SIMBOL[peran]}`, q[2], e, peran, q[3], q[4], q[5])
+	for _, x in q[6] or {} do
+		for _, y in if type(x[1]) == "table" then x else { x } do
+			table.insert(a.aksi, y)
+		end
+	end
+	if q[1] == "api:sabit2" then
+		a.aksi = { { 0, kumpulkan }, tekan(0.1, 1, "tanah", "puncak", 0, 0), select(2, cepat(0.1, 1, "tanah", "puncak", 0, 0)), tekan(1.1, 1, e, peran, 0, 0) }
+	end
+	table.insert(daftar, a)
+end
 return daftar

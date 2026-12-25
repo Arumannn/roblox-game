@@ -43,5 +43,12 @@ local isi: { [string]: Mesh } = {
 	bor = { ukuran = { 1.8147, 1.7793, 3.0 }, tengah = { 0.0462, -0.0494, -0.5 }, segitiga = 1932 },
 	tungku = { ukuran = { 2.3236, 3.0232, 2.422 }, tengah = { -0.0052, 1.5084, -0.0736 }, segitiga = 2004 },
 	patung = { ukuran = { 3.1515, 6.4351, 2.8611 }, tengah = { 0.0005, 3.3273, -0.4216 }, segitiga = 1476 },
+	serigala = { ukuran = { 1.2004, 2.5055, 5.7671 }, tengah = { -0.0148, 0.4873, 0.1965 }, segitiga = 2350 },
+	kakihewan = { ukuran = { 0.4168, 1.9299, 1.0 }, tengah = { 0.0, -0.61, -0.04 }, segitiga = 620 },
+	elang = { ukuran = { 1.4375, 1.0379, 3.415 }, tengah = { 0.0, -0.081, 0.1125 }, segitiga = 2092 },
+	sayap = { ukuran = { 3.674, 0.4127, 1.6625 }, tengah = { 1.8002, 0.0824, 0.274 }, segitiga = 2574 },
+	golem = { ukuran = { 4.1845, 3.2662, 2.3161 }, tengah = { 0.0475, 0.0877, -0.0546 }, segitiga = 2772 },
+	lengan = { ukuran = { 1.4309, 3.3278, 1.2224 }, tengah = { 0.1197, -1.3181, -0.0417 }, segitiga = 1640 },
+	kesatria = { ukuran = { 3.5254, 5.9758, 3.2361 }, tengah = { 0.0, 2.9921, -0.238 }, segitiga = 3396 },
 }
 return isi

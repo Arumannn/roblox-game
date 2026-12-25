@@ -235,7 +235,16 @@ function Panggung.lantai(P, x, z)
 		local a = e.angka
 		if e.bentuk == "tugu" and a.padat then
 			local q = a.padat[1]
-			if q[7] then
+			if e.hasil.kode == "es:bintang4" then
+				-- tangga: anak tangga tepat di bawah titik ini
+				local f = CF.lookAt(e.asal, e.asal + e.arah):Inverse() * V(x, e.asal.Y, z)
+				for _, r in a.padat do
+					if math.abs(f.X - r[5]) < r[1] / 2 and math.abs(f.Z - r[4]) < r[3] / 2 then
+						y = math.max(y, e.asal.Y + r[7] + r[2])
+					end
+				end
+				continue
+			elseif q[7] then
 				continue -- batu melayang
 			end
 			local u = math.clamp((P.t - e.mulai - (a.tunda or 0)) / 0.25, 0, 1)
@@ -313,7 +322,7 @@ function Panggung.gerakPemain(P, dt)
 					arah = ke.Unit
 					q.kecepatan = q.jalan[2]
 				end
-				p = V(p.X, math.max(P:lantai(p.X, p.Z) + 3, p.Y - 26 * dt), p.Z)
+				p = V(p.X, math.clamp(P:lantai(p.X, p.Z) + 3, p.Y - 26 * dt, p.Y + 16 * dt), p.Z)
 			end
 			if q.racik or (q.jurus and P.t - q.jurus.t0 < 0.5) then
 				local a = V(q.tuju.X - p.X, 0, q.tuju.Z - p.Z)

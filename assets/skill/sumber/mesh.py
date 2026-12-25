@@ -58,7 +58,7 @@ def gabung(*m):
 
 
 def geser(m, t=(0, 0, 0), R=np.eye(3), s=1):
-    q = Mesh((m.p * s) @ np.asarray(R).T + np.asarray(t), m.f, m.c, m.bersegi, m.t)
+    q = Mesh((m.p * np.asarray(s)) @ np.asarray(R).T + np.asarray(t), m.f, m.c, m.bersegi, m.t)
     q.muka = m.muka
     return q
 
@@ -611,11 +611,163 @@ def patung():
     q = gabung(*m); q.p = q.p * (1 + 0.012 * derau3(q.p * 2, 23))[:, None]; return q
 
 
+# ---------- makhluk penjaga: badan dari irisan sepanjang tulangnya, bulu dan zirahnya ditempel ----------
+def keluar(m):
+    """Seperti luar, untuk bagian yang tidak di pusat atau tidak tertutup."""
+    p = m.p - m.p.mean(0); a, b, c = (p[m.f[:, i]] for i in range(3))
+    if (np.cross(b - a, c - a) * (a + b + c)).sum() < 0: m.f = m.f[:, ::-1]
+    return m
+
+
+def kulit(iris, sisi=16, n=26, uv=(1, 1), datar_bawah=0.0):
+    """Kulit licin lewat irisan (x, y, z, jari samping, jari tegak); irisannya tegak lurus jalannya."""
+    k = np.array(iris, float); u = np.r_[0, np.cumsum(np.maximum(0.05, np.linalg.norm(np.diff(k[:, :3], axis=0), axis=1)))]; s = np.linspace(0, u[-1], n + 1)
+    m = np.zeros_like(k); m[1:-1] = (k[2:] - k[:-2]) / (u[2:] - u[:-2])[:, None]; m[0] = (k[1] - k[0]) / (u[1] - u[0]); m[-1] = (k[-1] - k[-2]) / (u[-1] - u[-2])
+    q = []
+    for x in s:
+        i = min(len(u) - 2, int(np.searchsorted(u, x, "right")) - 1); h = u[i + 1] - u[i]; w = (x - u[i]) / h
+        q.append((2 * w ** 3 - 3 * w * w + 1) * k[i] + (w ** 3 - 2 * w * w + w) * h * m[i] + (3 * w * w - 2 * w ** 3) * k[i + 1] + (w ** 3 - w * w) * h * m[i + 1])
+    q = np.array(q); g = np.gradient(q[:, :3], axis=0); g /= np.linalg.norm(g, axis=1, keepdims=True); X = V(1, 0, 0); tegaknya = []
+    for d in g:  # arah tegaknya diteruskan dari irisan sebelumnya, jadi kulitnya tidak terpilin
+        s = X - d * (X @ d); y = np.cross(d, s / np.linalg.norm(s)); acu = tegaknya[-1] if tegaknya else (V(0, 1, 0) if abs(d[1]) < 0.7 else V(0, 0, 1)); tegaknya.append(y if y @ acu >= 0 else -y)
+    def f(a, v):
+        i = int(round(v * n)); w = a * TAU; d = g[i]; samping = X - d * (X @ d); samping /= np.linalg.norm(samping); atas = tegaknya[i]
+        r = q[i, 3:].clip(0.004); tegak = np.sin(w); tegak = tegak * (1 - datar_bawah) if tegak < 0 else tegak
+        return q[i, :3] + samping * np.cos(w) * r[0] + atas * tegak * r[1]
+    h = keluar(kisi(sisi, n, f, True)); h.t = h.t * V(*uv); return h
+
+
+def gimbal(a, b, r, gepeng=0.45, atas=(0, 1, 0), sisi=4, lengkung_=0.0):
+    """Sejumput bulu: kerucut gepeng dari a ke ujung runcing b."""
+    a, b = np.array(a, float), np.array(b, float); d = b - a; L = np.linalg.norm(d); d /= L; s = np.cross(d, np.array(atas, float)); s /= max(np.linalg.norm(s), 1e-6); n = np.cross(s, d)
+    def f(u, v):
+        w = u * TAU; e = r * (1 - v) ** 0.8 * (0.55 + 0.45 * np.sin(min(1, v * 2.4 + 0.25) * np.pi / 2)); return a + d * L * v + s * np.cos(w) * e + n * (np.sin(w) * e * gepeng + lengkung_ * L * v * v)
+    return keluar(kisi(sisi, 2, f, True))
+
+
+def telur(c, r, nu=12, nv=8):
+    return geser(keluar(kisi(nu, nv, lambda u, v: V(np.cos(u * TAU) * np.sin(v * np.pi) * r[0], np.cos(v * np.pi) * r[1], np.sin(u * TAU) * np.sin(v * np.pi) * r[2]), True)), c)
+
+
+def balik(m):
+    """Cermin kiri kanan."""
+    q = Mesh(m.p * V(-1, 1, 1), m.f[:, ::-1], m.c, m.bersegi, m.t); q.muka = m.muka; return q
+
+
+def serigala():
+    """Badan serigala menghadap -Z: dada dalam, pinggang ramping, surai tebal, moncong terbuka, telinga tegak, ekor lebat. Kakinya terpisah."""
+    m = [kulit([(0, .12, 1.32, .05, .05), (0, .10, 1.16, .27, .32), (0, .06, .84, .37, .43), (0, .10, .36, .31, .36), (0, .03, -.12, .40, .50), (0, -.02, -.60, .45, .62), (0, .16, -1.00, .40, .58),
+                (0, .50, -1.30, .36, .50), (0, .82, -1.54, .36, .44), (0, 1.00, -1.80, .37, .37), (0, 1.01, -2.04, .33, .29), (0, .94, -2.20, .215, .195), (0, .89, -2.40, .165, .15), (0, .85, -2.58, .125, .115), (0, .83, -2.66, .03, .03)], 14, 30, (2, 2.4)),
+         kulit([(0, .72, -1.92, .17, .08), (0, .65, -2.16, .145, .08), (0, .59, -2.38, .10, .06), (0, .58, -2.50, .02, .02)], 9, 7), telur((0, .89, -2.63), (.08, .065, .06), 8, 5)]
+    for x in (-1, 1):
+        m += [gimbal((x * .19, 1.18, -1.80), (x * .32, 1.74, -1.66), .19, .45, (0, 0, 1), 7), gimbal((x * .30, .98, -1.98), (x * .52, .74, -1.50), .20, .5), gimbal((x * .32, .80, -1.80), (x * .54, .42, -1.32), .22, .5), gimbal((x * .22, .66, -1.80), (x * .34, .26, -1.42), .20, .5)]
+        m += [gimbal((x * (.10 + .01 * k), .80, -2.22 - .10 * k), (x * (.10 + .005 * k), .68 if k != 2 else .60, -2.23 - .10 * k), .032, 1, (0, 0, 1), 4) for k in range(4)]
+    a = np.random.default_rng(17)
+    # surai: baris jumput yang rebah ke belakang, makin ke punggung makin pendek
+    for z, y, r, L, n in ((-1.58, .84, .36, .62, 7), (-1.34, .58, .40, .66, 9), (-1.06, .28, .43, .62, 9), (-.74, .10, .46, .50, 7), (-.34, .05, .44, .38, 7), (.12, .10, .39, .32, 5), (.62, .10, .36, .30, 5)):
+        for k in range(n):
+            w = np.pi * (-0.12 + 1.24 * (k + .5) / n) + a.uniform(-.08, .08); c, s = np.cos(w), np.sin(w); q = V(c * r * .92, y + s * r * 1.12, z); arah = V(c * .32, .10 + s * .30, 1) * L * a.uniform(.85, 1.2)
+            m.append(gimbal(q, q + arah, .19, .40, V(c, s, 0)))
+    for k in range(5): m.append(gimbal((a.uniform(-.2, .2), -.10 - .02 * k, -1.02 + .20 * k), (a.uniform(-.2, .2), -.72 - .05 * np.sin(k), -.92 + .24 * k), .17, .5, (0, 0, 1)))
+    ekor = [V(0, .18, 1.22), V(0, .20, 1.56), V(0, .06, 1.90), V(0, .02, 2.24), V(0, .20, 2.56)]
+    m.append(kulit([(0, .16, 1.10, .13, .13), (0, .18, 1.50, .16, .16), (0, .06, 1.90, .21, .21), (0, .06, 2.30, .17, .17), (0, .30, 2.80, .01, .01)], 9, 9))
+    for i, q in enumerate(ekor):
+        for k in range(5):
+            w = k * TAU / 5 + i * .6; d = V(np.cos(w), np.sin(w), 0); m.append(gimbal(q + d * .11, q + d * .30 + V(0, .10 * (i > 2), .52), .13, .5, d))
+    return gabung(*m)
+
+
+def kakihewan():
+    """Satu kaki binatang: paha di (0, 0, 0), telapak di bawah, menghadap -Z. Tinggi 1,7."""
+    m = [kulit([(0, .34, .02, .06, .12), (0, .16, 0, .19, .34), (0, -.16, .02, .19, .32), (0, -.52, .10, .135, .20), (0, -.80, .20, .095, .125), (0, -1.10, .10, .085, .10), (0, -1.38, -.02, .10, .12), (0, -1.50, -.06, .05, .08)], 10, 14),
+         telur((0, -1.47, -.14), (.165, .105, .23), 10, 6)]
+    m += [telur((x, -1.50, -.33), (.062, .07, .10), 7, 5) for x in (-.10, 0, .10)] + [gimbal((x, -1.50, -.40), (x, -1.56, -.54), .032, .8, sisi=4) for x in (-.10, 0, .10)]
+    m += [gimbal((x * .12, -.42, .18), (x * .16, -.74, .46), .12, .5, (0, 0, 1)) for x in (-1, 0, 1)]
+    return gabung(*m)
+
+
+def bulu(a, d, L, lebar, tebal=0.03, turun=0.10):
+    """Sehelai bulu burung dari a ke arah d, ujungnya membulat runcing."""
+    a, d = np.array(a, float), np.array(d, float); d /= np.linalg.norm(d); s = V(d[2], 0, -d[0]); s /= np.linalg.norm(s)
+    def fn(p, v):
+        c = p * TAU; g = lebar * 0.5 * np.sin(np.pi * min(1, v * 0.93 + 0.10)) ** 0.55
+        return a + d * L * v + s * np.cos(c) * g + V(0, 1, 0) * (tebal * np.sin(c) * (1 - 0.7 * v) - turun * L * v * v)
+    return keluar(kisi(8, 6, fn, True))
+
+
+def elang():
+    """Badan elang menghadap -Z tanpa sayap: kepala, paruh bengkok, dada berbulu, ekor kipas, cakar terlipat."""
+    m = [kulit([(0, .02, 1.05, .05, .04), (0, .02, .80, .17, .13), (0, 0, .40, .29, .26), (0, -.02, -.05, .36, .36), (0, .03, -.46, .32, .34), (0, .15, -.78, .235, .25), (0, .22, -1.00, .225, .225), (0, .21, -1.20, .16, .165), (0, .19, -1.30, .05, .06)], 14, 22, (2, 1.6)),
+         kulit([(0, .20, -1.22, .10, .10), (0, .20, -1.36, .085, .085), (0, .15, -1.50, .055, .065), (0, .04, -1.56, .025, .035), (0, -.05, -1.53, .004, .004)], 9, 10)]
+    for x in (-1, 1):
+        m.append(gimbal((x * .13, .33, -1.24), (x * .22, .34, -.88), .07, .5)); m.append(kulit([(x * .15, -.20, .30, .10, .10), (x * .18, -.38, .16, .07, .07), (x * .19, -.50, .02, .035, .035)], 7, 6))
+        m += [gimbal((x * .19, -.49, .03), (x * .19 + k * .10, -.60, -.20 + .05 * abs(k)), .038, .8, sisi=4) for k in (-1, 0, 1)]
+    for k in range(7):
+        w = (k - 3) * .17; q = bulu((w * .5, .03 - .012 * abs(k - 3), .72), (np.sin(w), 0, np.cos(w)), 1.10 - .05 * abs(k - 3), .27, .03, .06); q.t = np.column_stack([q.t[:, 0] * .5 + .1 * k, q.t[:, 1]]); m.append(q)
+    a = np.random.default_rng(23)
+    for z, y, r, n in ((-.86, .17, .23, 7), (-.58, .07, .30, 8), (-.24, 0, .35, 8), (.12, -.01, .34, 7)):
+        for k in range(n):
+            w = k * TAU / n + z * 3; c, s = np.cos(w), np.sin(w); q = V(c * r * .93, y + s * r * .93, z); m.append(gimbal(q, q + V(c * .07, s * .07, .40), .13, .4, V(c, s, 0)))
+    return gabung(*m)
+
+
+def sayap():
+    """Satu sayap kanan: pangkal di (0, 0, 0), terentang ke +X sejauh 3, bulu ujungnya menjari. Tepi depan di -Z."""
+    m = []
+    for lapis, (n, awal, jauh, lebar, y) in enumerate(((10, 0.10, 1.0, 0.27, 0.0), (8, 0.06, 0.62, 0.23, 0.055), (6, 0.04, 0.34, 0.19, 0.10))):
+        for k in range(n):
+            u = k / (n - 1); x = awal + (2.05 if lapis == 0 else 1.75 - 0.15 * lapis) * u; w = 0.12 + 1.32 * u ** 1.6
+            L = jauh * (1.15 + 0.35 * np.sin(np.pi * u) + (0.35 * u if lapis == 0 else 0)); d = V(np.sin(w), 0, np.cos(w)); s = V(d[2], 0, -d[0]); a = V(x, y + 0.16 * np.sin(np.pi * u * 0.9), -0.30 - 0.12 * np.sin(np.pi * u) + 0.10 * u)
+            def fn(p, v, a=a, d=d, s=s, L=L, lebar=lebar):
+                c = p * TAU; g = lebar * 0.5 * np.sin(np.pi * min(1, v * 0.93 + 0.10)) ** 0.55; return a + d * L * v + s * np.cos(c) * g + V(0, 1, 0) * (0.030 * np.sin(c) * (1 - 0.7 * v) - 0.10 * L * v * v)
+            q = keluar(kisi(8, 6, fn, True)); q.t = np.column_stack([q.t[:, 0] * 0.5 + 0.09 * k, q.t[:, 1]]); m.append(q)
+    m.append(keluar(pipa(lengkung([(0, 0.02, -0.26), (0.75, 0.16, -0.46), (1.55, 0.18, -0.44), (2.25, 0.08, -0.22)], 14), lambda v: 0.115 * (1 - 0.65 * v), 9)))
+    return gabung(*m)
+
+
+def golem():
+    """Dada, bahu, dan kepala golem batu menghadap -Z, dari bongkah yang saling mengunci. Lengan dan kakinya terpisah."""
+    m = [balok(2.30, 1.75, 1.50, 201, 0.30, 6, 0.10), geser(balok(1.45, .80, 1.10, 203, .22, 4, .07), (0, -1.10, .02)), geser(batu(12, 14, 9), (0, .62, .38), s=(1.05, .80, .72)),
+         geser(balok(1.05, .92, .95, 207, .22, 5, .06), (0, 1.22, -.55)), geser(balok(1.16, .30, .42, 209, .12, 4, .05), (0, 1.52, -.98), putar("x", .15)), geser(balok(.86, .34, .52, 211, .12, 4, .05), (0, .84, -.92))]
+    for x in (-1, 1):
+        m += [geser(batu(20 + x, 14, 9), (x * 1.42, .66, .02), putar("z", x * .4), (.74, .70, .78)), geser(balok(.92, .34, 1.05, 215 + x, .14, 4, .06), (x * 1.44, 1.16, .02), putar("z", -x * .30)), geser(balok(.80, .72, .34, 219 + x, .14, 3, .05), (x * .54, .28, -.80), putar("y", x * .18)),
+              geser(balok(.62, .42, .30, 223 + x, .10, 2, .05), (x * .40, -.42, -.76)), geser(balok(.26, .32, .36, 227 + x, .08, 2, .04), (x * .46, 1.16, -.98))]
+    return gabung(*m)
+
+
+def lengan():
+    """Lengan golem dari bahu (0, 0, 0) menggantung ke bawah, berujung kepalan besar. Panjang 3,2."""
+    m = [geser(batu(31, 14, 9), (0, -.18, 0), s=(.42, .52, .42)), geser(balok(.62, .80, .60, 233, .16, 4, .05), (0, -.78, .02)), geser(balok(1.02, 1.12, .98, 235, .20, 5, .07), (0, -1.62, 0)), geser(balok(1.16, .28, 1.12, 237, .10, 4, .05), (0, -1.28, 0)), geser(balok(1.10, .74, .84, 239, .16, 4, .05), (0, -2.48, .12))]
+    m += [geser(balok(.30, .62, .42, 241 + k, .10, 3, .03), (x, -2.66 + .04 * (k % 2), -.42)) for k, x in enumerate((-.42, -.14, .14, .42))] + [geser(balok(.30, .30, .74, 247, .10, 3, .03), (.62, -2.40, -.22), putar("y", .3))]
+    return gabung(*m)
+
+
+def kesatria():
+    """Kesatria berzirah menghadap -Z: helm bervisor dan berjambul, bahu berlapis, jubah di punggung, tangan kanan terulur. Tinggi 6,3."""
+    satu = [keluar(_bilah((.42, 1.95, 0), (.46, 1.10, -.05), .30, 9, 5)), kulit([(.47, 1.22, -.04, .20, .20), (.47, .95, .02, .28, .30), (.47, .55, .04, .23, .25), (.47, .12, 0, .22, .24)], 10, 8), geser(telur((0, 0, 0), (.24, .20, .20), 9, 6), (.46, 1.14, -.20)),
+            geser(balok(.46, .26, .86, 301, .11, 3, .01), (.48, .14, -.16))]
+    for k in range(3):  # bahu: tiga lapis yang bertumpuk
+        satu.append(geser(kisi(10, 3, lambda u, v: V(np.cos(u * TAU) * np.sin(v * 1.62) * .56, np.cos(v * 1.62) * .44, np.sin(u * TAU) * np.sin(v * 1.62) * .60), True), (1.10 + .10 * k, 4.02 - .24 * k, 0), putar("z", -.35 - .12 * k), 1 - .06 * k))
+    satu[4:] = [keluar(q) for q in satu[4:]]
+    m = satu + [balik(q) for q in satu]
+    m += [kulit([(0, 2.15, 0, .62, .46), (0, 2.45, 0, .60, .44), (0, 2.80, 0, .66, .46), (0, 3.25, -.03, .88, .60), (0, 3.70, -.04, .98, .64), (0, 4.10, 0, .72, .46), (0, 4.32, 0, .30, .28)], 14, 12), geser(balok(.16, 1.25, .16, 303, .07, 2, .0), (0, 3.45, -.64), putar("x", .10))]
+    for k in range(8):  # rok zirah: lempeng yang menggantung
+        w = k * TAU / 8 + .39; m.append(geser(geser(balok(.60, 1.05, .14, 305 + k, .06, 2, .01), (0, -.50, 0), putar("x", .22)), (np.sin(w) * .60, 2.35, np.cos(w) * .48), putar("y", w)))
+    helm = lathe([(0, 4.30), (.34, 4.32), (.46, 4.46), (.52, 4.78), (.52, 5.10), (.42, 5.42), (.20, 5.62), (0, 5.68)], 16); m.append(keluar(helm)); visor = balok(.78, .74, .52, 321, .16, 5, 0.0); visor.p[:, 2] += .25 * np.abs(visor.p[:, 0]); m.append(geser(visor, (0, 4.78, -.40)))
+    for k in range(5): m.append(gimbal((0, 5.46 + .08 * np.sin(k), -.26 + .18 * k), (0, 5.98 - .06 * k, .10 + .32 * k), .24, .28, (1, 0, 0), 6))
+    m += [keluar(_bilah((1.20, 3.70, 0), (1.42, 3.12, -.52), .24, 9, 5)), kulit([(1.44, 3.06, -.46, .22, .22), (1.36, 3.20, -.82, .27, .27), (1.18, 3.46, -1.36, .20, .20)], 9, 7), telur((1.10, 3.58, -1.60), (.22, .24, .26), 9, 6),
+          keluar(_bilah((-1.20, 3.70, 0), (-1.44, 2.92, -.08), .24, 9, 5)), kulit([(-1.45, 2.90, -.04, .22, .22), (-1.32, 2.86, -.42, .27, .27), (-1.00, 2.92, -.88, .20, .20)], 9, 7), telur((-.90, 2.95, -1.04), (.22, .24, .24), 9, 6)]
+    m += [keluar(pipa([(-.88, y, -1.10) for y in np.linspace(.10, 5.9, 5)], .075, 7))]
+    jubah = kisi(10, 6, lambda u, v: V((u - .5) * (1.5 + 1.1 * (1 - v)), .45 + 3.55 * v, .46 + .55 * (1 - v) ** 1.5 + .09 * np.sin(u * 19) * (1 - v) - .30 * (2 * u - 1) ** 2)); m.append(dua_muka(jubah))
+    return gabung(*m)
+
+
 DAFTAR = dict(lidah=lidah, bola=bola, tebas=tebas, corong=corong, rok=rok, piring=piring, alas=alas, kristal=kristal, gugus=gugus, tombak=tombak,
               serpih=serpih, retak=retak, permata=permata, tirai=tirai, tiang=tiang, taring=taring, sabit=sabit, ruas=ruas, ombak=ombak, roda=roda, heliks=heliks, boneka=boneka, kayubakar=kayubakar,
               petir=petir, selubung=selubung, menara=menara, batu=batu, lempeng=lempeng, pilar=pilar, kepalan=kepalan, kubah=kubah, panggung=panggung, lembar=lembar,
-              bongkah=bongkah, gelang=gelang, kait=kait, palu=palu, pedang=pedang, bor=bor, tungku=tungku, patung=patung)
-BATAS = 3200  # segitiga per mesh
+              bongkah=bongkah, gelang=gelang, kait=kait, palu=palu, pedang=pedang, bor=bor, tungku=tungku, patung=patung,
+              serigala=serigala, kakihewan=kakihewan, elang=elang, sayap=sayap, golem=golem, lengan=lengan, kesatria=kesatria)
+BATAS = 4000  # segitiga per mesh
 
 
 def kotak(s):
@@ -648,7 +800,7 @@ class Glb:
         j = dict(asset=dict(version="2.0", generator="mesh.py"), scene=0, scenes=[dict(name="skill", nodes=list(range(len(self.n))))], nodes=self.n, meshes=self.m,
                  materials=[dict(name="polos", pbrMetallicRoughness=dict(roughnessFactor=0.9, metallicFactor=0))], accessors=self.a, bufferViews=self.v, buffers=[dict(byteLength=len(self.b))])
         t = json.dumps(j, separators=(",", ":")).encode(); t += b" " * (-len(t) % 4)
-        Path(jalur).write_bytes(struct.pack("<4sII", b"glTF", 2, 28 + len(t) + len(self.b)) + struct.pack("<I4s", len(t), b"JSON") + t + struct.pack("<I4s", len(self.b), b"BIN\0") + self.b)
+        q = Path(str(jalur) + ".baru"); q.write_bytes(struct.pack("<4sII", b"glTF", 2, 28 + len(t) + len(self.b)) + struct.pack("<I4s", len(t), b"JSON") + t + struct.pack("<I4s", len(self.b), b"BIN\0") + self.b); q.replace(jalur)
 
 
 def main(repo):

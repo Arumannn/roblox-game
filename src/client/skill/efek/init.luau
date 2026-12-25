@@ -343,6 +343,13 @@ function Efek.titik(self: any, k: any, kini: number)
 	local e = self.jurus[k.id]
 	if e then
 		e.titik, e.saat = k.h, k.t
+		if k.s or k.e then
+			-- ujung satunya menempel di badan orang lain atau di jurus lain
+			e.ujung = function(): Vector3?
+				local q = k.e and self.jurus[k.e]
+				return if q then q.letak elseif k.s and self.letakSasaran then self.letakSasaran(k.s) else nil
+			end
+		end
 		if k.k then
 			-- mantra yang akan diulang Gema Kilat
 			local h = Racik.dariKode(k.k)
