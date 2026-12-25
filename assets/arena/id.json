@@ -1,0 +1,177 @@
+{
+  "arena-es.glb": {
+    "id": 82392647003775,
+    "moderasi": "Approved",
+    "sha256": "9bc43099ea6f9acf5cc18621209c88670860ed46a9fca0d0b2d44e9a149dee73"
+  },
+  "arena-gurun.glb": {
+    "id": 80488343643543,
+    "moderasi": "Approved",
+    "sha256": "9608fff53ea3bbc248e0d9726431de0dd43d4d2308bd44bcfb1e12b5cb9794c8"
+  },
+  "arena-hutan.glb": {
+    "id": 120626836694431,
+    "moderasi": "Approved",
+    "sha256": "70f1c9624bc8a30ddeb5d502f2c90236cf04facf3aa29a368f8421b1425acdc3"
+  },
+  "bata-normal.png": {
+    "id": 121667483033229,
+    "moderasi": "Reviewing",
+    "sha256": "c1eaefee82b49a0e0d717d6c62dc8d3958711df485c719fd282b4da877029686"
+  },
+  "bata-warna.png": {
+    "id": 136325618978776,
+    "moderasi": "Reviewing",
+    "sha256": "3279c4fbcae155e7fb1b0390561064a67d5484f6674d93f23f6ddb5cbe934a82"
+  },
+  "batu-normal.png": {
+    "id": 93838665608088,
+    "moderasi": "Reviewing",
+    "sha256": "64e291b2b5268dd16b40453ce5268c5e653ccb56fdb59632b3ee3a73e623965b"
+  },
+  "batu-warna.png": {
+    "id": 124588473069651,
+    "moderasi": "Reviewing",
+    "sha256": "ee405ec5bb8368e0afca35a948f19801846a1d1f38a4727ddb5d981e582cf050"
+  },
+  "daun-normal.png": {
+    "id": 130274169815846,
+    "moderasi": "Approved",
+    "sha256": "447058539656208150605386c12ae8dbbc3184ccf68335a6df9bd1de51539b24"
+  },
+  "daun-warna.png": {
+    "id": 112583475577808,
+    "moderasi": "Reviewing",
+    "sha256": "dd57587409968a6208d01e9c3b5a48ff817b423b8bba371f89e24af59d32386b"
+  },
+  "daun2-normal.png": {
+    "id": 119459140205007,
+    "moderasi": "Reviewing",
+    "sha256": "9099da6ab9c0d5a08afe3494b2e224ca32ef7be99dfa86b0f024b9b819eae440"
+  },
+  "daun2-warna.png": {
+    "id": 75136133132034,
+    "moderasi": "Reviewing",
+    "sha256": "81e2f593eb264d79c22f0566ff380696a41236cbafe3448bf571db5094e3e4de"
+  },
+  "dedaun-normal.png": {
+    "id": 88706167929752,
+    "moderasi": "Reviewing",
+    "sha256": "e24f4ef6534c969050e7fef1e63fa5c92eceedbef0557c37462c0e0682727ece"
+  },
+  "dedaun-warna.png": {
+    "id": 111446003168652,
+    "moderasi": "Reviewing",
+    "sha256": "8b6f367575bc0ecc7c09dc70211127394fc328acdcd0e883eeae40a7a79625ef"
+  },
+  "es-normal.png": {
+    "id": 94937703075215,
+    "moderasi": "Reviewing",
+    "sha256": "009cbc17218bf0640c372e8961aa51ac89cea017f05b9989c743cc73ecc5cac1"
+  },
+  "es-warna.png": {
+    "id": 75080556367822,
+    "moderasi": "Reviewing",
+    "sha256": "a9daad211e0d20e21a9ccc07c6d28c2e8055be9a808fc7bdc5f8eb67caf0366b"
+  },
+  "kain-normal.png": {
+    "id": 93976247063140,
+    "moderasi": "Reviewing",
+    "sha256": "1a159ab22fa7cb2ccc9e0046d8650c3b92665c6b40a95d345807e7dd7a9bc7d5"
+  },
+  "kain-warna.png": {
+    "id": 78984694531461,
+    "moderasi": "Approved",
+    "sha256": "5df46399336433e83ec73434216b886b217774750b00be55fde21aba499b432d"
+  },
+  "kasar.png": {
+    "id": 136240900234673,
+    "moderasi": "Approved",
+    "sha256": "88a1ca4018a88662d21d03f49918ed480dbda7b8635c341caed1eb9c4962ed72"
+  },
+  "kayu-normal.png": {
+    "id": 120728803912152,
+    "moderasi": "Reviewing",
+    "sha256": "3bc6fefafa668a92eaede145e37d46d530d4225d0990240e1082c853cfb63dc2"
+  },
+  "kayu-warna.png": {
+    "id": 103187381735672,
+    "moderasi": "Reviewing",
+    "sha256": "480768003569393013d97161fd66c34398cdcda44dde0eb1df1fdb09bfdd6031"
+  },
+  "kulit-normal.png": {
+    "id": 79319770840669,
+    "moderasi": "Reviewing",
+    "sha256": "e684948aa4171b3e448d1c8cda9f3fee952b630fc1eea66d9a298ec14b1783a5"
+  },
+  "kulit-warna.png": {
+    "id": 137887267621942,
+    "moderasi": "Reviewing",
+    "sha256": "da942cb19460a490435195ab9c16bc29924aa27bccef1d6bc780fc1d4fa197b0"
+  },
+  "licin.png": {
+    "id": 79592495122984,
+    "moderasi": "Approved",
+    "sha256": "e3d211d498f2d98605fa646a1d25cb69cbb4245b54ba543d1de9ca4d4abc62f4"
+  },
+  "lumut-normal.png": {
+    "id": 77725871972003,
+    "moderasi": "Reviewing",
+    "sha256": "58f1655dc2cfc57fc4d4c1cfcfc060af5ad9c9984ceb56c5c219dba75592948c"
+  },
+  "lumut-warna.png": {
+    "id": 127263600898071,
+    "moderasi": "Approved",
+    "sha256": "068064a922f61c21264b9447d0e6c009c72076ce6c420eaaecb0f71efdb8d871"
+  },
+  "pasir-normal.png": {
+    "id": 71153250923368,
+    "moderasi": "Reviewing",
+    "sha256": "6b308ab13c90e478a5fd377ddf891b1ac0d58175c73d44df8e8e5fe6775c565a"
+  },
+  "pasir-warna.png": {
+    "id": 107558861906971,
+    "moderasi": "Reviewing",
+    "sha256": "1238b274bfdc6b7949a23b83d55aec54624c32c69cb916b9cc985a7493c76468"
+  },
+  "salju-normal.png": {
+    "id": 112911510847172,
+    "moderasi": "Reviewing",
+    "sha256": "b087a1c2c08915ea1252116d0e2efadba084b6526512fe3f54e15b0a8922221e"
+  },
+  "salju-warna.png": {
+    "id": 89978324118496,
+    "moderasi": "Reviewing",
+    "sha256": "40ad14905255722c88bb2e3aec59c1118fc71b3796f108477614cc2c22a309ab"
+  },
+  "sirap-normal.png": {
+    "id": 72202876618266,
+    "moderasi": "Reviewing",
+    "sha256": "c9e9a6fc56cb2012ebdf00ddc6d910a5c8b62eb7fad9c90c0ff8d22fd9fe1daa"
+  },
+  "sirap-warna.png": {
+    "id": 122316061362848,
+    "moderasi": "Reviewing",
+    "sha256": "be8261fa383ad7b020593a534b5910bf335c469c8c8f43d83f1812ad5ecafc08"
+  },
+  "tanah-normal.png": {
+    "id": 139064748828354,
+    "moderasi": "Reviewing",
+    "sha256": "106ad662606b076981a790bea9897818996fb37079ac82d0f472c05cb764b170"
+  },
+  "tanah-warna.png": {
+    "id": 76557279095145,
+    "moderasi": "Reviewing",
+    "sha256": "f27f13db3958b497bf95114db9dcda4184bb6f43c6aa34c3bc2c300e73f45ece"
+  },
+  "tudung-normal.png": {
+    "id": 71050678183395,
+    "moderasi": "Reviewing",
+    "sha256": "c95cc3de6113412bb03ee97be77fab6b7c35f120fc6b1a4c20195ecb58e7a729"
+  },
+  "tudung-warna.png": {
+    "id": 135487973090047,
+    "moderasi": "Approved",
+    "sha256": "d3266d2e197cc868c13bb9efbbcbc5a4973999e8f8657ed5c88bfcedb029b75a"
+  }
+}
