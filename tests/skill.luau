@@ -425,12 +425,18 @@ do
 	U.maju(9)
 	-- semua skill dan beberapa combo lewat tombol, termasuk siang ke malam
 	local maks = 0
-	for i, peran in Data.PERAN do
+	local bisa = {} -- Bintang selalu ada, jadi tidak dipilih di layar bekal
+	for _, peran in Data.PERAN do
+		if peran ~= Data.BINTANG then
+			table.insert(bisa, peran)
+		end
+	end
+	for i in bisa do
 		local ke = (i - 1) % Data.BEKAL + 1
 		if ke == 1 and i > 1 then
 			local bawa = {}
 			for j = i, i + Data.BEKAL - 1 do
-				bawa[#bawa + 1] = Data.PERAN[(j - 1) % #Data.PERAN + 1]
+				bawa[#bawa + 1] = bisa[(j - 1) % #bisa + 1]
 			end
 			U.bawa(a, bawa)
 		end
@@ -448,6 +454,23 @@ do
 			end
 		end
 	end
+	-- mantra Bintang tiap elemen lewat tombol komputer, dibayar dengan Gema yang terisi sendiri di latihan
+	local banyak = 0
+	for _, tombol in { "One", "Two", "Three", "Four", "Five" } do
+		local tolak, lahir = T.jenis.tolak or 0, T.jenis.lahir or 0
+		U.kunci(a, tombol, true)
+		U.maju(0.1)
+		U.kunci(a, "T", true)
+		U.maju(0.1)
+		U.kunci(a, "T", false)
+		U.kunci(a, tombol, false)
+		for _ = 1, 44 do
+			U.maju(0.25)
+			maks = math.max(maks, T.dipindah)
+		end
+		banyak += if (T.jenis.tolak or 0) == tolak and (T.jenis.lahir or 0) > lahir then 1 else 0
+	end
+	cek("lima mantra Bintang keluar lewat tombol", banyak == 5 and #T.galat == 0, T.galat[1] or banyak)
 	U.bawa(a, table.move(Data.PERAN, 1, Data.BEKAL, 1, {}))
 	U.sentuh(a, "api")
 	U.maju(0.3)

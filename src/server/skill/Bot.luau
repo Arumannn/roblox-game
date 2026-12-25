@@ -159,7 +159,7 @@ local function minat(s: any, jarak: number, darah: number): number
 end
 
 -- Jurus berikutnya: daftar { elemen, peran, tunggu } yang ditekan berurutan
-local function pilihJurus(self: any, anggota: any, jarak: number, darah: number, kini: number): { any }?
+local function pilihJurus(self: any, anggota: any, jarak: number, darah: number, kini: number, gema: number): { any }?
 	local a = self.acak
 	local function bisa(...: string): boolean
 		for _, e in { ... } do
@@ -172,6 +172,25 @@ local function pilihJurus(self: any, anggota: any, jarak: number, darah: number,
 	local v = a:NextNumber()
 	local E = Data.ELEMEN
 	local e1, e2, e3 = E[a:NextInteger(1, #E)], E[a:NextInteger(1, #E)], E[a:NextInteger(1, #E)]
+	-- Gemanya cukup: kadang disimpan, kadang dilepas jadi mantra Bintang atau campuran empat elemen
+	if gema >= Data.ATURAN.GEMA.perlu.bintang and a:NextNumber() < 0.45 then
+		if a:NextNumber() < 0.6 then
+			if bisa(e1) and jarak < 70 then
+				return { { e1, Data.BINTANG, 0 } }
+			end
+		else
+			local lewat = a:NextInteger(1, #E)
+			local urut = {}
+			for i, e in E do
+				if i ~= lewat and bisa(e) then
+					table.insert(urut, { e, "serang", if #urut == 0 then 0 else 0.55 })
+				end
+			end
+			if #urut == 4 and jarak > 16 then
+				return urut
+			end
+		end
+	end
 	if e1 ~= e2 and bisa(e1, e2) then
 		if v < 0.28 and jarak > 14 and jarak < 66 and Resep.ARENA[e1 .. "+" .. e2] then
 			-- pasang sesuatu yang berdiri, lalu hantam dengan elemen lain
@@ -297,7 +316,7 @@ function Bot.langkah(self: any, ruang: any, kini: number)
 		end
 	elseif kini >= self.jurus then
 		self.meleset = self.acak:NextUnitVector() * self.acak:NextNumber(MELESET[1], MELESET[2]) * (if diri.status.Kabur and diri.status.Kabur.sampai > kini then KABUR else 1) * Vector3.new(1, 0.2, 1)
-		local r: any = pilihJurus(self, anggota, jarak, diri.darah, kini)
+		local r: any = pilihJurus(self, anggota, jarak, diri.darah, kini, ruang.dunia.gema[self.id] or 0)
 		if r then
 			r.kapan = kini
 			self.rencana = r

@@ -59,13 +59,13 @@ Gambar["api:gerbang"] = function(kit, e, umur, m, t)
 	local d = muka(kit, e)
 	local jalan = langkah(e, p)
 	local k = e.ketukan[1]
-	local v = if k then math.clamp((kit.kini - k.t) / 0.5, 0, 1) else 0
+	local v = if k then math.clamp((kit.kini - k.t) / 0.7, 0, 1) else 0
 	local lahir = rampas(umur / 0.35)
 	local fase = jalan * 0.62
 	-- menderap: punggung naik turun, dan saat menggigit badannya terangkat ke depan
-	local loncat = math.abs(sin(fase)) * 0.55 + (if k then 1.5 * sin(pi * math.min(1, v * 1.4)) else 0)
-	local angguk = 0.10 * cos(fase * 2) + (if k then 0.35 * sin(pi * v) else 0)
-	local S = 1.6 * (0.4 + 0.6 * lahir)
+	local loncat = math.abs(sin(fase)) * 0.55 + (if k then 1.9 * sin(pi * math.min(1, v * 1.25)) else 0)
+	local angguk = 0.10 * cos(fase * 2) + (if k then 0.55 * cos(pi * math.min(1, v * 1.25)) else 0)
+	local S = 2.15 * (0.4 + 0.6 * lahir)
 	local f = CFrame.lookAt(p, p + d)
 	local g = f * CF(0, (1.62 + loncat) * S, 0) * PUTAR(angguk, 0, 0.05 * sin(fase))
 	if e:sekali("lahir") then
@@ -86,19 +86,19 @@ Gambar["api:gerbang"] = function(kit, e, umur, m, t)
 		kit:utuh("bola", "putih", g * CF(sisi * 0.25 * S, 1.10 * S, -2.08 * S), V(0.09, 0.07, 0.11) * S)
 		kit:utuh("lidah", "api_inti", g * CF(sisi * 0.27 * S, 1.10 * S, -2.0 * S) * PUTAR(1.25, 0, sisi * 0.35), V(0.32, 0.36, 0.32) * S)
 	end
-	lidahKe(kit, (g * CF(0, 0.74 * S, -2.3 * S)).Position, d + V(0, 0.15, 0), 1.7 * S * (if k then 1.7 else 1), t, 3, "api_inti")
+	lidahKe(kit, (g * CF(0, 0.74 * S, -2.3 * S)).Position, d + V(0, 0.15, 0), 1.0 * S * (if k then 1.9 else 1), t, 3, "api_inti")
 	-- surai, punggung, dan ekor dari api yang tertiup ke belakang
 	local belakang = -d
 	for i = 1, 7 do
 		local u = i / 7
 		local q = (g * CF(0.16 * sin(i * 2.1), (1.42 - 0.95 * u) * S, (-1.75 + 2.75 * u) * S)).Position
-		lidahKe(kit, q, belakang * 1.3 + V(0.12 * sin(t * 9 + i), 0.42 + 0.12 * sin(t * 13 + i * 2), 0), (2.5 - 0.8 * u) * S * lahir, t, i, if i % 3 == 1 then "api_inti" else nil)
+		lidahKe(kit, q, belakang * 1.3 + V(0.12 * sin(t * 9 + i), 0.42 + 0.12 * sin(t * 13 + i * 2), 0), (1.75 - 0.6 * u) * S * lahir, t, i, if i % 3 == 1 then "api_inti" else nil)
 	end
 	for i = 1, 3 do
-		lidahKe(kit, (g * CF(0, 0.12 * S, (1.5 + 0.55 * i) * S)).Position, belakang + V(0.35 * sin(t * 7), 0.35, 0.35 * cos(t * 6)), (3.4 - 0.6 * i) * S, t, i + 10)
+		lidahKe(kit, (g * CF(0, 0.12 * S, (1.5 + 0.55 * i) * S)).Position, belakang + V(0.35 * sin(t * 7), 0.35, 0.35 * cos(t * 6)), (2.7 - 0.5 * i) * S, t, i + 10)
 	end
 	for sisi = -1, 1, 2 do
-		lidahKe(kit, (g * CF(sisi * 0.42 * S, 0.45 * S, -0.85 * S)).Position, belakang + (g.RightVector * sisi) * 0.35 + V(0, 0.2, 0), 1.7 * S, t, sisi + 20)
+		lidahKe(kit, (g * CF(sisi * 0.42 * S, 0.45 * S, -0.85 * S)).Position, belakang + (g.RightVector * sisi) * 0.35 + V(0, 0.2, 0), 1.15 * S, t, sisi + 20)
 	end
 	kit:sembur(e.id .. "bara", "bara", g * CF(0, 0.6, 1), V(2, 1.5, 4), 46, 1.1)
 	kit:sembur(e.id .. "asap", "asap", g * CF(0, 1.5, 3), V(1.4, 1, 1), 9, 0.8)
@@ -372,17 +372,21 @@ Gambar["tanah:gerbang"] = function(kit, e, umur, m, t)
 	kit:utuh("golem", "batu", g, V(S, S, S))
 	for sisi = -1, 1, 2 do
 		local ayun = if v < 1 then 2.7 * math.max(0, angkat) - 0.9 * math.min(0, angkat) * 1.6 else 0.42 * sin(fase + (if sisi > 0 then 0 else pi)) + 0.12
-		local bahu = g * CF(sisi * 1.62 * S, 0.45 * S, 0) * PUTAR(ayun, 0, sisi * (0.20 - 0.16 * math.abs(angkat)))
-		kit:utuh("lengan", "batu", bahu, V(S * 0.98, S * 0.92, S))
-		kit:utuh("gelang", "retak_tanah", bahu * CF(0, -1.28 * S, 0), V(0.52, 0.5, 0.50) * S, 0.9)
+		-- lengannya menggantung lebar, jauh dari badan, dan kepalannya besar: dari belakang pun terbaca sebagai raksasa
+		local bahu = g * CF(sisi * 1.98 * S, 0.62 * S, 0) * PUTAR(ayun, 0, sisi * (0.44 - 0.36 * math.abs(angkat)))
+		kit:utuh("lengan", "batu", bahu, V(S * 1.24, S * 1.04, S * 1.24))
+		kit:utuh("gelang", "emas", bahu * CF(0, -1.36 * S, 0), V(0.70, 0.8, 0.68) * S)
+		kit:utuh("bongkah", "batu_tua", g * CF(sisi * 1.86 * S, 0.94 * S, 0.04 * S) * PUTAR(0, sisi, sisi * 0.3), V(0.74, 0.52, 0.74) * S)
+		-- lumut di pundak dan punggung kepalan
+		kit:utuh("batu", "daun", g * CF(sisi * 1.86 * S, 1.34 * S, 0.06 * S) * PUTAR(0, sisi * 2, sisi * 0.3), V(0.66, 0.22, 0.64) * S)
 		-- kaki: lengan yang dipendekkan, kepalannya jadi telapak
 		local kaki = sin(fase + (if sisi > 0 then pi else 0))
-		kit:utuh("lengan", "batu_tua", f * CF(sisi * 0.72 * S, (2.55 + 0.25 * math.max(0, cos(fase + (if sisi > 0 then pi else 0)))) * S, 0.1) * PUTAR(0.38 * kaki, 0, 0), V(S * 0.95, S * 0.83, S * 0.95))
+		kit:utuh("lengan", "batu_tua", f * CF(sisi * 0.72 * S, (2.55 + 0.25 * math.max(0, cos(fase + (if sisi > 0 then pi else 0)))) * S, 0.1) * PUTAR(0.38 * kaki, 0, 0), V(S * 0.98, S * 0.83, S * 0.98))
 	end
 	-- mata, inti dada, dan retakan menyala
 	local nyala = 0.75 + 0.25 * sin(t * 3)
 	for sisi = -1, 1, 2 do
-		kit:utuh("bola", "emas", g * CF(sisi * 0.24 * S, 1.19 * S, -1.04 * S), V(0.15, 0.085, 0.08) * S)
+		kit:utuh("bola", "emas", g * CF(sisi * 0.24 * S, 1.56 * S, -1.12 * S), V(0.17, 0.10, 0.09) * S)
 	end
 	kit:utuh("permata", "emas", g * CF(0, 0.12 * S, -0.92 * S), V(0.7, 0.8, 0.36) * S)
 	kit:utuh("retak", "retak_tanah", g * CF(0, 0.05 * S, -0.82 * S) * PUTAR(pi / 2, 0, 0.5), V(0.95, 1.6, 0.9) * S, nyala)

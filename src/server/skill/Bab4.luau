@@ -365,7 +365,7 @@ local function buruan(self: any, e: any, kini: number)
 	local a = e.angka.buruan
 	local p = self:letak(e, kini)
 	if e.gigit then
-		if kini - e.gigit > 0.5 then
+		if kini - e.gigit > 0.7 then
 			self:ledakan(e, p, a.luka, { e.angka.status[1], { "Terpental", 0.3 } }, a.ledak, kini)
 			self:padam(e, kini, "pecah", p)
 		end

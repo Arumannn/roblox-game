@@ -659,6 +659,14 @@ local function temu(self: any, e: any, p: Vector3, kini: number): boolean
 		if q.angka.lemparBalik and e.bentuk == "bola" and not self:kawan(q.pemilik, e.pemilik) then
 			continue
 		end
+		-- kubah pelindung sendiri tidak terpakai oleh jurus yang dilepas dari dalamnya; dari luar tetap jadi combo
+		if q.bentuk == "kubah" and q.angka.jarak == 0 and self:kawan(q.pemilik, e.pemilik) and (e.asal.X - q.asal.X) ^ 2 + (e.asal.Z - q.asal.Z) ^ 2 < q.angka.r ^ 2 then
+			continue
+		end
+		-- jurus ke segala arah tidak ikut memungut api unggun arena yang kebetulan ada di kejauhan
+		if e.angka.keliling and q.abadi then
+			continue
+		end
 		-- racikan yang menembus tembok melewati tembok lawan begitu saja
 		if e.angka.tembus and #e.hasil.elemen > 1 and e.bentuk == "bola" and q.bentuk == "tembok" and not self:kawan(q.pemilik, e.pemilik) then
 			continue

@@ -86,7 +86,7 @@ function Hitung.daftar(akar)
 			end
 		end
 	end
-	for _, tabel in { Resep.DUA, Resep.TIGA } do
+	for _, tabel in { Resep.DUA, Resep.TIGA, Resep.BESAR } do
 		urut = {}
 		for kunci in tabel do
 			table.insert(urut, kunci)
@@ -97,7 +97,7 @@ function Hitung.daftar(akar)
 				local h = Racik.tangan(cara, string.split(kunci, "+"))
 				if h then
 					table.insert(daftar, h)
-					if tabel == Resep.TIGA then
+					if tabel ~= Resep.DUA then
 						break -- caranya hanya mengubah angka, bukan gambarnya
 					end
 				end

@@ -97,7 +97,7 @@ do
 	end
 	table.insert(badan, "\n## Racikan tiga elemen atau lebih\n\nJurusnya sama untuk semua simbol; simbol terakhir menambah satu sifat.\n\n| Elemen | Jurus | Sifat yang bisa dipilih |\n| --- | --- | --- |")
 	local besar = {}
-	for _, t in { Resep.TIGA, Resep.EMPAT or {}, Resep.LIMA or {} } do
+	for _, t in { Resep.TIGA, Resep.BESAR } do
 		for k in t do
 			table.insert(besar, k)
 		end

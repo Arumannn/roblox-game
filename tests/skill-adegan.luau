@@ -397,4 +397,78 @@ for _, q in {
 	end
 	table.insert(daftar, a)
 end
+
+-- ---------- Bab 5: segel, kubah, tiga pusaran, cincin, sinar ke segala arah, Bintang, dan campuran 4 dan 5 elemen ----------
+-- kamera pemain HP: di belakang badan, mengikuti, dan mendongak sedikit supaya jurus tinggi kelihatan
+local PUNGGUNG = kamera({ 0, 9.5, 48 }, { 0, 7.5, 6 }, 70)
+local JAUH = kamera({ 7, 13, 58 }, { -1, 9, 4 }, 70)
+local penuhGema = { 0, function(P)
+	P.dunia.gema[1] = 100
+end }
+local function mendekat(x, z)
+	-- boneka utama berdiri di sana
+	return { 0, function(P)
+		for id, q in { [-101] = { 0, 0 }, [-102] = { -5, -2 }, [-103] = { 5, -2 } } do
+			local s, b, p = P.dunia:cari(id), P.boneka.daftar[id], G(P, x + q[1], z + q[2])
+			s.x, s.z, s.rx, s.rz = p.X, p.Z, p.X, p.Z
+			b.x, b.z, b.tx, b.tz = p.X, p.Z, p.X, p.Z
+		end
+	end }
+end
+for _, q in {
+	{ "api:salib", 4.0, 0, 8, LEBAR, { serang(1.2, 1, "api", 0, 8, 1, "area") } }, { "angin:salib", 3.6, 0, 10, kamera({ 5, 9, 46 }, { 0, 5, 14 }, 60) }, { "es:salib", 4.2, 0, 12, LEBAR, { mendekat(0, -12), musuh(0, -2), jalan(1.3, 0, 11.5, 13, 2) } },
+	{ "petir:salib", 3.6, 0, 8, kamera({ 6, 9, 45 }, { 0, 5, 12 }, 60) }, { "tanah:salib", 3.4, 0, 24, kamera({ 10, 10, 54 }, { 0, 3, 27 }, 58) },
+	{ "api:segienam", 3.8, 0, 7, kamera({ 9, 9, 56 }, { 0, 4.5, 28 }, 60), { mendekat(0, 22), serang(1.6, 1, "es", 0, 0) } }, { "angin:segienam", 4.0, 0, 7, kamera({ 11, 11, 61 }, { 0, 4, 28 }, 60), { musuh(1, -2), serang(1.3, 2, "es", 0, 32), serang(2.4, 2, "tanah", 0, 32) } },
+	{ "es:segienam", 3.8, 0, 7, kamera({ 11, 11, 61 }, { 0, 4, 28 }, 60), { musuh(1, -2), serang(1.4, 2, "es", 0, 32) } }, { "petir:segienam", 3.6, 0, 7, kamera({ 11, 11, 61 }, { 0, 4, 28 }, 60), { mendekat(0, 24) } },
+	{ "tanah:segienam", 3.8, 0, 7, kamera({ 11, 11, 59 }, { 0, 4, 28 }, 60), { musuh(1, -2), serang(1.4, 2, "tanah", 0, 32) } },
+	{ "api:pusar3", 4.4, 0, 8, LEBAR }, { "angin:pusar3", 4.6, 0, 4, JAUH }, { "es:pusar3", 4.0, 0, 6, kamera({ 3, 13, 48 }, { 0, 2, 10 }, 58) }, { "petir:pusar3", 4.0, 0, 6, LEBAR }, { "tanah:pusar3", 4.4, 0, 6, kamera({ 3, 13, 48 }, { 0, 1, 10 }, 58) },
+	{ "api:cincin", 3.8, 0, 7, SAMPING }, { "angin:cincin", 3.6, 0, 7, SAMPING, { musuh(1, 2), serang(1.0, 2, "es", 0, 32), serang(2.0, 2, "api", 0, 32) } }, { "es:cincin", 3.6, 0, 7, SAMPING, { serang(2.0, 1, "es", 0, 7, nil, "cincin") } },
+	{ "petir:cincin", 3.6, 0, 7, SAMPING, { musuh(1, 2), serang(1.2, 2, "tanah", 0, 32) } }, { "tanah:cincin", 3.4, 0, 7, SAMPING, { mendekat(0, 27) } },
+	{ "api:sinar8", 2.0, 0, 7, kamera({ 6, 14, 62 }, { 0, 2, 24 }, 62), { mendekat(0, 20) } }, { "angin:sinar8", 2.0, 0, 7, kamera({ 6, 14, 62 }, { 0, 2, 24 }, 62), { mendekat(0, 20) } }, { "es:sinar8", 2.9, 0, 7, kamera({ 6, 17, 62 }, { 0, 1, 20 }, 62), { mendekat(0, 14) } },
+	{ "petir:sinar8", 2.0, 0, 7, kamera({ 6, 16, 62 }, { 0, 2, 20 }, 62), { mendekat(0, 12) } }, { "tanah:sinar8", 3.0, 0, 7, kamera({ 6, 16, 60 }, { 0, 1, 24 }, 60), { mendekat(0, 20) } },
+	{ "api:bintang", 6.6, 0, -10, PUNGGUNG, { penuhGema, mendekat(-6, -6), bidik(1.5, 1, -30, 6), bidik(2.3, 1, -8, -22), bidik(3.0, 1, 30, -4), bidik(3.7, 1, 12, 20), bidik(4.4, 1, -14, 14) } },
+	{ "angin:bintang", 7.4, 0, -14, kamera({ 6, 9, 60 }, { -2, 19, -8 }, 74), { penuhGema, bidik(2.6, 1, 22, -4), bidik(4.4, 1, 0, 2) } },
+	{ "es:bintang", 6.4, 0, 7, kamera({ 4, 13, 58 }, { 0, 13, 6 }, 72), { penuhGema } },
+	{ "petir:bintang", 7.0, 0, -4, kamera({ 3, 7, 57 }, { 0, 15.5, 4 }, 74), { penuhGema } },
+	{ "tanah:bintang", 4.6, 0, 0, kamera({ 5, 15, 54 }, { -1, 0, 6 }, 66), { penuhGema } },
+} do
+	local e, peran = string.match(q[1], "(%a+):(%w+)")
+	local a = baru("k6-" .. e .. "-" .. peran, `{Data.NAMA_ELEMEN[e]}: {NAMA_SIMBOL[peran] or "Bintang"}`, q[2], e, peran, q[3], q[4], q[5])
+	for _, x in q[6] or {} do
+		for _, y in if type(x[1]) == "table" then x else { x } do
+			table.insert(a.aksi, if y[1] == 0 then 2 else #a.aksi + 1, y)
+		end
+	end
+	if peran == "bintang" and e == "petir" then
+		malamnya(a)
+	end
+	table.insert(daftar, a)
+end
+for _, q in {
+	{ "bulan", { "angin", "api", "es", "tanah" }, 8.6, 0, 0, JAUH }, { "meteor", { "angin", "api", "petir", "tanah" }, 10.2, 0, -2, kamera({ 4, 10, 60 }, { 0, 17, 0 }, 76), { bidik(6, 1, -14, -4), bidik(7.5, 1, 12, 2) } },
+	{ "tombak", { "angin", "api", "es", "petir" }, 9.0, 0, -6, kamera({ 4, 10, 58 }, { 0, 15, 0 }, 74), { bidik(4.6, 1, -14, 4), bidik(6, 1, 14, 0), bidik(7.4, 1, 0, 6) } },
+	{ "pedang", { "angin", "es", "petir", "tanah" }, 8.6, 0, -2, kamera({ 5, 12, 60 }, { 0, 14, 0 }, 74) }, { "raksasa", { "api", "es", "petir", "tanah" }, 10.4, 0, 14, kamera({ 11, 16, 66 }, { 0, 7, 26 }, 66), { jalan(7.6, 2, 22, 11) } },
+	{ "bintang", { "api", "angin", "es", "petir", "tanah" }, 13.4, 0, 0, kamera({ 4, 10, 62 }, { 0, 20, 0 }, 78), {} },
+} do
+	local aksi = { { 0, kumpulkan }, penuhGema }
+	local nama = {}
+	for i, el in q[2] do
+		table.insert(aksi, tekan(0.2 + (i - 1) * 0.55, 1, el, "serang", q[4], q[5]))
+		table.insert(nama, Data.NAMA_ELEMEN[el])
+	end
+	for _, x in q[7] or {} do
+		table.insert(aksi, x)
+	end
+	local a = { id = "k6-besar-" .. q[1], judul = table.concat(nama, ", "), lama = q[3], pemain = { { 1, 0, 32, 0 } }, aksi = aksi, kamera = q[6] }
+	table.insert(daftar, if q[1] == "bintang" or q[1] == "meteor" then malamnya(a) else a)
+end
+-- yang siluetnya diperjelas: serigala berlari jauh dulu, golem dilihat dari kamera pemain
+do
+	local a = baru("k6-ulang-serigala", "Api: gerbang", 4.6, "api", "gerbang", 26, 2, kamera({ 3, 8, 45 }, { 8, 2.5, 14 }, 64))
+	table.insert(a.aksi, 2, mendekat(26, 2))
+	table.insert(daftar, a)
+	a = baru("k6-ulang-golem", "Tanah: gerbang", 6.2, "tanah", "gerbang", 0, 6, kamera({ 4, 9.5, 47 }, { 0, 6, 12 }, 60))
+	table.insert(a.aksi, 2, mendekat(0, 2))
+	table.insert(daftar, a)
+end
 return daftar
