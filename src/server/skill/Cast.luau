@@ -22,13 +22,24 @@ function Cast.baru(): any
 	return setmetatable({ siap = {} :: { [string]: number }, racik = nil }, Cast)
 end
 
--- Hasil: "mulai", "tambah", "cepat", "sambung" (yang lama keluar dulu, yang ini menyusul), atau nil dengan alasan ditolak.
+-- Hasil: "mulai", "tambah", "tumpuk" (simbolnya ditambah goresan), "cepat", "sambung" (yang lama keluar dulu, yang ini menyusul), atau nil dengan alasan ditolak.
 function Cast.tekan(self: any, elemen: string, peran: string, kini: number): (string?, string?)
 	local kunci = Data.kunci(elemen, peran)
 	if not Data.SKILL[kunci] then
 		return nil, "tidak ada"
 	end
 	local r = self.racik
+	if r and r.elemen[#r.elemen] == elemen and not r.cepat and Data.INDUK[peran] and r.skill[#r.skill] == Data.kunci(elemen, Data.INDUK[peran]) then
+		-- satu goresan lagi di atas simbol induknya: skillnya berganti jadi yang bertumpuk
+		local coba = table.clone(r.skill)
+		coba[#coba] = kunci
+		if not Racik.campur(coba) then
+			return nil, "tidak ada resep"
+		end
+		r.skill, r.tumpuk = coba, nil
+		r.keluar = math.max(r.mulai + A.CAST_MIN[#r.elemen], kini + (if berdiri(kunci) then A.SEGERA else A.JENDELA))
+		return "tumpuk"
+	end
 	if r and table.find(r.elemen, elemen) then
 		-- mengetuk lagi elemen terakhir: keluar sekarang tanpa menunggu
 		if r.elemen[#r.elemen] == elemen and not r.cepat then
@@ -62,6 +73,17 @@ function Cast.tekan(self: any, elemen: string, peran: string, kini: number): (st
 	r.cepat = false
 	r.keluar = math.max(kini + (if berdiri(kunci) then A.SEGERA else A.JENDELA), r.mulai + A.CAST_MIN[#r.elemen])
 	return "tambah"
+end
+
+-- Goresan kedua sedang digambar di atas simbol yang sama: ditahan sekali saja sampai goresannya selesai
+function Cast.tahanTumpuk(self: any, kini: number): boolean
+	local r = self.racik
+	if not r or r.cepat or r.tumpuk then
+		return false
+	end
+	r.tumpuk = true
+	r.keluar = math.max(r.keluar, kini + A.GAMBAR)
+	return true
 end
 
 -- Pemain memilih elemen berikutnya dan mulai menggambar: racikannya ditahan sebentar, paling banyak sekali per elemen.

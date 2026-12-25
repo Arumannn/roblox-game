@@ -4,12 +4,37 @@ local Lintas = {}
 
 -- medan: hasil Medan.baru, dipakai tinggi lantai dan batasnya
 
+-- Jalan terjang yang menuju satu titik: u = 0 sampai 1. "busur" memutar lewat samping, "lurus" langsung, "lontar" melambung.
+function Lintas.jalan(angka: any, asal: Vector3, ke: Vector3, u: number): Vector3
+	u = math.clamp(u, 0, 1)
+	local d = ke - asal
+	local p = asal + d * u
+	if angka.gaya == "busur" then
+		local datar = Vector3.new(-d.Z, 0, d.X)
+		if datar.Magnitude > 0.1 then
+			p += datar.Unit * (math.sin(math.pi * u) * math.min(9, 4 + datar.Magnitude * 0.12))
+		end
+	elseif angka.gaya == "lontar" then
+		p += Vector3.new(0, 4 * angka.lambung * u * (1 - u), 0)
+	end
+	return p
+end
+
+-- Titik jerat ke-i dari jurus yang punya beberapa titik
+function Lintas.jerat(j: any, i: number): Vector3
+	if j.sebar == 0 then
+		return Vector3.zero
+	end
+	local a = (i - 1) / j.banyak * 6.2832 + 0.5
+	return Vector3.new(math.cos(a), 0, math.sin(a)) * j.sebar
+end
+
 local TANAH = { slash = true, tornado = true, gelombang = true, awan = true }
 
 -- Kedua: apakah jurusnya sudah sampai di batas arena.
 function Lintas.letak(bentuk: string, angka: any, asal: Vector3, arah: Vector3, umur: number, medan: any): (Vector3, boolean)
 	local laju = angka.laju
-	if laju == 0 or bentuk == "terjang" or bentuk == "badan" then
+	if laju == 0 or bentuk == "terjang" or bentuk == "badan" or bentuk == "jalur" or bentuk == "tugu" then
 		return asal, false
 	end
 	local jauh = laju * math.max(0, umur)
@@ -104,6 +129,10 @@ function Lintas.ruas(bentuk: string, angka: any, p: Vector3, arah: Vector3): Rua
 	if bentuk == "kipas" then
 		-- mukanya sedang di p; benda berdiri terkena kalau ada di sekitar muka itu
 		return { p.X, p.Z, p.X, p.Z, angka.jarak * 0.24 }
+	end
+	if angka.persegi then
+		local d = Vector3.new(arah.X, 0, arah.Z).Unit * angka.persegi[1]
+		return { p.X, p.Z, p.X + d.X, p.Z + d.Z, angka.persegi[2] }
 	end
 	if bentuk == "slash" or bentuk == "tembok" or bentuk == "gelombang" then
 		local k = Lintas.kanan(arah) * (angka.lebar / 2)

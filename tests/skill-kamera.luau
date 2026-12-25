@@ -68,6 +68,9 @@ local function nomor(peta, daftar, n)
 end
 
 local function badan(P, q)
+	if q.hilang and P.tampil < q.hilang then
+		q = setmetatable({ cf = q.cf + V(0, 500, 0) }, { __index = q }) -- badannya sedang tidak terlihat
+	end
 	local dasar = jalan(q, P.t)
 	local s, bobot = P:pose(q)
 	local sasaran = P.dunia:cari(q.id)

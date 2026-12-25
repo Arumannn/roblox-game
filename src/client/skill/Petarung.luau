@@ -27,13 +27,16 @@ function Petarung.kabar(self: any, k: any, kini: number)
 	end
 	if k.j == "kena" then
 		b.darah = k.h
-		Status.beri(b, k.st, kini)
+		Status.beri(b, k.st, kini, k.d)
 	elseif k.j == "jatuh" then
-		b.jatuh, b.status = kini, {}
+		b.jatuh, b.status, b.tanda = kini, {}, nil
 	elseif k.j == "bangun" then
-		b.jatuh, b.darah, b.status = nil, b.maks, {}
+		b.jatuh, b.darah, b.status, b.tanda = nil, b.maks, {}, nil
 	elseif k.j == "pulih" then
 		b.darah = k.h
+		b.pulih = if k.n then kini else b.pulih
+	elseif k.j == "tanda" then
+		Status.tandai(b, k)
 	elseif k.j == "pergi" then
 		self.daftar[k.s] = nil
 	end

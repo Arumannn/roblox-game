@@ -6,7 +6,7 @@ local PUTAR = CFrame.Angles
 
 local Status = {}
 -- lama tampilnya di HP, sama dengan aturan server
-Status.LAMA = { Terbakar = 3, Lambat = 1.5, Beku = 1.2, Licin = 1, Retak = 4, Tertarik = 0.5, Terangkat = 0.8, Kabur = 1.5, Basah = 4, Gesit = 3, Perisai = 6, Tersetrum = 0.7, Terikat = 2.2 } :: { [string]: number }
+Status.LAMA = { Terbakar = 3, Lambat = 1.5, Beku = 1.2, Licin = 1, Retak = 4, Tertarik = 0.5, Terangkat = 0.8, Kabur = 1.5, Basah = 4, Gesit = 3, Perisai = 6, Tersetrum = 0.7, Terikat = 2.2, Berat = 4, Diam = 1.5 } :: { [string]: number }
 
 function Status.punya(b: any, nama: string, kini: number): boolean
 	local s = b.status[nama]
@@ -14,11 +14,67 @@ function Status.punya(b: any, nama: string, kini: number): boolean
 end
 local punya = Status.punya
 
--- daftar = nama status dari server
-function Status.beri(b: any, daftar: { string }, kini: number)
+-- daftar = nama status dari server, lama = detiknya kalau lain dari biasanya
+function Status.beri(b: any, daftar: { string }, kini: number, lama: number?)
 	for _, nama in daftar do
 		if Status.LAMA[nama] then
-			b.status[nama] = math.max(b.status[nama] or 0, kini + Status.LAMA[nama])
+			b.status[nama] = math.max(b.status[nama] or 0, kini + (lama or Status.LAMA[nama]))
+			if nama == "Terikat" and lama then
+				b.status.Rantai = b.status.Terikat -- terikat ke tangan pemiliknya: rantainya digambar jurusnya
+			end
+		end
+	end
+end
+
+-- Tanda yang menempel di badan lawan: cap, bisik, kunci, petir, beban
+function Status.tandai(b: any, k: any)
+	b.tanda = b.tanda or {}
+	b.tanda[k.n] = if k.u > 0 then { sampai = k.u, oleh = k.p } else nil
+end
+function Status.tanda(b: any, nama: string, kini: number): any?
+	local t = b.tanda and b.tanda[nama]
+	return if t and t.sampai > kini then t else nil
+end
+
+-- Tanda bidikan yang masih menempel. pusat = tengah badan
+function Status.gambarTanda(kit: any, b: any, tegak: CFrame, s: number, kini: number)
+	local id = tostring(b.id)
+	local function sisa(nama: string): number?
+		local t = b.tanda and b.tanda[nama]
+		return if t and t.sampai > kini then t.sampai - kini else nil
+	end
+	if sisa("cap") then
+		-- cap menyala di dada dan punggung, berdenyut makin cepat menjelang habis
+		local d = 1 + 0.12 * math.sin(kini * (9 + 14 / math.max(0.6, sisa("cap") :: number)))
+		for sisi = -1, 1, 2 do
+			local f = tegak * CFrame.new(0, 3.1 * s, sisi * 1.0 * s) * PUTAR(1.571, 0, 0)
+			kit:utuh("alas", "lingkar_api", f * PUTAR(0, kini * 2, 0), V(1.35, 4, 1.35) * s * d)
+			kit:utuh("lidah", "api_inti", tegak * CFrame.new(0, 2.55 * s, sisi * 1.1 * s), V(0.42, 0.5, 0.3) * s * d)
+		end
+		kit:sembur("tanda" .. id .. "cap", "bara", tegak * CFrame.new(0, 3 * s, 0), V(1.6, 1, 1.6) * s, 9, 0.7)
+	end
+	if sisa("bisik") then
+		-- benang angin yang melilit ke telinga
+		kit:utuh("heliks", "angin_tebas", tegak * CFrame.new(0.2 * s, 4.1 * s, 0) * PUTAR(0, -kini * 6, 0.5), V(0.75, 0.42, 0.75) * s, 0.9)
+		kit:utuh("piring", "angin_piring", tegak * CFrame.new(0.95 * s, 4.9 * s, 0) * PUTAR(0, 0, 1.571) * PUTAR(0, kini * 9, 0), V(0.7, 0.7, 0.7) * s)
+		kit:sembur("tanda" .. id .. "bisik", "gores", tegak * CFrame.new(0, 5 * s, 0), V(1.4, 0.6, 1.4) * s, 7, 0.5)
+	end
+	if sisa("kunci") then
+		-- gembok es di depan kedua tangan
+		local f = tegak * CFrame.new(0, (2.6 + 0.08 * math.sin(kini * 3)) * s, -1.55 * s) * PUTAR(0, 0.12 * math.sin(kini * 2), 0)
+		kit:utuh("gelang", "es_terang", f * CFrame.new(0, 0.5 * s, 0) * PUTAR(1.571, 0, 0), V(0.42, 0.55, 0.5) * s)
+		kit:utuh("bongkah", "es", f, V(0.62, 0.52, 0.30) * s)
+		kit:utuh("alas", "lingkar_es", f * CFrame.new(0, 0, -0.34 * s) * PUTAR(1.571, 0, 0) * PUTAR(0, kini * 1.4, 0), V(0.42, 2, 0.42) * s)
+		kit:sembur("tanda" .. id .. "kunci", "kabut", f, V(1, 0.4, 0.4) * s, 4, 0.22)
+	end
+	if sisa("petir") then
+		-- bola kecil yang berderak di atas kepala
+		local p = tegak * CFrame.new(0, (6.7 + 0.15 * math.sin(kini * 4)) * s, 0)
+		kit:utuh("bola", "arus", p * PUTAR(kini * 3, kini * 5, 0), V(0.5, 0.5, 0.5) * s)
+		kit:utuh("rok", "petir_pusar", p * PUTAR(0.4, kini * 10, 0) * CFrame.new(0, -0.2 * s, 0), V(1.0, 0.9, 1.0) * s)
+		for i = 1, 2 do
+			local a = Hiasan.acak(math.floor(kini * 14) + i * 3) * 6.28
+			Hiasan.sambung(kit, p.Position, (p * CFrame.new(math.cos(a) * 1.1 * s, -0.9 * s, math.sin(a) * 1.1 * s)).Position, 0.18, kini, i)
 		end
 	end
 end
@@ -94,7 +150,7 @@ function Status.gambar(kit: any, b: any, tegak: CFrame, dasar: Vector3, s: numbe
 		end
 		kit:sembur("status" .. id .. "setrum", "sengat", tegak * CFrame.new(0, 2.6 * s, 0), V(2, 4, 2) * s, 22, 0.62 * s)
 	end
-	if punya(b, "Terikat", kini) then
+	if punya(b, "Terikat", kini) and not punya(b, "Rantai", kini) then
 		-- tali kilat dari kaki ke empat titik di tanah
 		for i = 1, 4 do
 			local a = i * 1.571 + acak
@@ -102,6 +158,19 @@ function Status.gambar(kit: any, b: any, tegak: CFrame, dasar: Vector3, s: numbe
 			Hiasan.sambung(kit, V(q.X, kit.tinggi(q.X, q.Z) + 0.1, q.Z), tegak.Position + V(0, 1.6 * s, 0), 0.25, kini, i)
 		end
 		Hiasan.alas(kit, "lingkar_petir", dasar, 3.6 * s, kini * 2, 0.9, 0.2)
+	end
+	if punya(b, "Berat", kini) then
+		-- gelang batu di kedua kaki, tertahan garis ke tanah
+		for sisi = -1, 1, 2 do
+			local q = tegak * CFrame.new(sisi * 0.55 * s, 0.55 * s, 0)
+			kit:utuh("gelang", "batu_tua", q * PUTAR(0.12 * sisi, kini * 1.5 * sisi, 0.1), V(0.72, 1.5, 0.72) * s)
+			kit:utuh("batu", "batu", q * CFrame.new(sisi * 0.85 * s, -0.25 * s, 0.1) * PUTAR(b.id, sisi, 0), V(0.5, 0.45, 0.5) * s)
+		end
+		Hiasan.alas(kit, "rengkah", dasar, 2.6 * s, acak, 0.9, 0.2)
+		kit:sembur("status" .. id .. "berat", "kerikil", cf * CFrame.new(0, 0.2, 0), V(2, 0.2, 2) * s, 6, 0.6)
+	end
+	if b.tanda then
+		Status.gambarTanda(kit, b, tegak, s, kini)
 	end
 	if punya(b, "Licin", kini) then
 		Hiasan.alas(kit, "beku", dasar, 2 * s, acak, 0.9, 0.2)

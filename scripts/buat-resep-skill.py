@@ -10,7 +10,7 @@ from pathlib import Path
 d = json.loads(Path(sys.argv[1]).read_text())
 elemen = set(sys.argv[2:])
 q = json.dumps
-CARA = ("serang", "tahan", "area", "gerak")
+CARA = ("serang", "tahan", "area", "gerak", "bantu")
 WUJUD = ("sapuan", "ledakan", "terjang", "pusaran")
 senarai = lambda a: "{ " + ", ".join(q(x, ensure_ascii=False) for x in a) + " }" if a else "{}"
 peta = lambda a, urut: "{ " + ", ".join(f"{k} = {q(a[k], ensure_ascii=False)}" for k in urut if k in a) + " }"

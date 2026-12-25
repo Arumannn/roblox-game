@@ -24,6 +24,7 @@ local PANDANG = {
 	besar = { { 9, 12, 38 }, { 0, 10, 0 }, 66 },
 }
 local BESAR = { ["A.ledakan|api+petir"] = true, ["A.ledakan|petir+es"] = true, ["A.ledakan|tanah+api"] = true, ["A.ledakan|petir+api"] = true }
+local DIRI = { ["es:kotak"] = true, ["tanah:kotak"] = true, ["petir:mata"] = true, ["es:mata"] = true, ["api:mata"] = true }
 local JENIS = { slash = "jauh", bola = "jauh", rantai = "jauh", kipas = "jauh", gelombang = "jauh", tornado = "besar", awan = "besar", jatuh = "besar" }
 
 local perlu, mulai = {}, 0
@@ -44,6 +45,7 @@ for _, hasil in Hitung.daftar("..") do
 		b.x, b.z, b.tx, b.tz = p.X, p.Z, p.X, p.Z
 	end
 	local q = P.pemain[1]
+	local diri = DIRI[hasil.kode]
 	local gerak = hasil.bentuk == "terjang" or hasil.bentuk == "badan" or hasil.kode == "tanah:gerak"
 	local tuju = P.medan.dunia(0, if gerak then -30 else 3) + V(0, 3, 0)
 	q.tuju = tuju
@@ -63,9 +65,18 @@ for _, hasil in Hitung.daftar("..") do
 				P.dunia:lepas(hasil, 1, q.cf.Position, tuju, V(0, 0, -1), P.t)
 			end
 		end
+		if i == 15 and (hasil.kode == "api:mata" or hasil.kode == "petir:mata" or hasil.kode == "es:mata") then
+			P:ke(1, if hasil.kode == "api:mata" then 6 else 5, 4, if hasil.kode == "api:mata" then 20 else 7)
+		end
 		P:maju(1 / 30)
 		local kam
-		if gerak then
+		if diri then
+			local a, b = P.medan.dunia(13, 37) + V(0, 10, 0), P.medan.dunia(1, 17) + V(0, 2.5, 0)
+			kam = { { a.X, a.Y, a.Z }, { b.X, b.Y, b.Z }, 60 }
+		end
+		if diri then
+			-- sudah dipilih di atas
+		elseif gerak then
 			P.pandang = if P.pandang then P.pandang:Lerp(q.cf.Position, 0.3) else q.cf.Position
 			local a, b = P.pandang + V(9, 5.5, 13), P.pandang + V(0, 0.6, -4)
 			kam = { { a.X, a.Y, a.Z }, { b.X, b.Y, b.Z }, 60 }

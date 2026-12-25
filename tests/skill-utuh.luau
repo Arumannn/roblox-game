@@ -412,6 +412,29 @@ function U.sentuh(player, elemen, geser, tahan)
 	uis.InputEnded:api(input, false)
 end
 -- tombol kecil di kiri atas, dicari dari awal tulisannya
+-- arah geser menuju simbol ke-i dari bekal (2 sampai 6), sama dengan susunan di Kendali
+function U.geser(elemen, i)
+	local awal = { api = 184, angin = 188, es = 206, petir = 188, tanah = 200 }
+	local a = math.rad(awal[elemen] - (i - 2) * 30)
+	return roblox.Vector2.new(math.cos(a), -math.sin(a)) * 60
+end
+-- mengganti enam simbol lewat layar pilih simbol
+function U.bawa(player, daftar)
+	U.tombolKecil(player, "Pilih simbol")
+	local alas = player.PlayerGui.SkillBekal.Alas
+	for _, k in alas.Simbol:GetChildren() do
+		local n = k:FindFirstChild("Nomor")
+		if n and n.Visible then
+			k.Activated:api()
+		end
+	end
+	for _, peran in daftar do
+		alas.Simbol[peran].Activated:api()
+	end
+	alas.Pakai.Activated:api()
+	U.maju(0.2)
+end
+
 function U.tombolKecil(player, awal)
 	for _, x in player.PlayerGui.SkillPapan:GetDescendants() do
 		if x.ClassName == "TextButton" and string.sub(x.Text, 1, #awal) == awal then

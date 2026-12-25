@@ -306,6 +306,20 @@ function Gambar.runtuh(kit, s, u, t)
 	end
 end
 
+-- rantai yang masih menghubungkan dua badan sesudah jurusnya selesai
+function Gambar.rantai(kit, s, u, t)
+	local e = s.e
+	local b = e.badanKini and e.badanKini() or e.badan
+	local ke = e.sasaranKini and e.sasaranKini() or e.kenai.p
+	if b and u < 0.97 then
+		s.gambar(kit, "rantai" .. s.nomor, b.Position + V(0, 0.7, 0), ke, t, math.clamp((ke - b.Position).Magnitude / 15, 0, 1))
+	elseif not s.putus then
+		s.putus = true
+		kit:partikel("keping", ke, 10, ATAS, 1)
+		kit:bunyi("pecah", ke, 0.5)
+	end
+end
+
 function Sisa.baru(): any
 	return setmetatable({ isi = {} :: { any }, nomor = 0 }, { __index = Sisa })
 end

@@ -50,8 +50,9 @@ Gambar["petir:tahan"] = function(kit, e, umur, m, t)
 		local x = (i - (n + 1) / 2) / (n - 1) * a.lebar
 		local naik = kenyal((umur - 0.05 * math.abs(i - 3)) / 0.22) * hidup
 		local q = pijak(kit, (f * CF(x, 0, 0)).Position)
-		local h = a.tinggi * naik
-		kit:utuh("menara", "besi", CF(q) * PUTAR(0, i, 0), V(0.72, h / 6.4, 0.72))
+		local h = a.tinggi * 1.25 * naik
+		kit:utuh("menara", "besi", CF(q) * PUTAR(0, i, 0), V(1.15, h / 6.4, 1.15))
+		kit:utuh("bola", "arus", CF(q + V(0, h * 0.97, 0)) * PUTAR(t * 3 + i, t * 5, 0), V(1.05, 1.05, 1.05) * naik * (1 + 0.12 * sin(t * 21 + i * 2)))
 		if e:sekali("tancap" .. i) then
 			kit:partikel("debu", q + V(0, 0.4, 0), 2, ATAS, 0.5)
 			kit:partikel("percik_petir", q + V(0, 1, 0), 5, ATAS, 0.7)
@@ -64,10 +65,10 @@ Gambar["petir:tahan"] = function(kit, e, umur, m, t)
 			local a1, b1 = pucuk[i], pucuk[i + 1]
 			local tengah = (a1 + b1) / 2
 			local dasar = V(tengah.X, kit.tinggi(tengah.X, tengah.Z) + 0.3, tengah.Z)
-			kit:utuh("lembar", "arus", CF(dasar) * f.Rotation * PUTAR(rad(3 * sin(t * 7 + i)), if math.floor(t * 9 + i) % 2 == 0 then pi else 0, 0), V(a.lebar / (n - 1) / 2, a.tinggi * 0.86 * hidup, 1), 0.85)
-			sambung(kit, a1, b1, 0.42, t, i)
+			kit:utuh("lembar", "arus", CF(dasar) * f.Rotation * PUTAR(rad(3 * sin(t * 7 + i)), if math.floor(t * 9 + i) % 2 == 0 then pi else 0, 0), V(a.lebar / (n - 1) / 2, a.tinggi * 1.1 * hidup, 1), 0.95)
+			sambung(kit, a1, b1, 1.05, t, i)
 			local v = 0.18 + 0.5 * acak(i + math.floor(t * 8))
-			sambung(kit, a1 - V(0, a.tinggi * v, 0), b1 - V(0, a.tinggi * (0.66 - v), 0), 0.34, t, i + 9)
+			sambung(kit, a1 - V(0, a.tinggi * v, 0), b1 - V(0, a.tinggi * (0.76 - v), 0), 0.75, t, i + 9)
 		end
 	end
 	for i = 1, 3 do
@@ -217,13 +218,18 @@ Gambar["petir:silang"] = function(kit, e, umur, m, t)
 	local L = a.jarak
 	-- tiga goresan yang keluar beruntun, masing-masing menyala sebentar lalu tinggal garis kilatnya
 	for k = 1, 3 do
+		-- dari kamera pemain harus terbaca sekali lihat, jadi cakarnya tebal dan setinggi badan
 		local mulai = (k - 1) * 0.045
 		local w = rampas((umur - mulai) / 0.13)
 		local pudar = 1 - lunak((umur - mulai - 0.17) / 0.2)
 		if w > 0 and pudar > 0.03 then
-			local miring = f * CF(0, 1.4, 0) * PUTAR(0, 0, rad(-52)) * CF(0, (k - 2) * 3.1, 0)
-			local s = L * 0.44
-			kit:utuh("tebas", "petir_tebas", miring * PUTAR(0, rad(58 - 116 * w), 0) * CF(0, 0, -L * 0.36) * PUTAR(rad(10), 0, 0), V(s, 9, s * 1.1), pudar)
+			local miring = f * CF(0, 1.4, 0) * PUTAR(0, 0, rad(-52)) * CF(0, (k - 2) * 4.3, 0)
+			local s = L * 0.62
+			kit:utuh("tebas", "petir_tebas", miring * PUTAR(0, rad(58 - 116 * w), 0) * CF(0, 0, -L * 0.36) * PUTAR(rad(10), 0, 0), V(s, 13, s * 1.25), pudar)
+			kit:utuh("tebas", "petir_tebas", miring * PUTAR(0, rad(58 - 116 * w), 0) * CF(0, 0.1, -L * 0.40) * PUTAR(rad(10), 0, 0), V(s * 0.9, 9, s * 0.8), pudar)
+			-- kuku cahaya di ujung ayunannya
+			local kuku = miring * PUTAR(0, rad(62 - 124 * w), 0) * CF(0, 0, -L * 0.74)
+			kit:utuh("sabit", "retak_petir", kuku * PUTAR(0, rad(90), 0), V(2.6, 4, 3.4), pudar)
 			-- goresannya sendiri: busur kilat sepanjang ayunan
 			local titik = {}
 			for i = 0, 5 do
@@ -231,7 +237,7 @@ Gambar["petir:silang"] = function(kit, e, umur, m, t)
 				titik[i + 1] = (miring * CF(-sin(g) * L * 0.72, 0, -cos(g) * L * 0.72)).Position
 			end
 			for i = 2, 6 do
-				sambung(kit, titik[i - 1], titik[i], 0.62, t, k * 10 + i, pudar)
+				sambung(kit, titik[i - 1], titik[i], 1.35, t, k * 10 + i, pudar)
 			end
 			if e:sekali("gores" .. k) then
 				kit:partikel("percik_petir", titik[4], 12, e.arah, 1.1)
@@ -248,6 +254,16 @@ Gambar["petir:silang"] = function(kit, e, umur, m, t)
 		for i = -1, 1 do
 			local q = pijak(kit, (f * PUTAR(0, rad(-34 * i), 0) * CF(0, 0, -L * 0.66)).Position)
 			e.sisa:tambah("bekas", kit.kini, { p = q, r = 5.4, rupa = "sambar", umur = 1.8 })
+		end
+		-- tiga garis kilatnya tertinggal sekejap di udara
+		for k = 1, 3 do
+			local miring = f * CF(0, 1.4, 0) * PUTAR(0, 0, rad(-52)) * CF(0, (k - 2) * 4.3, 0)
+			local h = {}
+			for i = 0, 4 do
+				local g = rad(58 - 116 * i / 4)
+				h[i + 1] = (miring * CF(-sin(g) * L * 0.72, 0, -cos(g) * L * 0.72)).Position
+			end
+			e.sisa:tambah("kilat", kit.kini + 0.05 * k, { h = h, tebal = 0.95, umur = 0.5 })
 		end
 		kit:cahaya(e.asal + e.arah * L * 0.6, Hiasan.CORAK.petir.cahaya, 5, 40, 0.16)
 	end

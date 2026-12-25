@@ -16,10 +16,25 @@ local MELESET = { 1, 5 } -- stud
 local HINDAR = 0.55 -- peluang menyadari jurus yang datang
 local DEKAT, JAUH = 24, 58 -- jarak yang disukai
 local TERBANG = "angin:gerak" -- belum bisa dikendalikan bot
+local TERTIPU = 0.75 -- peluang mengira patung pengecoh sebagai lawannya
 local KABUR = 4 -- bidikan meleset sekian kali lipat saat pandangannya tertutup uap
 
+-- Enam simbol seperti pemain: tiga yang pasti berguna, sisanya diacak supaya tiap bot terasa lain
+local function pilihBekal(acak: any): { string }
+	local bawa, sisa = { "serang", "tahan", "area" }, {}
+	for _, peran in Data.PERAN do
+		if not table.find(bawa, peran) then
+			table.insert(sisa, peran)
+		end
+	end
+	while #bawa < Data.BEKAL do
+		table.insert(bawa, table.remove(sisa, acak:NextInteger(1, #sisa)) :: string)
+	end
+	return bawa
+end
+
 function Bot.baru(id: number, benih: number): any
-	return setmetatable({ id = id, acak = Random.new(benih), pikir = 0, jurus = 0, putar = 1, arah = Vector3.zero, lompat = false, lihat = {} :: { [number]: boolean }, rencana = nil :: any }, Bot)
+	return setmetatable({ id = id, acak = Random.new(benih), bawa = pilihBekal(Random.new(benih + 7)), pikir = 0, jurus = 0, putar = 1, arah = Vector3.zero, lompat = false, lihat = {} :: { [number]: boolean }, rencana = nil :: any }, Bot)
 end
 
 local function datar(v: Vector3): Vector3
@@ -39,6 +54,16 @@ function Bot.lawan(self: any, ruang: any): (any, Vector3?)
 			local d = (p - saya).Magnitude
 			if d < dekat then
 				pilih, letak, dekat = s, p, d
+			end
+		end
+	end
+	for _, e in if pilih then ruang.dunia.urut else {} do
+		if e.angka.umpan and e.pemilik == pilih.id then
+			if self.lihat[e.id] == nil then
+				self.lihat[e.id] = self.acak:NextNumber() < TERTIPU
+			end
+			if self.lihat[e.id] then
+				letak = e.asal + Vector3.new(0, 3, 0)
 			end
 		end
 	end
@@ -109,18 +134,22 @@ end
 
 -- Seberapa ingin memakai satu skill pada jarak ini. Dihitung dari angkanya, jadi skill baru langsung bisa dipakai bot.
 local function minat(s: any, jarak: number, darah: number): number
+	local luka = s.nilai or s.luka
 	local jangkau = s.jarak + (s.r or 0) * 0.5
+	local keluarga = Data.KELUARGA[s.peran]
 	if s.bentuk == "terjang" then
-		return if s.bebas then 0 elseif s.luka > 0 then (if jarak < s.jarak + 6 then 0.8 else 0) else (if jarak > 70 then 1.2 else 0.3)
-	elseif s.peran == "tahan" or s.bentuk == "badan" or s.bentuk == "kubah" then
+		return if s.bebas then 0 elseif luka > 0 then (if jarak < s.jarak + 6 then 0.8 else 0) else (if jarak > 70 then 1.2 else 0.3)
+	elseif s.panggil then
+		return if jarak < 34 then 1.6 else 0.2
+	elseif s.umpan or s.peti or (s.jarak < 35 and (keluarga == "tahan" or s.bentuk == "badan" or s.bentuk == "kubah")) then
 		return if darah < 45 then 1.3 else 0.3
-	elseif s.dorongNaik or s.luka == 0 then
+	elseif s.dorongNaik or (luka == 0 and not s.tanda and not s.hampa) then
 		return 0.25
 	elseif jarak > jangkau then
 		return 0
 	elseif s.bentuk == "kipas" then
 		return 3.5
-	elseif s.peran == "serang" then
+	elseif keluarga == "serang" then
 		return 3
 	end
 	return if s.jarak < 34 then 2.4 else 1.5
@@ -151,20 +180,20 @@ local function pilihJurus(self: any, anggota: any, jarak: number, darah: number,
 			end
 		elseif v < 0.52 then
 			-- campuran di tangan; simbol terakhir menentukan wujudnya
-			local peran = if jarak < 60 then ({ "serang", "serang", "area" })[a:NextInteger(1, 3)] else "serang"
+			local peran = if jarak < 60 then self.bawa[a:NextInteger(1, Data.BEKAL)] else "serang"
 			return { { e1, "serang", 0 }, { e2, peran, 0.7 } }
 		elseif v < 0.57 and e3 ~= e1 and e3 ~= e2 and bisa(e3) then
 			local urut = { e1, e2, e3 }
 			table.sort(urut)
 			if Resep.TIGA[table.concat(urut, "+")] then
-				return { { e1, "serang", 0 }, { e2, "serang", 0.6 }, { e3, "serang", 0.7 } }
+				return { { e1, "serang", 0 }, { e2, "serang", 0.6 }, { e3, self.bawa[a:NextInteger(1, Data.BEKAL)], 0.7 } }
 			end
 		end
 	end
 	local pilihan: { any } = {}
 	for _, elemen in E do
 		if bisa(elemen) then
-			for _, peran in Data.PERAN do
+			for _, peran in self.bawa do
 				local kunci = Data.kunci(elemen, peran)
 				if kunci ~= TERBANG then
 					table.insert(pilihan, { { elemen, peran, 0 }, minat(Data.SKILL[kunci], jarak, darah) })

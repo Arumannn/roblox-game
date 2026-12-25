@@ -167,7 +167,40 @@ local function sudut(naik)
 		return gores(p, R, k)
 	end
 end
-J.gambar.puncak, J.gambar.silang = sudut(1), sudut(-1)
+J.gambar.puncak, J.gambar.lembah = sudut(1), sudut(-1)
+function J.gambar.kotak(R, k)
+	local p = {}
+	for i, q in { { -0.72, -0.72 }, { 0.72, -0.72 }, { 0.72, 0.72 }, { -0.72, 0.72 } } do
+		p[i] = q
+	end
+	return gores(tutup(geserSudut(p, R, { geser = k.geser * 0.8 }), R, k), R, k)
+end
+function J.gambar.sabit(R, k)
+	local besar, p = math.rad(R(150, 215)), {}
+	local pusat = math.pi + (if R(0, 1) < 0.3 then math.pi else 0) + R(-0.35, 0.35)
+	for i = 0, 24 do
+		local a = pusat + besar * (i / 24 - 0.5)
+		p[i + 1] = { math.cos(a), math.sin(a) }
+	end
+	return gores(p, R, k)
+end
+function J.gambar.spiral(R, k)
+	local p, putar, arah, mulai = {}, R(10, 17), if R(0, 1) < 0.5 then 1 else -1, R(0, 6.28)
+	for i = 0, 60 do
+		local u = i / 60
+		p[i + 1] = { (0.06 + 0.94 * u) * math.cos(mulai + arah * u * putar), (0.06 + 0.94 * u) * math.sin(mulai + arah * u * putar) }
+	end
+	return gores(p, R, { besar = k.besar, gepeng = k.gepeng, miring = k.miring, putar = k.putar, bulat = k.bulat * 0.4, goyang = k.goyang, gemetar = k.gemetar, laju = k.laju, geser = k.geser, ekor = k.ekor * 0.5, celah = k.celah })
+end
+function J.gambar.delapan(R, k)
+	local p, tegak, mulai = {}, R(0, 1) < 0.4, R(0, 6.28)
+	for i = 0, 44 do
+		local a = mulai + i / 44 * 6.283 * (1 + R(-0.02, 0.02))
+		local x, y = math.cos(a), 0.55 * math.sin(2 * a)
+		p[i + 1] = if tegak then { y, x } else { x, y }
+	end
+	return gores(p, R, k)
+end
 function J.gambar.bintang(R, k)
 	return gores(tutup(geserSudut(sudutan(5, 2), R, { geser = k.geser * 0.6 }), R, k), R, k)
 end
@@ -178,22 +211,6 @@ function J.lain.coretan(R, k)
 	local p = {}
 	for i = 1, 7 do
 		p[i] = { R(-1, 1), R(-1, 1) }
-	end
-	return gores(p, R, k)
-end
-function J.lain.delapan(R, k)
-	local p = {}
-	for i = 0, 40 do
-		local a = i / 40 * 6.283
-		p[i + 1] = { 0.6 * math.sin(2 * a), math.cos(a) }
-	end
-	return gores(p, R, k)
-end
-function J.lain.spiral(R, k)
-	local p = {}
-	for i = 0, 60 do
-		local u = i / 60
-		p[i + 1] = { u * math.cos(u * 17), u * math.sin(u * 17) }
 	end
 	return gores(p, R, k)
 end

@@ -39,7 +39,7 @@ Efek.__index = Efek
 
 -- letakPemain(id) -> CFrame badan pemain itu, untuk jurus yang menempel di pemain
 function Efek.baru(kit: any, letakPemain: (number) -> CFrame?): any
-	return setmetatable({ kit = kit, letakPemain = letakPemain, jurus = {} :: { [number]: any }, lalu = {} :: { [number]: string }, urut = {} :: { any }, sisa = Sisa.baru(), seteru = nil :: any }, Efek)
+	return setmetatable({ kit = kit, letakPemain = letakPemain, jurus = {} :: { [number]: any }, lalu = {} :: { [number]: string }, urut = {} :: { any }, sisa = Sisa.baru(), seteru = nil :: any, letakSasaran = nil :: any }, Efek)
 end
 
 function Efek.letak(self: any, e: any, kini: number): Vector3
@@ -59,7 +59,18 @@ function Efek.lahir(self: any, k: any, kini: number): any?
 	local e = setmetatable({
 		id = k.id, hasil = hasil, bentuk = hasil.bentuk, angka = hasil.angka, elemen = hasil.elemen, pemilik = k.p,
 		asal = k.a, arah = k.d, mulai = k.t, tampil = kini, letak = k.a, catat = {}, sisa = self.sisa, ubah = nil :: any,
+		badanKini = function(): CFrame?
+			return self.letakPemain(k.p)
+		end,
+		ke = k.ke, badan = self.letakPemain(k.p), ketukan = {} :: { any },
 	}, Jurus) :: any
+	if k.n then
+		-- ukuran khusus untuk jurus yang ini saja, misalnya lama terbangnya
+		e.angka = table.clone(hasil.angka)
+		for nama, v in k.n do
+			e.angka[nama] = v
+		end
+	end
 	if k.dari then
 		-- simpan keadaan terakhir dua jurus yang bergabung, supaya hiasannya bisa pindah tempat
 		local lama = {}
@@ -253,6 +264,21 @@ function Efek.bara(self: any, k: any, kini: number)
 	self.kit:bunyi("kena", p, 0.5)
 end
 function Efek.cermin(self: any, k: any, kini: number)
+	if k.w == "tangkis" then
+		self.kit:partikel("kilat_petir", k.a, 1, V(0, 1, 0), 1.5)
+		self.kit:partikel("percik_petir", k.a, 18, V(0, 1, 0), 1.2)
+		self.kit:partikel("sengat", k.a, 8, V(0, 1, 0), 1.3)
+		self.sisa:tambah("cincin", kini, { p = k.a, r = 9, arah = V(0, 0, 1), rupa = "petir_pusar" })
+		self.kit:bunyi("petir", k.a, 1)
+		self.kit:getar(0.4, k.a)
+		self.kit:jeda(0.09, k.a)
+		return
+	elseif k.w == "serap" then
+		self.kit:partikel("kilat_petir", k.a, 1, V(0, 1, 0), 0.8)
+		self.kit:partikel("kerikil", k.a, 8, V(0, 1, 0), 0.8)
+		self.kit:bunyi("tanah", k.a, 0.6)
+		return
+	end
 	self.kit:partikel("kerlip", k.a, 10, V(0, 1, 0), 1)
 	self.sisa:tambah("cincin", kini, { p = k.a, r = 5, arah = V(0, 0, 1), rupa = "es_pusar" })
 	if k.w == "prisma" then
@@ -274,6 +300,41 @@ function Efek.sambar(self: any, k: any, kini: number)
 	self.kit:cahaya(b, Hiasan.CORAK.petir.cahaya, 4, 34, 0.14)
 	self.kit:bunyi("petir", b, if k.w then 0.45 else 0.9)
 	self.kit:getar(if k.w then 0.08 else 0.22, b)
+end
+
+-- Hembusan menggeser benda berdiri: gambarnya menyusul dalam sekejap
+function Efek.geser(self: any, k: any, kini: number)
+	local e = self.jurus[k.id]
+	if e then
+		e.geserDari, e.geserMulai, e.asal = e.letak, kini, k.a
+		self.kit:partikel("debu", k.a + V(0, 0.6, 0), 6, V(0, 1, 0), 0.9)
+	end
+end
+-- Peluru yang tersedot ke telapak
+function Efek.hirup(self: any, k: any, kini: number)
+	local e = self.jurus[k.id]
+	if e then
+		e.isi = k.n
+	end
+	self.kit:partikel("kilat_es", k.a, 1, V(0, 1, 0), 0.7)
+	self.kit:partikel("gores", k.a, 10, V(0, 1, 0), 1)
+	self.kit:bunyi("angin", k.a, 0.8)
+end
+-- Satu jerat terinjak. n = jerat yang mana
+function Efek.jerat(self: any, k: any, kini: number)
+	local e = self.jurus[k.id]
+	if e then
+		e.terinjak = e.terinjak or {}
+		e.terinjak[k.n] = { p = k.a, t = kini }
+	end
+end
+-- Satu pukulan, tembakan, atau hentakan dari jurus yang berulang
+function Efek.ketuk(self: any, k: any, kini: number)
+	local e = self.jurus[k.id]
+	if e then
+		table.insert(e.ketukan, { n = k.n, t = kini, a = k.a or e.letak, d = k.d or e.arah })
+		e.arah = k.d or e.arah
+	end
 end
 
 -- Titik yang akan meletus di bawah kaki lawan. k.t = kapan
@@ -338,9 +399,16 @@ function Efek.putus(self: any, p: Vector3, kini: number)
 	self.kit:bunyi("petir", p, 0.5)
 end
 
--- Kilat dan percikan di badan yang terkena. elemen = isi jurusnya
-function Efek.kena(self: any, id: number?, p: Vector3, luka: number)
+-- Kilat dan percikan di badan yang terkena. elemen = isi jurusnya, s = siapa yang kena
+function Efek.kena(self: any, id: number?, p: Vector3, luka: number, s: number?)
 	local e = id and self.jurus[id]
+	if e and not e.kenai then
+		-- kait dan rantai menempel ke yang pertama kena
+		e.kenai = { s = s, p = p, t = self.kit.kini }
+		e.sasaranKini = function(): Vector3?
+			return if self.letakSasaran and s then self.letakSasaran(s) else nil
+		end
+	end
 	local el = if e then e.elemen[#e.elemen] else (id and self.lalu[id]) or "api"
 	local c = Hiasan.CORAK[el]
 	local s = math.clamp(0.35 + luka / 22, 0.35, 1.1)
@@ -404,9 +472,21 @@ function Efek.gambar(self: any, kini: number)
 			end
 		else
 			e.letak = self:letak(e, kini)
+			e.badan = self.letakPemain(e.pemilik) or e.badan
+			if e.geserDari then
+				local u = (kini - e.geserMulai) / 0.3
+				if u < 1 then
+					e.letak = e.geserDari:Lerp(e.letak, Hiasan.lunak(u))
+				else
+					e.geserDari = nil
+				end
+			end
+			if e.kenai and self.letakSasaran and e.kenai.s then
+				e.kenai.p = self.letakSasaran(e.kenai.s) or e.kenai.p
+			end
 			if e.bentuk == "terjang" then
 				local cf = self.letakPemain(e.pemilik)
-				if cf then
+				if cf and not e.ke then
 					local d = cf.LookVector
 					e.arah = V(d.X, 0, d.Z)
 				end

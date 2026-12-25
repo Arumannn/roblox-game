@@ -131,12 +131,20 @@ function BotBadan.langkah(self: any, ruang: any, kini: number)
 		return x ~= nil and x.sampai > kini
 	end
 	if s.vx * s.vx + s.vz * s.vz > 1 then
-		self.laju:lontar(Vector3.new(s.vx, 0, s.vz), kini)
+		self.laju:lontar(Vector3.new(s.vx, 0, s.vz), kini, math.sqrt(s.vx * s.vx + s.vz * s.vz) / 26)
 		s.vx, s.vz = 0, 0
 	end
 	if s.lemparan and s.lemparan ~= self.lemparan then
 		self.lemparan = s.lemparan
 		self.laju:angkat(s.lompat)
+	end
+	local seret = s.seretKe
+	if seret and seret.nomor ~= self.seretan then
+		self.seretan = seret.nomor
+		self.laju:seret(Vector3.new(seret.x, p.Y, seret.z), seret.laju, kini)
+	end
+	if s.ikat then
+		self.laju:ikat(s.ikat, kini)
 	end
 	local tarik: Vector3? = nil
 	for _, e in dunia.urut do
@@ -152,7 +160,7 @@ function BotBadan.langkah(self: any, ruang: any, kini: number)
 	self.laju.boleh = not ruang.laga or ruang.laga.fase ~= "siap"
 	self.laju:menghadap(if a.cast.racik and a.tuju then a.tuju - p else nil)
 	self.laju:maju(self.akar, self.h, kini, {
-		medan = ruang.medan, beku = punya("Beku"), lambat = punya("Lambat"), licin = punya("Licin"), gesit = punya("Gesit"), jatuh = s.jatuh ~= nil, tarik = tarik,
+		medan = ruang.medan, beku = punya("Beku") or punya("Diam"), berat = punya("Berat"), terikat = punya("Terikat"), lambat = punya("Lambat"), licin = punya("Licin"), gesit = punya("Gesit"), jatuh = s.jatuh ~= nil, tarik = tarik,
 	})
 	animasikan(self)
 end

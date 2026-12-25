@@ -93,7 +93,7 @@ function Hitung.daftar(akar)
 		end
 		table.sort(urut)
 		for _, kunci in urut do
-			for _, cara in { "serang", "tahan", "area", "gerak" } do
+			for _, cara in { "serang", "tahan", "area", "gerak", "bantu" } do
 				local h = Racik.tangan(cara, string.split(kunci, "+"))
 				if h then
 					table.insert(daftar, h)

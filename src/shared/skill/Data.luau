@@ -1,6 +1,8 @@
 --!strict
 -- Angka dan sifat skill. Asalnya rancangan "Rancangan skill elemen dan combo"; semuanya titik awal, belum diseimbangkan.
 -- Jangkauan dan laju disetel untuk arena berjari-jari 80 stud: jarak mulai dua petarung 118 stud, jalan kaki 16 stud per detik.
+local Kitab = require(script.Parent.Kitab)
+local Simbol = require(script.Parent.Simbol)
 local Data = {}
 
 export type Skill = {
@@ -38,24 +40,39 @@ export type Skill = {
 	padat: any?, -- { { lebar, tinggi, tebal, mundur } }: bagian yang bisa dipijak dan menahan badan
 	kedip: boolean?, -- badan hilang selama melesat
 	cepat: any?, -- { elemen, detik }: tiap lawan yang kena mempercepat isi ulangnya
+	nilai: number?, -- perkiraan luka seluruhnya, untuk yang lukanya tersebar
 	tembus: boolean?, -- tembok yang tidak menahan peluru, atau peluru yang menembus tembok
 	dorongNaik: number?, -- melempar pemiliknya ke atas
 }
 
 Data.ELEMEN = { "api", "angin", "es", "petir", "tanah" }
 Data.NAMA_ELEMEN = { api = "Api", angin = "Angin", es = "Es", petir = "Listrik", tanah = "Tanah" }
--- satu peran per simbol: garis, segitiga, lingkaran, zigzag, puncak, silang
-Data.PERAN = { "serang", "tahan", "area", "gerak", "puncak", "silang" }
-Data.NAMA_PERAN = { serang = "Serang", tahan = "Tahan", area = "Area", gerak = "Gerak", puncak = "Muncul", silang = "Tebas" }
+-- Satu peran per simbol, dibaca dari Simbol. Enam yang pertama ada di sini, sisanya di Kitab; simbol yang skillnya belum ada dilewati.
+Data.PERAN = {} :: { string }
+-- simbol bertumpuk = simbol induk ditambah satu goresan; menggambarnya mengganti skill induk yang sedang disusun
+Data.INDUK = {} :: { [string]: string }
 -- keluarga simbol terakhir menentukan cara keluar racikan
-Data.KELUARGA = { serang = "serang", silang = "serang", tahan = "tahan", area = "area", puncak = "area", gerak = "gerak" }
--- jurus yang mengenai benda berdiri menentukan wujud combo arenanya; "tahan" tidak memicu apa pun
-Data.PEMICU = { serang = "sapuan", silang = "sapuan", area = "ledakan", puncak = "ledakan", gerak = "terjang" }
+Data.KELUARGA = {} :: { [string]: string }
+-- jurus yang mengenai benda berdiri menentukan wujud combo arenanya; yang tidak ada di sini tidak memicu apa pun
+Data.PEMICU = {} :: { [string]: string }
+for i, x in Simbol do
+	if i <= 6 or Kitab["api:" .. x.peran] then
+		table.insert(Data.PERAN, x.peran)
+		Data.KELUARGA[x.peran] = x.keluarga
+		if x.dari then
+			Data.INDUK[x.peran] = x.dari
+		end
+		if x.pemicu then
+			Data.PEMICU[x.peran] = x.pemicu
+		end
+	end
+end
+Data.BEKAL = 6 -- simbol yang dibawa ke pertandingan
 Data.PEMICU_KHUSUS = { ["angin:area"] = "pusaran" }
 
 Data.BERGERAK = { slash = true, bola = true, tornado = true, terjang = true, gelombang = true, kipas = true, rantai = true }
 -- yang berdiri di arena: jadi bahan combo arena, dan paling banyak tiga per pemain
-Data.TINGGAL = { tembok = true, lantai = true, tornado = true, tugu = true, kubah = true }
+Data.TINGGAL = { tembok = true, lantai = true, tornado = true, tugu = true, kubah = true, jalur = true }
 
 local T: { [string]: Skill } = {
 	["api:serang"] = { nama = "Bola Api", elemen = "api", peran = "serang", bentuk = "bola", jarak = 120, laju = 85, lama = 120 / 85, r = 1.7, ledak = 7, luka = 4, status = { { "Terbakar", 3, 1 } }, kelas = "R" },
@@ -106,6 +123,10 @@ T["tanah:gerak"] = { nama = "Pilar Naik", elemen = "tanah", peran = "gerak", ben
 T["tanah:puncak"] = { nama = "Panggung Batu", elemen = "tanah", peran = "puncak", bentuk = "tugu", jarak = 50, laju = 0, lama = 8, tunda = 0.3, r = 8.5, tinggi = 6, luka = 0, angkat = 58, tahan = 80, padat = { { 16, 6, 16, 0 } }, status = {}, kelas = "S" }
 T["tanah:silang"] = { nama = "Tinju Batu", elemen = "tanah", peran = "silang", bentuk = "kipas", jarak = 17, laju = 95, lama = 0.5, sudut = 30, tinggi = 8, luka = 9, remuk = true, status = { { "Terpental", 0.3 } }, kelas = "R" }
 
+for kunci, x in Kitab do
+	T[kunci] = x
+end
+
 -- Kerangka combo dua elemen per bentuk. Total lukanya 19; kalau combonya membakar, 6 di antaranya datang dari Terbakar.
 Data.BAKAR_COMBO = 6
 Data.COMBO2 = {
@@ -129,6 +150,8 @@ Data.COMBO2 = {
 	jatuh = { jarak = 80, laju = 0, lama = 2, tunda = 0.8, r = 12, luka = 19, status = {} },
 	-- mengurung satu tempat
 	kubah = { jarak = 45, laju = 0, lama = 4.5, tunda = 0.3, r = 11, tinggi = 11, luka = 10, akhir = 9, ledak = 11, status = {} },
+	-- tiga pukulan tongkat dari dekat; lukanya dibagi tiga
+	tongkat = { jarak = 0, laju = 0, lama = 1.35, r = 3, luka = 19, tebas = { 3, 0.38, 12, 62 }, tinggi = 8, nilai = 19, status = {} },
 	-- menempel di badan yang meraciknya
 	badan = { jarak = 0, laju = 0, lama = 5, r = 3, luka = 0, status = {} },
 	-- awan yang mengejar sambil menyambar; nilai = perkiraan luka seluruhnya
@@ -150,6 +173,9 @@ Data.STATUS = {
 	Perisai = "Perisai",
 	Tersetrum = "Tersetrum",
 	Terikat = "Terikat",
+	Berat = "Berat",
+	Diam = "Diam",
+	Pulih = "Pulih",
 }
 
 Data.PETARUNG = { DARAH = 100, R = 1.6, TINGGI = 5.2 } -- badan pemain dan bot
@@ -159,7 +185,7 @@ Data.ATURAN = {
 	GAMBAR = 1.7, -- waktu menggambar elemen berikutnya, dihitung sejak elemennya dipilih
 	CAST_MIN = { 0.4, 0.9, 1.8 },
 	SEGERA = 0.7, -- skill yang akan berdiri tidak menunggu elemen lain
-	KELAS = { R = 4, S = 6 }, -- isi ulang satu skill
+	KELAS = { R = 4, S = 6, B = 9, J = 15 }, -- isi ulang satu skill
 	ISI_ULANG = { [2] = 6, [3] = 8 }, -- isi ulang racikan
 	MAKS_ELEMEN = 3, -- empat dan lima elemen menyusul
 	MAKS_BERDIRI = 3, -- benda berdiri per pemain

@@ -207,7 +207,7 @@ do
 	ws.CurrentCamera.CFrame = CF.lookAt(V(0, 10, 3040), V(0, 3, 3070))
 	letak(0, 60)
 	U.tombolKecil(a, "Mantra")
-	U.sentuh(a, "es", V2(0, -60))
+	U.sentuh(a, "es", U.geser("es", 4))
 	U.maju(3)
 	local z = akar.Position.Z - 3000
 	cek("terjangan berhenti sebelum batas dan tidak perlu dikembalikan", z > 74 and z < 80 and T.dikembalikan == n, z)

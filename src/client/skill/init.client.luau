@@ -27,6 +27,7 @@ local Papan = require(script.Papan) :: any
 local LagaPapan = require(script.LagaPapan) :: any
 local Kendali = require(script.Kendali) :: any
 local Lukis = require(script.Lukis) :: any
+local Bekal = require(script.Bekal) :: any
 
 local SAYA = Players.LocalPlayer
 local saluran = ReplicatedStorage:WaitForChild(Skill.SALURAN)
@@ -49,6 +50,7 @@ local kit = Kit.baru()
 kit.irama = irama
 kit:muat(nil)
 local tokoh = Tokoh.baru(waktuGambar)
+local boneka: any = { daftar = {} }
 local efek = Efek.baru(kit, function(id: number): CFrame?
 	local _, akar = Tokoh.badan(id)
 	return if akar then akar.CFrame else nil
@@ -57,6 +59,14 @@ local petarung = Petarung.baru(SAYA.UserId)
 efek.seteru = function(id: number): boolean
 	local dia, saya = petarung.daftar[id], petarung.daftar[SAYA.UserId]
 	return dia ~= nil and saya ~= nil and dia.tim ~= saya.tim
+end
+efek.letakSasaran = function(id: number): Vector3?
+	local b = boneka.daftar[id]
+	if b then
+		return boneka:kepala(b) - Vector3.new(0, 3, 0)
+	end
+	local _, akar = Tokoh.badan(id)
+	return if akar then akar.Position else nil
 end
 local laju = Laju.baru()
 local papan = Papan.baru()
@@ -68,7 +78,6 @@ end)
 -- ---------- ruang ----------
 -- medan nil berarti server belum memberi tahu sedang di arena mana
 local medan: any = nil
-local boneka: any = { daftar = {} }
 local kendali: any
 local lapor: (string) -> () = function() end
 local pentas = Pentas.baru(function(teks: string)
@@ -131,10 +140,11 @@ kendali = Kendali.baru(function(elemen: string, peran: string)
 end, waktu)
 -- mantra yang digambar memakai pesan yang sama, ditambah "gambar" untuk menahan racikan selama menggambar elemen berikutnya
 local lukis = Lukis.baru(kendali, function(perintah: string, elemen: string?, peran: string?)
-	if perintah == "gambar" then
-		Minta:FireServer("gambar")
+	if perintah == "gambar" or perintah == "tumpuk" then
+		Minta:FireServer("gambar", perintah == "tumpuk")
 		return
 	end
+	peran = peran or kendali.bekal[1] -- mengetuk bola elemennya
 	local tuju = bidikan()
 	if tuju then
 		Minta:FireServer("tekan", table.find(Data.ELEMEN, elemen), table.find(Data.PERAN, peran), tuju)
@@ -152,7 +162,7 @@ pakaiGambar(true)
 lapor = function(teks: string)
 	kendali:beriPesan(teks)
 end
-local ALASAN = { ["tidak bisa"] = "tidak bisa sekarang", ["belum mulai"] = "menunggu ronde mulai", ["isi ulang"] = "masih mengisi ulang", ["sudah dipakai"] = "sudah ada di racikan", ["penuh"] = "racikan sudah penuh", ["tidak ada resep"] = "belum bisa digabung" }
+local ALASAN = { ["tidak dibawa"] = "tidak memakai simbol itu sekarang", ["tidak bisa"] = "tidak bisa sekarang", ["belum mulai"] = "menunggu ronde mulai", ["isi ulang"] = "masih mengisi ulang", ["sudah dipakai"] = "sudah ada di racikan", ["penuh"] = "racikan sudah penuh", ["tidak ada resep"] = "belum bisa digabung" }
 
 local function nama(id: number): string
 	local p = Players:GetPlayerByUserId(id)
@@ -160,7 +170,11 @@ local function nama(id: number): string
 end
 
 -- dinding es dan batu benar-benar menahan pemain, dan batu bisa dipijak; tiap HP memasang penahannya sendiri
-local penahan: { [number]: Model } = {}
+local penahan: { [number]: { wadah: Model, tempat: CFrame, isi: { any } } } = {}
+-- q = { lebar, tinggi, tebal, mundur, samping, putar }; u = 0 di dalam tanah sampai 1 berdiri penuh
+local function letakIsi(tempat: CFrame, q: any, u: number): CFrame
+	return tempat * CFrame.new(q[5] or 0, q[2] * (u - 0.5) - (1 - u) * q[2] * 0.5, q[4]) * CFrame.Angles(0, math.rad(q[6] or 0), 0)
+end
 local function pasangPenahan(e: any, kini: number)
 	local a = e.angka
 	local isi = a.padat or (if e.bentuk == "tembok" and table.find(e.elemen, "es") then { { a.lebar, a.tinggi - 1, 2, 0 } } else nil)
@@ -181,24 +195,25 @@ local function pasangPenahan(e: any, kini: number)
 		p.CastShadow = false
 		p.Size = Vector3.new(q[1], q[2], q[3])
 		-- lapis yang lebih rendah ada di sisi pemiliknya, jadi tangga untuk naik
-		p.CFrame = tempat * CFrame.new(0, -q[2], q[4])
+		p.CFrame = letakIsi(tempat, q, 0)
 		p.Parent = wadah
 	end
 	wadah.Parent = Workspace
-	penahan[e.id] = wadah
+	local di = { wadah = wadah, tempat = tempat, isi = isi }
+	penahan[e.id] = di
 	task.spawn(function()
 		local u = 0
 		while u < 1 and wadah.Parent do
 			u = math.clamp((os.clock() - mulai) / 0.25, 0, 1)
 			for i, p in wadah:GetChildren() do
-				(p :: BasePart).CFrame = tempat * CFrame.new(0, isi[i][2] * (u - 0.5) - (1 - u) * isi[i][2] * 0.5, isi[i][4])
+				(p :: BasePart).CFrame = letakIsi(di.tempat, isi[i], u)
 			end
 			task.wait()
 		end
 	end)
 	task.delay(a.lama + 1.5, function()
 		wadah:Destroy()
-		if penahan[e.id] == wadah then
+		if penahan[e.id] == di then
 			penahan[e.id] = nil
 		end
 	end)
@@ -215,7 +230,7 @@ local function gantiRuang(k: any)
 	boneka = Boneka.baru(kit, medan, k.latihan)
 	table.clear(panah)
 	for id, p in penahan do
-		p:Destroy()
+		p.wadah:Destroy()
 		penahan[id] = nil
 	end
 	kendali.racik = nil
@@ -264,7 +279,7 @@ end
 function Aksi.habis(k, kini)
 	efek:habis(k, kini)
 	if penahan[k.id] then
-		penahan[k.id]:Destroy()
+		penahan[k.id].wadah:Destroy()
 		penahan[k.id] = nil
 	end
 end
@@ -319,7 +334,7 @@ function Aksi.kena(k, kini)
 		local _, akar = Tokoh.badan(k.s)
 		letak = if akar then akar.Position else nil
 		if k.s == SAYA.UserId and table.find(k.st, "Terpental") then
-			laju:lontar(Vector3.new(k.x, 0, k.z), kini)
+			laju:lontar(Vector3.new(k.x, 0, k.z), kini, k.g)
 		end
 		if k.s == SAYA.UserId and k.y then
 			laju:angkat(k.y)
@@ -330,10 +345,42 @@ function Aksi.kena(k, kini)
 	end
 	if letak and k.l > 0 then
 		papan:luka(letak + Vector3.new(0, 3, 0), k.l, kini)
-		efek:kena(k.e, letak, k.l)
+		efek:kena(k.e, letak, k.l, k.s)
 	end
 end
 
+-- diseret, diikat ke pemilik rantai, ditandai, dan menghilang
+function Aksi.seret(k, kini)
+	if k.s == SAYA.UserId then
+		laju:seret(k.a, k.l, kini)
+	end
+end
+function Aksi.ikat(k, kini)
+	if k.s == SAYA.UserId then
+		laju:ikat(k.i, kini)
+	end
+end
+function Aksi.tanda(k, kini)
+	local b = boneka.daftar[k.s]
+	if b then
+		Status.tandai(b, k)
+	else
+		petarung:kabar(k, kini)
+	end
+end
+function Aksi.hilang(k)
+	tokoh:hilang(k.s, k.u)
+end
+function Aksi.geser(k, kini)
+	efek:geser(k, kini)
+	local di = penahan[k.id]
+	if di then
+		di.tempat = di.tempat.Rotation + k.a
+		for i, p in di.wadah:GetChildren() do
+			(p :: BasePart).CFrame = letakIsi(di.tempat, di.isi[i], 1)
+		end
+	end
+end
 function Aksi.belok(k)
 	efek:belok(k)
 end
@@ -365,7 +412,7 @@ end
 function Aksi.tahan(k)
 	efek:tahan(k)
 end
-for _, j in { "sambar", "titik", "jalur", "mendarat" } do
+for _, j in { "sambar", "titik", "jalur", "mendarat", "hirup", "jerat", "ketuk" } do
 	Aksi[j] = function(k, kini)
 		efek[j](efek, k, kini)
 	end
@@ -496,7 +543,7 @@ do
 	buat("UISizeConstraint", { MaxSize = Vector2.new(560, 244) }, isi)
 	buat("UICorner", { CornerRadius = UDim.new(0, 12) }, isi)
 	local CARA = {
-		gambar = "<b>Cara main</b>\nPilih elemen, lalu gambar bentuknya di lingkaran kanan.\nEnam bentuk, enam skill di tiap elemen. Lupa bentuknya? Ketuk gambar kecil di atas lingkaran.\n<b>Combo di tangan:</b> garis Api, ganti Es, gambar lagi sebelum titik putihnya habis. Bentuk terakhir menentukan jadinya.\n<b>Combo di arena:</b> pasang Tembok Api, lalu tebas dengan Slash Angin.\n\nKetuk untuk mulai",
+		gambar = "<b>Cara main</b>\nPilih elemen, lalu gambar bentuknya di lingkaran kanan. Lupa bentuknya? Ketuk gambar kecil di atas lingkaran.\nPilih enam simbolmu lewat Menu. Simbol berbingkai kuning ditumpuk di atas yang baru kamu gambar.\n<b>Combo di tangan:</b> garis Api, ganti Es, gambar lagi sebelum titik putihnya habis. Bentuk terakhir menentukan jadinya.\n<b>Combo di arena:</b> pasang Tembok Api, lalu tebas dengan Slash Angin.\n\nKetuk untuk mulai",
 		tombol = "<b>Cara main</b>\nKetuk elemen untuk menyerang.\nTahan tombolnya, geser ke pilihan, lalu lepas untuk skill lain.\n<b>Combo di tangan:</b> ketuk elemen lain sebelum lingkaran putih habis.\n<b>Combo di arena:</b> pasang Tembok Api, lalu tebas dengan Slash Angin.\nDi komputer: 1 sampai 5, atau tahan angka lalu Q, E, R, F, G.\n\nKetuk untuk mulai",
 	}
 	isi.Text = CARA.gambar
@@ -513,6 +560,30 @@ do
 		baris.Visible = false
 		isi.Visible = not isi.Visible
 	end)
+	local bekal = Bekal.baru(gui.Parent, function(daftar)
+		local kirim = {}
+		for i, peran in daftar do
+			kirim[i] = table.find(Data.PERAN, peran)
+		end
+		Minta:FireServer("bekal", kirim)
+	end)
+	tombol("Pilih simbol", 3, function()
+		baris.Visible = false
+		bekal:buka(kendali.bekal, Lukis.WARNA)
+	end)
+	-- jawaban server: d = simbol yang sekarang dibawa, tolak = sedang bertanding
+	Aksi.bekal = function(k)
+		if k.tolak then
+			lapor("Simbol diganti setelah pertandingan")
+			return
+		end
+		local daftar = {}
+		for i, n in k.d do
+			daftar[i] = Data.PERAN[n]
+		end
+		kendali.bekal = daftar
+		lukis:bawa(daftar)
+	end
 end
 
 -- ---------- tiap bingkai ----------
@@ -570,7 +641,10 @@ RunService:BindToRenderStep("SkillGambar", Enum.RenderPriority.Camera.Value + 2,
 		if p then
 			table.insert(semuaLetak, p)
 			if b ~= saya then
-				table.insert(tertera, { b = b, p = p + Vector3.new(0, 4.2, 0), nama = nama(id) })
+				-- yang kena Bisik Angin kita: mantra yang sedang disusunnya terbaca
+				local bisik, r = Status.tanda(b, "bisik", kini), tokoh.isi[id] and tokoh.isi[id].racik
+				local bocor = bisik and bisik.oleh == SAYA.UserId and r and Racik.campur(r.k)
+				table.insert(tertera, { b = b, p = p + Vector3.new(0, 4.2, 0), nama = nama(id), bocor = bocor and bocor.nama })
 				if saya and b.tim ~= saya.tim and not b.jatuh then
 					table.insert(lawan, p)
 				end
@@ -597,7 +671,8 @@ RunService:BindToRenderStep("SkillGambar", Enum.RenderPriority.Camera.Value + 2,
 	penanda:gambar(lawan, if akar then akar.Position else nil)
 	laju:maju(akar, h, kini, {
 		medan = medan,
-		beku = saya ~= nil and Status.punya(saya, "Beku", kini),
+		beku = saya ~= nil and (Status.punya(saya, "Beku", kini) or Status.punya(saya, "Diam", kini)),
+		berat = saya ~= nil and Status.punya(saya, "Berat", kini),
 		lambat = saya ~= nil and Status.punya(saya, "Lambat", kini),
 		licin = saya ~= nil and Status.punya(saya, "Licin", kini),
 		gesit = saya ~= nil and Status.punya(saya, "Gesit", kini),

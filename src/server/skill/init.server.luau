@@ -114,7 +114,8 @@ local function kirim(isi: Isi, kabar: { any })
 end
 
 -- ---------- pemain ----------
-type Pemain = { n: number?, siap: boolean, sibuk: boolean? } -- sibuk = pertandingannya sedang disiapkan
+-- sibuk = pertandingannya sedang disiapkan; bekal = simbol yang dibawanya ke pertandingan
+type Pemain = { n: number?, siap: boolean, sibuk: boolean?, bekal: { [string]: boolean } }
 local pemain: { [Player]: Pemain } = {}
 local batasMinta = Periksa.pembatas(8, 8)
 local batasBidik = Periksa.pembatas(20, 20)
@@ -153,7 +154,7 @@ local function pindah(player: Player, n: number, tim: string, cf: CFrame)
 	end
 	local isi = semua[n]
 	d.n = n
-	isi.ruang:masuk(player.UserId, tim)
+	isi.ruang:masuk(player.UserId, tim).bekal = d.bekal
 	isi.pemain[player] = true
 	isi.letak[player.UserId] = cf
 	taruh(player, cf)
@@ -171,7 +172,7 @@ local function masuk(player: Player)
 	if pemain[player] then
 		return
 	end
-	pemain[player] = { n = nil, siap = false }
+	pemain[player] = { n = nil, siap = false, bekal = Ruang.BEKAL_AWAL }
 	keLatihan(player, Medan.DAFTAR[1])
 	local function badanBaru(c: Model)
 		c:WaitForChild("HumanoidRootPart", 10)
@@ -255,6 +256,7 @@ local function mulaiLaga(orang: { [string]: { Player } }, per: number, nama: str
 			b:taruh(cf)
 			local a = ruang:masuk(b.id, tim)
 			a.bot = Bot.baru(b.id, -b.id)
+			a.bekal = Ruang.bekal(a.bot.bawa)
 			table.insert(sisi[tim], b.id)
 			namaPetarung[b.id] = if per > 1 then `Bot {i}` else "Bot"
 		end
@@ -319,14 +321,30 @@ function Perintah.tekan(player, d, elemen, peran, tuju)
 end
 
 -- memilih elemen berikutnya untuk digambar: racikannya ditahan sebentar
-function Perintah.gambar(player, d)
-	semua[d.n].ruang:tahan(player.UserId, kini())
+function Perintah.gambar(player, d, tumpuk)
+	semua[d.n].ruang:tahan(player.UserId, kini(), tumpuk == true)
 end
 
 function Perintah.arena(player, d, nama)
 	if type(nama) == "string" and table.find(Medan.DAFTAR, nama) and semua[d.n].ruang.latihan and not d.sibuk and batasPindah.boleh(player, kini()) then
 		keLatihan(player, nama)
 	end
+end
+
+-- mengganti enam simbol yang dibawa; hanya di luar pertandingan
+function Perintah.bekal(player, d, nilai)
+	local ruang = semua[d.n].ruang
+	local daftar, peran = Periksa.bekal(nilai)
+	if not daftar then
+		return
+	end
+	if d.sibuk or (ruang.laga and ruang.laga.fase ~= "selesai") then
+		Kabar:FireClient(player, { { j = "bekal", tolak = true } })
+		return
+	end
+	d.bekal = Ruang.bekal(peran)
+	ruang.anggota[player.UserId].bekal = d.bekal
+	Kabar:FireClient(player, { { j = "bekal", d = daftar } })
 end
 
 -- bertanding melawan bot di arena yang sedang dipakai latihan

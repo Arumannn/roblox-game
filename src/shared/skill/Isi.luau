@@ -35,5 +35,13 @@ local isi: { [string]: Mesh } = {
 	kubah = { ukuran = { 2.0, 1.0, 2.0 }, tengah = { 0.0, 0.5, 0.0 }, segitiga = 1064 },
 	panggung = { ukuran = { 2.117, 0.8721, 2.1094 }, tengah = { -0.0245, 0.3667, -0.0114 }, segitiga = 2064 },
 	lembar = { ukuran = { 2.0, 1.0, 0.06 }, tengah = { 0.0, 0.5, 0.0 }, segitiga = 128 },
+	bongkah = { ukuran = { 2.0369, 2.0311, 2.0156 }, tengah = { -0.0006, -0.0027, 0.0036 }, segitiga = 972 },
+	gelang = { ukuran = { 2.4, 0.3939, 2.3825 }, tengah = { 0.0, -0.0, 0.0 }, segitiga = 468 },
+	kait = { ukuran = { 2.4149, 0.624, 2.2185 }, tengah = { 0.0, 0.0, 0.3205 }, segitiga = 1320 },
+	palu = { ukuran = { 1.9836, 5.199, 3.2249 }, tengah = { 0.0006, 2.4164, -0.0012 }, segitiga = 1908 },
+	pedang = { ukuran = { 0.124, 0.0305, 1.0 }, tengah = { 0.0, 0.0, -0.5 }, segitiga = 880 },
+	bor = { ukuran = { 1.8147, 1.7793, 3.0 }, tengah = { 0.0462, -0.0494, -0.5 }, segitiga = 1932 },
+	tungku = { ukuran = { 2.3236, 3.0232, 2.422 }, tengah = { -0.0052, 1.5084, -0.0736 }, segitiga = 2004 },
+	patung = { ukuran = { 3.1515, 6.4351, 2.8611 }, tengah = { 0.0005, 3.3273, -0.4216 }, segitiga = 1476 },
 }
 return isi

@@ -26,16 +26,16 @@ Resep.ARENA = {
 } :: { [string]: { nama: string, status: { string }, wujud: { [string]: string } } }
 
 Resep.DUA = {
-	["angin+api"] = { status = { "Terbakar" }, cara = { serang = "Roda Api", tahan = "Gapura Kobar", area = "Hujan Percik", gerak = "Sayap Bara" } },
-	["api+es"] = { status = { "Retak" }, cara = { serang = "Retak Suhu", tahan = "Cermin Suhu", area = "Dua Musim", gerak = "Langkah Kontras" } },
-	["api+petir"] = { status = { "Kabur", "Terbakar" }, cara = { serang = "Kilat Surya", tahan = "Obor Badai", area = "Medan Percikan", gerak = "Ekor Komet" } },
-	["api+tanah"] = { status = { "Terbakar", "Terpental" }, cara = { serang = "Bom Lava", tahan = "Tungku Lava", area = "Kolam Lava", gerak = "Selancar Lava" } },
-	["angin+es"] = { status = { "Terpental", "Lambat" }, cara = { serang = "Kipas Salju", tahan = "Tirai Salju", area = "Pusar Salju", gerak = "Luncur Angin" } },
-	["es+petir"] = { status = { "Tersetrum" }, cara = { serang = "Jarum Kilat", tahan = "Tembok Prisma", area = "Danau Kaca", gerak = "Kedip Cermin" } },
-	["es+tanah"] = { status = { "Beku" }, cara = { serang = "Tombak Gunung", tahan = "Benteng Es", area = "Ladang Taring", gerak = "Luncur Gletser" } },
-	["angin+petir"] = { status = { "Tersetrum" }, cara = { serang = "Slash Kilat", tahan = "Sangkar Badai", area = "Awan Guntur", gerak = "Langkah Badai" } },
-	["angin+tanah"] = { status = { "Perisai", "Terpental" }, cara = { serang = "Ketapel Angin", tahan = "Batu Melayang", area = "Hujan Kerikil", gerak = "Kapal Pasir" } },
-	["petir+tanah"] = { status = { "Terikat", "Tersetrum" }, cara = { serang = "Meriam Magnet", tahan = "Paku Bumi", area = "Lantai Magnet", gerak = "Kereta Magnet" } },
+	["angin+api"] = { status = { "Terbakar" }, cara = { serang = "Roda Api", tahan = "Gapura Kobar", area = "Hujan Percik", gerak = "Sayap Bara", bantu = "Kipas Api" } },
+	["api+es"] = { status = { "Retak" }, cara = { serang = "Retak Suhu", tahan = "Cermin Suhu", area = "Dua Musim", gerak = "Langkah Kontras", bantu = "Tongkat Dua Suhu" } },
+	["api+petir"] = { status = { "Kabur", "Terbakar" }, cara = { serang = "Kilat Surya", tahan = "Obor Badai", area = "Medan Percikan", gerak = "Ekor Komet", bantu = "Tinju Surya" } },
+	["api+tanah"] = { status = { "Terbakar", "Terpental" }, cara = { serang = "Bom Lava", tahan = "Tungku Lava", area = "Kolam Lava", gerak = "Selancar Lava", bantu = "Sarung Magma" } },
+	["angin+es"] = { status = { "Terpental", "Lambat" }, cara = { serang = "Kipas Salju", tahan = "Tirai Salju", area = "Pusar Salju", gerak = "Luncur Angin", bantu = "Napas Salju" } },
+	["es+petir"] = { status = { "Tersetrum" }, cara = { serang = "Jarum Kilat", tahan = "Tembok Prisma", area = "Danau Kaca", gerak = "Kedip Cermin", bantu = "Tongkat Kristal" } },
+	["es+tanah"] = { status = { "Beku" }, cara = { serang = "Tombak Gunung", tahan = "Benteng Es", area = "Ladang Taring", gerak = "Luncur Gletser", bantu = "Palu Beku" } },
+	["angin+petir"] = { status = { "Tersetrum" }, cara = { serang = "Slash Kilat", tahan = "Sangkar Badai", area = "Awan Guntur", gerak = "Langkah Badai", bantu = "Tongkat Guntur" } },
+	["angin+tanah"] = { status = { "Perisai", "Terpental" }, cara = { serang = "Ketapel Angin", tahan = "Batu Melayang", area = "Hujan Kerikil", gerak = "Kapal Pasir", bantu = "Sarung Kerikil" } },
+	["petir+tanah"] = { status = { "Terikat", "Tersetrum" }, cara = { serang = "Meriam Magnet", tahan = "Paku Bumi", area = "Lantai Magnet", gerak = "Kereta Magnet", bantu = "Palu Guntur" } },
 } :: { [string]: { status: { string }, cara: { [string]: string } } }
 
 Resep.TIGA = {
@@ -50,6 +50,6 @@ Resep.TIGA = {
 	["angin+petir+tanah"] = { nama = "Badai Besi", status = { "Perisai" } },
 	["es+petir+tanah"] = { nama = "Tugu Kutub", status = { "Tertarik", "Terpental" } },
 } :: { [string]: { nama: string, status: { string } } }
-Resep.CARA_TIGA = { serang = "Tajam", tahan = "Terjaga", area = "Luas", gerak = "Lincah" } :: { [string]: string }
+Resep.CARA_TIGA = { serang = "Tajam", tahan = "Terjaga", area = "Luas", gerak = "Lincah", bantu = "Berbagi" } :: { [string]: string }
 
 return Resep

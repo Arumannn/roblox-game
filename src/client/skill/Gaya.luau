@@ -98,6 +98,16 @@ local Gaya: { [string]: { Rupa } } = {
 	lava_batu = g("t_lava", "b8a49a", 0.35, "a89088", 0.5, 0),
 	kolam = g("t_kolam", "ffffff", 0.75, "ffffff", 1.0),
 	lava_beku = g("t_batu", "6a5c58", 0.10, "5a4e4c", 0.12, 0),
+	-- bahan jurus bertumpuk
+	es_kaca = g("t_es", "e2f6ff", 0.42, "d0efff", 0.65, 0.55),
+	hampa = g("t_pusar", "eafcf6", 0.7, "c8fff0", 0.9, 0.3),
+	hampa_isi = g("t_uap", "d4f4ea", 0.35, "a8dccc", 0.4, 0.55),
+	obsidian = g("t_es", "6a3540", 0.10, "7a4450", 0.30, 0),
+	fajar = g("t_nyala", "fff0b8", 1.7, "ffeaa8", 1.8),
+	fajar_tepi = g("t_nyala", "ffb03a", 1.7, "ffa830", 1.8),
+	besi_hitam = g("t_batu", "565c78", 0.12, "4e5678", 0.26, 0),
+	kutub_biru = g("t_arus", "4a9cff", 1.5, "4a9cff", 1.6),
+	kutub_merah = g("t_arus", "ff5a4a", 1.5, "ff5a4a", 1.6),
 	-- umum
 	lingkar_putih = g("t_lingkar", "ffffff", 1.2, "ffffff", 1.1),
 	lingkar_incar = g("t_lingkar", "ffe28a", 1.5, "ffdf80", 1.2),

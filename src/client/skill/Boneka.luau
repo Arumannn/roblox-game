@@ -41,7 +41,7 @@ function Boneka.kabar(self: any, k: any, kini: number)
 	end
 	if k.j == "kena" then
 		b.darah = k.h
-		Status.beri(b, k.st, kini)
+		Status.beri(b, k.st, kini, k.d)
 		b.kejut = kini
 		if k.y then
 			b.lompat = { t = kini, v = k.y }
@@ -49,7 +49,7 @@ function Boneka.kabar(self: any, k: any, kini: number)
 		-- dorongan pegas ke arah pukulan
 		b.laju += V(k.x, 0, k.z) * math.clamp(1.6 + k.l * 0.28, 1.6, 6) / b.skala
 	elseif k.j == "jatuh" then
-		b.jatuh, b.status = kini, {}
+		b.jatuh, b.status, b.tanda = kini, {}, nil
 		local d = V(k.x, 0, k.z)
 		b.arahJatuh = if d.Magnitude > 0.1 then d.Unit else V(0, 0, -1)
 	elseif k.j == "bangun" then

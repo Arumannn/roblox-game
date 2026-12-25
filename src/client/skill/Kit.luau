@@ -12,6 +12,7 @@ local Partikel = require(script.Parent.Partikel) :: any
 
 local JAUH = CFrame.new(0, 3000, 0) -- tempat menunggu potongan yang tidak dipakai
 local LAMPU = 3
+local SIMPAN = 20 -- detik potongan yang tidak dipakai lagi disimpan sebelum dibuang
 local BATAS_SEMBUR = 420 -- partikel per detik dari semua pemancar sekaligus; lebih dari ini dijarangkan rata
 -- pengganti kalau bentuknya gagal dimuat, supaya skill tetap bisa dicoba
 local GANTI = { bola = "Ball", permata = "Ball" }
@@ -82,7 +83,7 @@ function Kit.baru(): any
 	local self = setmetatable({
 		wadah = wadah, jangkar = jangkar, medan = nil :: any, tinggi = nil :: any, kini = 0, malam = 0, contoh = {} :: { [string]: any },
 		simpan = {} :: { [string]: any }, daftar = {} :: { any }, semprot = {} :: { [string]: any }, pancar = {} :: { [string]: any }, simpanSembur = {} :: { [string]: { any } }, lampu = {} :: { any }, minta = {} :: { any }, sisaLampu = {} :: { any },
-		suara = {} :: { [string]: any }, dengungan = {} :: { [number]: any }, tampilan = nil :: Instance?, irama = nil :: any, guncang = 0, bolehGetar = true, jumlah = 0,
+		suara = {} :: { [string]: any }, dengungan = {} :: { [number]: any }, periksa = 0, tampilan = nil :: Instance?, irama = nil :: any, guncang = 0, bolehGetar = true, jumlah = 0,
 	}, Kit)
 	for i = 1, LAMPU do
 		local a = Instance.new("Attachment")
@@ -170,7 +171,7 @@ function Kit.utuh(self: any, mesh: string, rupa: string, cf: CFrame, skala: Vect
 	local kunci = mesh .. "|" .. rupa
 	local s = self.simpan[kunci]
 	if not s then
-		s = { n = 0, part = {}, sa = {}, pudar = {}, cf = {}, ukuran = {}, rupa = rupa, dasar = 0, terakhir = 0 }
+		s = { n = 0, part = {}, sa = {}, pudar = {}, cf = {}, ukuran = {}, rupa = rupa, dasar = 0, terakhir = 0, kunci = kunci, sejak = nil :: number? }
 		self.simpan[kunci] = s
 		table.insert(self.daftar, s)
 	end
@@ -404,10 +405,12 @@ function Kit.selesai(self: any)
 				rak = {}
 				self.simpanSembur[s.rak] = rak
 			end
+			s.sejak = self.kini
 			table.insert(rak, s)
 		end
 	end
 	self.semburan = total
+	self:rapikan()
 	if #parts > 0 then
 		Workspace:BulkMoveTo(parts, cfs, Enum.BulkMoveMode.FireCFrameChanged)
 	end
@@ -433,6 +436,39 @@ function Kit.selesai(self: any)
 			l[2].Color = q.w
 			l[2].Brightness = q.k
 			l[2].Range = q.j
+		end
+	end
+end
+
+-- Skill yang sudah lama tidak dipakai meninggalkan potongan dan pemancar yang disembunyikan; sesekali yang berlebih dibuang
+function Kit.rapikan(self: any)
+	if self.kini < self.periksa then
+		return
+	end
+	self.periksa = self.kini + 5
+	for nama, rak in self.simpanSembur do
+		for i = #rak, 1, -1 do
+			if self.kini - rak[i].sejak > SIMPAN then
+				rak[i].part:Destroy()
+				table.remove(rak, i)
+			end
+		end
+		if #rak == 0 then
+			self.simpanSembur[nama] = nil
+		end
+	end
+	for i = #self.daftar, 1, -1 do
+		local s = self.daftar[i]
+		if s.n > 0 or s.terakhir > 0 then
+			s.sejak = self.kini
+		elseif self.kini - (s.sejak or self.kini) > SIMPAN then
+			for _, p in s.part do
+				p:Destroy()
+			end
+			table.remove(self.daftar, i)
+			self.simpan[s.kunci] = nil
+		else
+			s.sejak = s.sejak or self.kini
 		end
 	end
 end

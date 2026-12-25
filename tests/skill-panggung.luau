@@ -14,6 +14,7 @@ function Panggung.baru(akar, pilihan)
 	local S = M.RS.Skill
 	local P = setmetatable({ M = M, t = 1000, urutan = 0, pemain = {}, semua = {} }, Panggung)
 	P.Data, P.Racik, P.Medan, P.Isi = M.butuh(S.Data), M.butuh(S.Racik), M.butuh(S.Medan), M.butuh(S.Isi)
+	P.Lintas = M.butuh(S.Lintas)
 	P.Cast, P.Dunia, P.Periksa = M.butuh(M.server.Cast), M.butuh(M.server.Dunia), M.butuh(M.server.Periksa)
 	P.Pose, P.Gaya, P.Partikel = M.butuh(M.client.Pose), M.butuh(M.client.Gaya), M.butuh(M.client.Partikel)
 	P.irama = M.butuh(M.client.Irama).baru()
@@ -72,6 +73,10 @@ function Panggung.baru(akar, pilihan)
 	P.efek.seteru = function(id)
 		return P.saya ~= nil and P.dunia.tim[id] ~= P.dunia.tim[P.saya]
 	end
+	P.efek.letakSasaran = function(id)
+		local b = P.boneka.daftar[id]
+		return if b then P.boneka:kepala(b) - V(0, 3, 0) elseif P.pemain[id] then P.pemain[id].cf.Position else nil
+	end
 	P.boneka = M.butuh(M.client.Boneka).baru(kit, P.medan, pilihan.latihan ~= false)
 	P.Racikan, P.Status = M.butuh(M.client.Racikan), M.butuh(M.client.efek.Status)
 	P.petarung = {} -- darah dan status petarung seperti yang diketahui HP
@@ -89,6 +94,7 @@ function Panggung.tambahBot(P, id, x, z, hadap, tim, benih)
 	local q = P:tambahPemain(id, x, z, hadap, tim)
 	q.bot = P.M.butuh(P.M.server.Bot).baru(id, benih or 1)
 	P.ruang.anggota[id].bot = q.bot
+	P.ruang.anggota[id].bekal = P.M.butuh(P.M.server.Ruang).bekal(q.bot.bawa)
 	return q
 end
 
@@ -144,7 +150,7 @@ function Panggung.terima(P, kabar)
 				if e.angka.kedip then
 					q.hilang = P.tampil + e.angka.lama
 				end
-				q.terjang = { arah = k.d, laju = e.angka.laju, sampai = P.t + e.angka.lama, bebas = e.angka.bebas, sejak = P.t }
+				q.terjang = { arah = k.d, ke = k.ke, dari = q.cf.Position, angka = e.angka, laju = e.angka.laju, sampai = P.t + e.angka.lama, bebas = e.angka.bebas, sejak = P.t }
 			end
 			P.lahirTerakhir = { t = P.t, nama = e and e.hasil.nama, gabung = k.dari ~= nil, e = e }
 		elseif k.j == "habis" then
@@ -165,7 +171,7 @@ function Panggung.terima(P, kabar)
 			P.lepasTerakhir = { t = P.t, nama = h.nama, k = k.k }
 		elseif k.j == "belok" then
 			P.efek:belok(k)
-		elseif k.j == "bara" or k.j == "cermin" or k.j == "sambar" or k.j == "titik" or k.j == "jalur" or k.j == "mendarat" then
+		elseif k.j == "bara" or k.j == "cermin" or k.j == "sambar" or k.j == "titik" or k.j == "jalur" or k.j == "mendarat" or k.j == "geser" or k.j == "hirup" or k.j == "jerat" or k.j == "ketuk" then
 			P.efek[k.j](P.efek, k, P.tampil)
 		elseif k.j == "tahan" then
 			P.efek:tahan(k)
@@ -177,6 +183,14 @@ function Panggung.terima(P, kabar)
 			end
 		elseif k.j == "siap" then
 			-- hanya mengubah hitungan di tombol
+		elseif k.j == "hilang" then
+			P.pemain[k.s].hilang = k.u
+		elseif k.j == "ikat" then
+			-- hanya menahan gerak pemainnya
+		elseif k.j == "seret" then
+			P.pemain[k.s].seret = { k.a, k.l }
+		elseif k.j == "tanda" then
+			P.Status.tandai(P.petarung[k.s] or P.boneka.daftar[k.s], k)
 		elseif k.j == "gema" then
 			P.gema = P.gema or {}
 			P.gema[k.s] = k.n
@@ -191,7 +205,7 @@ function Panggung.terima(P, kabar)
 			local b = P.petarung[k.s]
 			if b and (k.j == "kena" or k.j == "pulih") then
 				b.darah = k.h
-				P.Status.beri(b, k.st or {}, P.tampil)
+				P.Status.beri(b, k.st or {}, P.tampil, k.d)
 				if k.y then
 					P.pemain[k.s].layang = { t = P.t, v = k.y }
 				end
@@ -203,7 +217,7 @@ function Panggung.terima(P, kabar)
 				local b = P.boneka.daftar[k.s]
 				P.luka = P.luka or {}
 				table.insert(P.luka, { P.t, k.s, k.l })
-				P.efek:kena(k.e, if b then P.boneka:kepala(b) - V(0, 3, 0) else P.pemain[k.s].cf.Position, k.l)
+				P.efek:kena(k.e, if b then P.boneka:kepala(b) - V(0, 3, 0) else P.pemain[k.s].cf.Position, k.l, k.s)
 			end
 		end
 	end
@@ -240,6 +254,10 @@ function Panggung.gerakPemain(P, dt)
 				a = if a.Magnitude > 1 then a.Unit else arah
 				p += a * (j.laju * 0.55 * dt) + V(0, (if u < 1.2 then 9 elseif u > 3 then -7 else 0) * dt, 0)
 				arah = a
+			elseif j.angka.gaya and j.ke then
+				p = P.Lintas.jalan(j.angka, j.dari, j.ke, (P.t - j.sejak) / j.angka.lama)
+				arah = V(j.ke.X - p.X, 0, j.ke.Z - p.Z)
+				arah = if arah.Magnitude > 0.5 then arah.Unit else j.arah
 			else
 				p += j.arah * (j.laju * dt)
 				local y = P:lantai(p.X, p.Z) + 3
@@ -294,6 +312,15 @@ function Panggung.gerakPemain(P, dt)
 				if a.Magnitude > 1 then
 					arah = a.Unit
 				end
+			end
+		end
+		if q.seret then
+			local ke = V(q.seret[1].X - p.X, 0, q.seret[1].Z - p.Z)
+			local l = q.seret[2] * dt
+			if ke.Magnitude <= l then
+				q.seret = nil
+			else
+				p += ke.Unit * l
 			end
 		end
 		if q.layang then

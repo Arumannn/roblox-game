@@ -28,16 +28,18 @@ Pena.__index = Pena
 local function pena(induk: Instance, z: number): any
 	return setmetatable({ induk = induk, z = z, isi = {} :: { any }, pakai = 0 }, Pena)
 end
-function Pena.gambar(self: any, p: { Vector2 }, warna: Color3, tebal: number, tembus: number)
-	local n = if tembus < 1 then #p - 1 else 0
-	for i = 1, n do
+-- semua = daftar goresan; goresan satu titik jadi bulatan
+function Pena.gambar(self: any, semua: { { Vector2 } }, warna: Color3, tebal: number, tembus: number)
+	local n = 0
+	local function ruas(a: Vector2, b: Vector2)
+		n += 1
+		local i = n
 		local f = self.isi[i]
 		if not f then
 			f = buat("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), BorderSizePixel = 0, ZIndex = self.z }, self.induk)
 			buat("UICorner", { CornerRadius = UDim.new(1, 0) }, f)
 			self.isi[i] = f
 		end
-		local a, b = p[i], p[i + 1]
 		local d, c = b - a, (a + b) / 2
 		f.Position = UDim2.fromOffset(c.X, c.Y)
 		f.Size = UDim2.fromOffset(d.Magnitude + tebal, tebal)
@@ -46,20 +48,32 @@ function Pena.gambar(self: any, p: { Vector2 }, warna: Color3, tebal: number, te
 		f.BackgroundTransparency = tembus
 		f.Visible = true
 	end
+	for _, p in if tembus < 1 then semua else {} do
+		if #p == 1 then
+			ruas(p[1], p[1] + Vector2.new(tebal * 0.6, 0))
+		end
+		for i = 1, #p - 1 do
+			ruas(p[i], p[i + 1])
+		end
+	end
 	for i = n + 1, self.pakai do
 		self.isi[i].Visible = false
 	end
 	self.pakai = n
 end
 
--- bentuk rapi di sekitar titik c
-local function rapi(bentuk: string, c: Vector2, r: number): { Vector2 }
+-- simbol rapi di sekitar titik c, goresan demi goresan
+local function rapi(peran: string, c: Vector2, r: number): { { Vector2 } }
 	local h = {}
-	for i, q in Goresan.RAPI[bentuk] do
-		h[i] = c + q * r
+	for k, p in Goresan.RAPI[peran] do
+		h[k] = {}
+		for i, q in p do
+			h[k][i] = c + q * r
+		end
 	end
 	return h
 end
+Lukis.rapi, Lukis.pena, Lukis.WARNA = rapi, pena, WARNA
 
 local function bulatkan(x: Instance, jari: UDim?)
 	buat("UICorner", { CornerRadius = jari or UDim.new(1, 0) }, x)
@@ -71,13 +85,13 @@ local function ditekan(input: InputObject): boolean
 end
 
 -- ---------- susunan ----------
--- minta("tekan", elemen, peran) atau minta("gambar"); kendali memegang isi ulang dan racikan yang sedang jalan
+-- minta("tekan", elemen, peran), minta("gambar") saat ganti elemen, atau minta("tumpuk") saat menambah goresan; kendali memegang isi ulang dan racikan yang sedang jalan
 function Lukis.baru(kendali: any, minta: (string, string?, string?) -> (), waktu: () -> number): any
 	local layar = Players.LocalPlayer:WaitForChild("PlayerGui")
 	local gui = buat("ScreenGui", { Name = "SkillLukis", ResetOnSpawn = false, DisplayOrder = 7, ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets, ZIndexBehavior = Enum.ZIndexBehavior.Sibling }, layar)
 	local self = setmetatable({
 		gui = gui, kendali = kendali, minta = minta, waktu = waktu, elemen = Data.ELEMEN[1], tombol = {}, keping = {}, titik = {},
-		tengah = Vector2.zero, jari = 86, gores = nil, sisa = nil, contoh = nil, ketSampai = 0, berhasil = 0, layar = Vector2.zero, aktif = true,
+		tengah = Vector2.zero, jari = 86, gores = nil, sisa = nil, contoh = nil, susun = nil, bekal = {} :: { string }, ketSampai = 0, berhasil = 0, layar = Vector2.zero, aktif = true,
 	}, Lukis)
 
 	-- tombol, supaya sentuhan di sini tidak ikut memutar kamera
@@ -113,18 +127,21 @@ function Lukis.baru(kendali: any, minta: (string, string?, string?) -> (), waktu
 			end
 		end)
 	end
-	for i, bentuk in Goresan.DAFTAR do
-		local t = buat("TextButton", { Name = bentuk, Size = UDim2.fromOffset(KEPING.X, KEPING.Y), BackgroundColor3 = GELAP, BackgroundTransparency = 0.35, AutoButtonColor = false, Text = "", ZIndex = 2 }, gui)
+	for i = 1, Data.BEKAL do
+		local t = buat("TextButton", { Name = "simbol" .. i, Size = UDim2.fromOffset(KEPING.X, KEPING.Y), BackgroundColor3 = GELAP, BackgroundTransparency = 0.35, AutoButtonColor = false, Text = "", ZIndex = 2 }, gui)
 		bulatkan(t, UDim.new(0, 10))
 		local garis = buat("UIStroke", { Color = PUTIH, Thickness = 1, Transparency = 0.8, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, t)
 		local nama = buat("TextLabel", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -3), Size = UDim2.new(1, -2, 0, 26), BackgroundTransparency = 1, Font = Enum.Font.GothamBold, TextSize = 11, TextWrapped = true, TextColor3 = PUTIH, Text = "", ZIndex = 3 }, t)
 		local gambar = pena(t, 3)
-		self.keping[i] = { bentuk = bentuk, peran = Goresan.PERAN[bentuk], t = t, garis = garis, nama = nama, gambar = gambar, menyala = -9 }
+		local k = { peran = Data.PERAN[i], t = t, garis = garis, nama = nama, gambar = gambar, menyala = -9 }
+		self.keping[i] = k
 		-- mengetuk petunjuk menampilkan bentuknya samar di lingkaran, untuk ditiru
 		t.Activated:Connect(function()
-			self.contoh = { bentuk = bentuk, sampai = os.clock() + 5, lama = 5, tiru = true }
+			self.contoh = { peran = k.peran, sampai = os.clock() + 5, lama = 5, tiru = true }
 		end)
 	end
+
+	self:bawa(table.move(Data.PERAN, 1, Data.BEKAL, 1, {}))
 
 	alas.InputBegan:Connect(function(input: InputObject)
 		if ditekan(input) then
@@ -148,6 +165,14 @@ function Lukis.baru(kendali: any, minta: (string, string?, string?) -> (), waktu
 	return self
 end
 
+-- simbol yang dibawa: hanya ini yang dicari pengenalnya, jadi makin jarang tertukar
+function Lukis.bawa(self: any, daftar: { string })
+	self.bekal, self.tandaKeping, self.susun = daftar, nil, nil
+	for i, k in self.keping do
+		k.peran = daftar[i]
+	end
+end
+
 function Lukis.pakai(self: any, ya: boolean)
 	self.aktif = ya
 	self.gui.Enabled = ya
@@ -163,6 +188,23 @@ local function racikan(self: any): any
 	return if r and self.waktu() < r.u then r else nil
 end
 
+-- Simbol yang sedang ditumpuk: masih disusun di server, atau baru induknya saja yang jadi dan belum bisa keluar sendiri
+local function susunan(self: any): string?
+	local s = self.susun
+	if not s or s.e ~= self.elemen then
+		return nil
+	end
+	local kini = os.clock()
+	if s.sampai then
+		return if kini < s.sampai then s.peran else nil
+	end
+	local r = racikan(self)
+	if r and r.k[#r.k] == Data.kunci(s.e, s.peran) or kini - s.sejak < 0.35 then
+		return s.peran
+	end
+	return nil
+end
+
 function Lukis.pilih(self: any, i: number)
 	if not self.aktif then
 		return
@@ -171,7 +213,7 @@ function Lukis.pilih(self: any, i: number)
 	local r = racikan(self)
 	if r and table.find(r.elemen, e) then
 		if r.elemen[#r.elemen] == e then
-			self.minta("tekan", e, "serang") -- mengetuk elemen terakhir lagi: keluar sekarang
+			self.minta("cepat", e) -- mengetuk elemen terakhir lagi: keluar sekarang
 		end
 		self.elemen = e
 		return
@@ -193,6 +235,10 @@ function Lukis.mulai(self: any, input: InputObject)
 		return
 	end
 	self.gores = { input = input, p = { p } }
+	local dari = susunan(self)
+	if dari and racikan(self) and next(Goresan.boleh(self.bekal, dari)) then
+		self.minta("tumpuk") -- racikannya ditahan sebentar selama goresan tambahannya digambar
+	end
 	self.sisa = nil
 	self.ketSampai = 0
 end
@@ -205,30 +251,38 @@ function Lukis.gerak(self: any, posisi: Vector3)
 	end
 end
 
+local function sebut(jenis: string?): string
+	return if jenis then Goresan.NAMA_JENIS[jenis] or "ketukan" else "bentuk lain"
+end
 local ALASAN = { kecil = function()
 	return "Kekecilan, gambar lebih besar"
 end, antara = function(h: any)
-	return `Antara {Goresan.NAMA[h.mirip]} dan {Goresan.NAMA[h.kedua]}`
+	return `Antara {sebut(h.mirip)} dan {sebut(h.kedua)}`
 end, asing = function(h: any)
-	return `Belum jelas.\nMaksudnya {Goresan.NAMA[h.mirip]}?`
+	return `Belum jelas.\nMaksudnya {sebut(h.mirip)}?`
 end } :: { [string]: (any) -> string }
 
 function Lukis.selesai(self: any)
 	local g = self.gores
 	self.gores = nil
-	local h = Goresan.kenali(g.p, self.jari)
 	local kini = os.clock()
 	local e = self.elemen
+	local dari = susunan(self)
+	local boleh = Goresan.boleh(self.bekal, dari)
+	if dari and not next(boleh) then
+		dari, boleh = nil, Goresan.boleh(self.bekal, nil) -- simbol ini tidak bisa ditumpuk lagi
+	end
+	local h = Goresan.kenali(g.p, self.jari, boleh)
+	local peran = if h.nama then Goresan.sambung(dari, h.nama) else nil
 	local gagal: string? = nil
-	if not h.nama then
-		gagal = ALASAN[h.alasan](h)
-		if h.mirip and h.mirip ~= "bintang" then
+	if not peran then
+		gagal = ALASAN[h.alasan or "asing"](h)
+		local mirip = if h.mirip then Goresan.sambung(dari, h.mirip) else nil
+		if mirip then
 			-- perlihatkan bentuk terdekatnya untuk dibandingkan
-			self.contoh = { bentuk = h.mirip, sampai = kini + 2, lama = 2 }
+			self.contoh = { peran = mirip, sampai = kini + 2, lama = 2 }
 		end
-	elseif not Goresan.PERAN[h.nama] then
-		gagal = "Bintang untuk mantra besar nanti"
-	else
+	elseif not dari then
 		local r = racikan(self)
 		if r and table.find(r.elemen, e) then
 			gagal = "Pilih elemen lain untuk combo"
@@ -236,19 +290,25 @@ function Lukis.selesai(self: any)
 			gagal = `{Data.NAMA_ELEMEN[e]} masih mengisi ulang`
 		end
 	end
-	self.sisa = { p = g.p, sejak = kini, warna = if gagal then ABU else WARNA[e], bentuk = if gagal then nil else h.nama }
+	self.sisa = { p = g.p, sejak = kini, warna = if gagal then ABU else WARNA[e], peran = if gagal then nil else peran }
 	if gagal then
 		self:tulis(gagal, 2.2)
 		return
 	end
-	local peran = Goresan.PERAN[h.nama :: string]
+	self.contoh = nil
+	if not table.find(self.bekal, peran :: string) then
+		-- baru induknya: tunggu goresan berikutnya, belum mengirim apa pun
+		self.susun = { e = e, peran = peran, sejak = kini, sampai = kini + 1.5 }
+		self:tulis("Tambah satu goresan lagi", 1.5)
+		return
+	end
+	self.susun = { e = e, peran = peran, sejak = kini }
 	for _, k in self.keping do
 		if k.peran == peran then
 			k.menyala = kini
 			self:tulis(k.nama.Text, 1)
 		end
 	end
-	self.contoh = nil
 	self.berhasil += 1
 	self.minta("tekan", e, peran)
 end
@@ -312,7 +372,9 @@ local function gambarKeping(self: any, r: any, jam: number)
 	local e = self.elemen
 	local sambung = r and not table.find(r.elemen, e)
 	-- isinya hanya berubah kalau elemen atau racikannya berganti
-	local tanda = e .. (if sambung then table.concat(r.k, "+") else "")
+	local dari = susunan(self)
+	local lanjut = if dari then Goresan.boleh(self.bekal, dari) else {}
+	local tanda = e .. (if sambung then table.concat(r.k, "+") else "") .. (dari or "")
 	for _, k in self.keping do
 		if self.tandaKeping ~= tanda then
 			local nama = Data.SKILL[Data.kunci(e, k.peran)].nama
@@ -328,11 +390,14 @@ local function gambarKeping(self: any, r: any, jam: number)
 			end
 			k.nama.Text = nama
 			k.nama.TextColor3 = if gabung then EMAS else PUTIH
-			k.gambar:gambar(rapi(k.bentuk, Vector2.new(KEPING.X / 2, 14), 11), WARNA[e], 2, 0) -- garis tipis persis seperti yang digambar
+			k.lanjut = dari ~= nil and Goresan.INDUK[k.peran] == dari and next(lanjut) ~= nil
+			k.gambar:gambar(rapi(k.peran, Vector2.new(KEPING.X / 2, 14), 11), WARNA[e], 2, 0) -- garis tipis persis seperti yang digambar
 		end
 		local u = math.clamp((jam - k.menyala) / 0.6, 0, 1)
 		k.t.BackgroundColor3 = WARNA[e]:Lerp(GELAP, u)
-		k.garis.Transparency = 0.8 * u
+		-- yang bisa diteruskan dari simbol tadi berbingkai kuning
+		k.garis.Color, k.garis.Thickness = if k.lanjut then EMAS else PUTIH, if k.lanjut then 2 else 1
+		k.garis.Transparency = if k.lanjut then 0 else 0.8 * u
 	end
 	self.tandaKeping = tanda
 end
@@ -342,21 +407,21 @@ local function gambarGoresan(self: any, jam: number)
 	-- panduan samar: diminta lewat petunjuk, atau bentuk terdekat setelah gagal
 	if c and jam < c.sampai then
 		local u = math.min(1, (c.sampai - jam) / 0.4)
-		self.panduan:gambar(rapi(c.bentuk, self.tengah, self.jari * 0.62), WARNA[self.elemen], 3, 1 - 0.6 * u)
+		self.panduan:gambar(rapi(c.peran, self.tengah, self.jari * 0.62), WARNA[self.elemen], 3, 1 - 0.6 * u)
 	else
 		self.contoh = nil
 		self.panduan:gambar({}, PUTIH, 1, 1)
 	end
 	if g then
-		self.pijar:gambar(g.p, WARNA[self.elemen], 13, 0.62)
-		self.inti:gambar(g.p, PUTIH, 4.5, 0)
+		self.pijar:gambar({ g.p }, WARNA[self.elemen], 13, 0.62)
+		self.inti:gambar({ g.p }, PUTIH, 4.5, 0)
 	elseif s then
 		local v = jam - s.sejak
-		if s.bentuk then
+		if s.peran then
 			-- goresannya berganti jadi bentuk rapi yang menyala, mengembang, lalu hilang
 			local u = math.clamp(v / 0.55, 0, 1)
 			local besar = self.jari * (0.5 + 0.16 * math.min(1, v / 0.12) + 0.25 * u * u)
-			local p = rapi(s.bentuk, self.tengah, besar)
+			local p = rapi(s.peran, self.tengah, besar)
 			self.pijar:gambar(p, s.warna, 16, 0.45 + 0.55 * u)
 			self.inti:gambar(p, PUTIH, 5.5, u * u)
 			if u >= 1 then
@@ -371,7 +436,7 @@ local function gambarGoresan(self: any, jam: number)
 				p[i] = q + dx
 			end
 			self.pijar:gambar({}, s.warna, 1, 1)
-			self.inti:gambar(p, s.warna, 4.5, 0.2 + 0.8 * u)
+			self.inti:gambar({ p }, s.warna, 4.5, 0.2 + 0.8 * u)
 			if u >= 1 then
 				self.sisa = nil
 			end

@@ -1,5 +1,6 @@
 --!strict
--- Mengenali bentuk yang digambar jempol: garis, segitiga, lingkaran, zigzag, puncak, lembah, dan bintang (disimpan untuk mantra besar).
+-- Mengenali satu goresan jempol: garis, segitiga, lingkaran, zigzag, puncak, lembah, kotak, sabit, spiral, delapan, bintang, atau ketukan.
+-- Simbol bertumpuk dikenali goresan demi goresan: goresan pertama memberi simbol induknya, goresan berikutnya menambahinya (lihat "sambung").
 -- Cara kerjanya mengikuti Protractor (Li 2010): titik goresan dibandingkan berurutan dengan bentuk acuan pada putaran terbaiknya,
 -- yang langsung didapat dari rumus. Di sini titik mulai, arah goresan, dan cermin juga bebas. Sebelum dibandingkan, gambarnya
 -- diregangkan sampai sama lebar ke semua arah, jadi segitiga gepeng dan lingkaran lonjong tetap dikenali.
@@ -9,35 +10,59 @@ local Simbol = require(script.Parent.Simbol)
 local Goresan = {}
 
 export type Hasil = {
-	nama: string?, -- bentuk yang dikenali, nil kalau tidak jelas
-	mirip: string?, -- bentuk terdekat, juga saat gagal
+	nama: string?, -- jenis goresan yang dikenali, nil kalau tidak jelas
+	mirip: string?, -- jenis terdekat, juga saat gagal
 	kedua: string?, -- saingannya kalau gambarnya ada di antara dua bentuk
 	alasan: string?, -- "kecil", "antara", "asing"
 	jarak: number, -- makin kecil makin mirip
 }
+type Titik = { Vector2 }
 
-Goresan.PERAN = {} :: { [string]: string }
-Goresan.DAFTAR = {} :: { string }
-Goresan.NAMA = {} :: { [string]: string }
-Goresan.DARI_PERAN = {} :: { [string]: string }
--- bentuk rapi untuk panduan dan lingkaran sihir, persis seperti digambar
-Goresan.RAPI = {} :: { [string]: { Vector2 } }
-local JENIS = {} :: { [string]: string } -- "puncak" -> simbol berjenis itu
+Goresan.NAMA = {} :: { [string]: string } -- nama simbol tiap peran
+Goresan.RAPI = {} :: { [string]: { Titik } } -- goresan rapi tiap peran, untuk panduan dan lingkaran sihir
+Goresan.BENTUK = {} :: { [string]: Titik } -- goresan rapi tiap jenis
+Goresan.NAMA_JENIS = {} :: { [string]: string }
+Goresan.INDUK = {} :: { [string]: string }
+local ISI = {} :: { [string]: any }
 for _, s in Simbol do
-	Goresan.NAMA[s.id], Goresan.RAPI[s.id], JENIS[s.jenis] = s.nama, s.titik, s.id
-	if s.peran then
-		table.insert(Goresan.DAFTAR, s.id)
-		Goresan.PERAN[s.id], Goresan.DARI_PERAN[s.peran] = s.peran, s.id
+	ISI[s.peran], Goresan.NAMA[s.peran], Goresan.RAPI[s.peran] = s, s.nama, s.garis
+	if s.dari then
+		Goresan.INDUK[s.peran] = s.dari
+	else
+		Goresan.BENTUK[s.tambah], Goresan.NAMA_JENIS[s.tambah] = s.garis[1], s.nama
 	end
+end
+
+-- Simbol yang terjadi kalau goresan sejenis ini ditambahkan di atas simbol "dari" (nil = goresan pertama)
+function Goresan.sambung(dari: string?, jenis: string): string?
+	for _, s in Simbol do
+		if s.dari == dari and s.tambah == jenis then
+			return s.peran
+		end
+	end
+	return nil
+end
+-- Jenis goresan yang berguna sekarang, kalau hanya simbol di daftar ini yang boleh keluar
+function Goresan.boleh(daftar: { string }, dari: string?): { [string]: boolean }
+	local hasil = {}
+	for _, peran in daftar do
+		local s = ISI[peran]
+		while s do
+			if s.dari == dari then
+				hasil[s.tambah] = true
+				break
+			end
+			s = if s.dari then ISI[s.dari] else nil
+		end
+	end
+	return hasil
 end
 
 local N = 32 -- titik per gambar saat dicocokkan
 local KECIL = 0.27 -- gambar terkecil, dibanding jari-jari lingkaran gambar
 local LURUS = { 0.88, 0.72, 0.2 } -- jarak ujung ke ujung dibagi panjang goresan; yang lebih goyang boleh asal pipih
-local BATAS = { lingkaran = 0.45, segitiga = 0.45, bintang = 0.45, zigzag = 0.62 } :: { [string]: number } -- lebih jauh dari ini berarti tidak mirip
+local BATAS = { lingkaran = 0.45, segitiga = 0.45, kotak = 0.42, bintang = 0.45, zigzag = 0.62, sabit = 0.42, delapan = 0.5 } :: { [string]: number } -- lebih jauh dari ini berarti tidak mirip
 local SELISIH = 0.03 -- dua bentuk yang bedanya kurang dari ini dianggap meragukan
-
-type Titik = { Vector2 }
 
 local function panjang(p: Titik): number
 	local l = 0
@@ -165,8 +190,20 @@ local function awan(p: Titik): Awan
 	return { x = x, y = y }
 end
 
-local TERTUTUP = { lingkaran = { awan(lingkaran(48)) }, segitiga = { awan(Goresan.RAPI.segitiga) }, bintang = { awan(Goresan.RAPI.bintang) } }
+-- busur lingkaran sekian derajat
+local function busur(derajat: number): Titik
+	local p = {}
+	for i = 0, 24 do
+		local a = math.rad(derajat) * (i / 24 - 0.5)
+		table.insert(p, Vector2.new(math.cos(a), math.sin(a)))
+	end
+	return p
+end
+local B = Goresan.BENTUK
+local TERTUTUP = { lingkaran = { awan(lingkaran(48)) }, segitiga = { awan(B.segitiga) }, kotak = { awan(B.kotak) }, bintang = { awan(B.bintang) } }
+local TERLIPAT = { delapan = { awan(B.delapan) } } -- tertutup, tapi belokannya saling meniadakan
 local TERBUKA = { zigzag = { awan(gerigi(3)), awan(gerigi(4)), awan(gerigi(5)) } }
+local LENGKUNG = { sabit = { awan(busur(130)), awan(busur(180)), awan(busur(235)) } }
 
 -- ---------- mencocokkan ----------
 -- Jarak dua gambar pada putaran terbaiknya, 0 berarti sama persis. geser = titik mulai acuan digeser sekian titik.
@@ -187,8 +224,11 @@ local function beda(a: Awan, b: Awan, geser: number): number
 	return math.sqrt(math.max(0, 2 - 2 * math.sqrt(s)))
 end
 
-local function cocokkan(p: Awan, daftar: { [string]: { Awan } }, bebasMulai: boolean, jarak: { [string]: number })
+local function cocokkan(p: Awan, daftar: { [string]: { Awan } }, bebasMulai: boolean, jarak: { [string]: number }, boleh: { [string]: boolean }?)
 	for nama, semua in daftar do
+		if boleh and not boleh[nama] then
+			continue
+		end
 		local terbaik = math.huge
 		for _, t in semua do
 			for geser = 0, if bebasMulai then N - 1 else 0 do
@@ -235,10 +275,9 @@ end
 -- arah sudut tiap simbolnya, dibaca dari rancangannya
 local ARAH = {} :: { [string]: Vector2 }
 for _, jenis in { "puncak", "lembah" } do
-	local id = JENIS[jenis]
-	local arah = id and siku(Goresan.ratakan(Goresan.RAPI[id], 48))
-	if id and arah then
-		ARAH[id] = arah
+	local arah = siku(Goresan.ratakan(B[jenis], 48))
+	if arah then
+		ARAH[jenis] = arah
 	end
 end
 local MIRING = math.cos(math.rad(52)) -- sejauh ini gambarnya boleh miring
@@ -252,38 +291,79 @@ local function lebar(p: Titik): number
 	return math.max(b.X - a.X, b.Y - a.Y)
 end
 
--- p sudah rata 48 titik; longgar mengalikan batas kemiripannya
-local function nilai(p: Titik, longgar: number): Hasil
+-- Seberapa bersudut empat: jari-jari kotak naik turun empat kali sekeliling, jari-jari lingkaran rata
+local function bersudutEmpat(q: Awan): number
+	local rata, c, s = 0, 0, 0
+	for i = 1, N do
+		rata += math.sqrt(q.x[i] ^ 2 + q.y[i] ^ 2) / N
+	end
+	for i = 1, N do
+		local r, a = math.sqrt(q.x[i] ^ 2 + q.y[i] ^ 2) / rata - 1, math.atan2(q.y[i], q.x[i]) * 4
+		c += r * math.cos(a)
+		s += r * math.sin(a)
+	end
+	return math.sqrt(c * c + s * s) / N
+end
+local EMPAT = 0.033
+
+-- Berputar beberapa kali sambil menjauh dari tengahnya; bintang juga berputar dua kali, tapi mulainya dari ujung luar
+local function pilin(p: Titik, putar: number): boolean
+	if putar < 430 then
+		return false
+	end
+	local c = sebaran(p)
+	local maks = 0
+	for _, q in p do
+		maks = math.max(maks, (q - c).Magnitude)
+	end
+	local a, b = (p[1] - c).Magnitude / maks, (p[#p] - c).Magnitude / maks
+	return math.min(a, b) < 0.45 and math.max(a, b) > 0.6
+end
+
+-- p sudah rata 48 titik; longgar mengalikan batas kemiripannya; boleh = jenis yang berguna sekarang, nil = semua
+local function nilai(p: Titik, longgar: number, boleh: { [string]: boolean }?): Hasil
+	local function ada(jenis: string): boolean
+		return boleh == nil or boleh[jenis] == true
+	end
 	local lurus = (p[#p] - p[1]).Magnitude / panjang(p)
 	local _, xx, xy, yy = sebaran(p)
 	local beda2 = math.sqrt((xx - yy) ^ 2 + 4 * xy * xy)
 	local pipih = math.sqrt(math.max(0, xx + yy - beda2) / (xx + yy + beda2))
-	if lurus > LURUS[1] or (lurus > LURUS[2] and pipih < LURUS[3]) then
+	if ada("garis") and (lurus > LURUS[1] or (lurus > LURUS[2] and pipih < LURUS[3])) then
 		return { nama = "garis", mirip = "garis", kedua = nil, alasan = nil, jarak = 1 - lurus }
 	end
-	local ujung = siku(p)
+	local putar = belok(p)
+	if ada("spiral") and pilin(p, putar) then
+		return { nama = "spiral", mirip = "spiral", kedua = nil, alasan = nil, jarak = 0.2 }
+	end
+	local ujung = if ada("puncak") or ada("lembah") then siku(p) else nil
 	if ujung then
 		local pilih, u = nil :: string?, -1
 		for id, arah in ARAH do
-			if ujung:Dot(arah) > u then
+			if ada(id) and ujung:Dot(arah) > u then
 				pilih, u = id, ujung:Dot(arah)
 			end
 		end
-		if pilih then
+		if pilih and (u > MIRING or not ada("sabit")) then
 			-- sudut yang menghadap ke samping bukan keduanya
 			return { nama = if u > MIRING then pilih else nil, mirip = pilih, kedua = nil, alasan = if u > MIRING then nil else "asing", jarak = 1 - u }
 		end
 	end
 	local q = awan(p)
-	local putar = belok(p)
 	local jarak: { [string]: number } = {}
 	-- ujung yang terbuka lebar tidak pernah berarti bentuk tertutup
 	local terbuka = (p[#p] - p[1]).Magnitude > 0.7 * lebar(p)
 	if putar > 170 and not terbuka then
-		cocokkan(q, TERTUTUP, true, jarak)
+		cocokkan(q, TERTUTUP, true, jarak, boleh)
+	end
+	if putar < 170 and not terbuka then
+		cocokkan(q, TERLIPAT, true, jarak, boleh)
 	end
 	if putar < 250 or terbuka then
-		cocokkan(q, TERBUKA, false, jarak)
+		cocokkan(q, TERBUKA, false, jarak, boleh)
+	end
+	if terbuka and putar > 80 and putar < 300 then
+		cocokkan(q, LENGKUNG, false, jarak, boleh)
 	end
 	local a: string?, b: string? = nil, nil
 	for nama, d in jarak do
@@ -293,13 +373,25 @@ local function nilai(p: Titik, longgar: number): Hasil
 			b = nama
 		end
 	end
+	if not a then
+		-- tidak satu pun yang boleh keluar sekarang berbentuk seperti ini
+		local mirip = nil
+		for _, jenis in { "garis", "puncak", "lembah", "lingkaran", "segitiga", "sabit", "kotak" } do
+			mirip = mirip or (if boleh and boleh[jenis] then jenis else nil)
+		end
+		return { nama = nil, mirip = mirip, kedua = nil, alasan = "asing", jarak = math.huge }
+	end
 	local terdekat = a :: string
 	if jarak[terdekat] > BATAS[terdekat] * longgar then
-		-- bintang belum jadi mantra, jadi yang disarankan selalu salah satu dari empat bentuk
-		if terdekat == "bintang" and b then
-			terdekat = b
-		end
 		return { nama = nil, mirip = terdekat, kedua = nil, alasan = "asing", jarak = jarak[terdekat] }
+	elseif b and (terdekat == "kotak" or terdekat == "lingkaran") and (b == "kotak" or b == "lingkaran") and jarak[b] - jarak[terdekat] < 0.12 then
+		-- keduanya hampir sama kalau sudutnya membulat, jadi ditentukan dari sudutnya
+		local e = bersudutEmpat(q)
+		if math.abs(e - EMPAT) > 0.002 then
+			local pilih = if e > EMPAT then "kotak" else "lingkaran"
+			return { nama = pilih, mirip = pilih, kedua = nil, alasan = nil, jarak = jarak[pilih] }
+		end
+		return { nama = nil, mirip = terdekat, kedua = b, alasan = "antara", jarak = jarak[terdekat] }
 	elseif b and jarak[b] - jarak[terdekat] < SELISIH then
 		return { nama = nil, mirip = terdekat, kedua = b, alasan = "antara", jarak = jarak[terdekat] }
 	end
@@ -307,7 +399,7 @@ local function nilai(p: Titik, longgar: number): Hasil
 end
 
 -- titik = letak jari di layar, jari = jari-jari lingkaran gambar dalam satuan yang sama
-function Goresan.kenali(titik: Titik, jari: number): Hasil
+function Goresan.kenali(titik: Titik, jari: number, boleh: { [string]: boolean }?): Hasil
 	local p: Titik = {}
 	for _, q in titik do
 		if #p == 0 or (q - p[#p]).Magnitude > 0.5 then
@@ -319,10 +411,13 @@ function Goresan.kenali(titik: Titik, jari: number): Hasil
 		min, maks = min:Min(q), maks:Max(q)
 	end
 	if #p < 3 and (#p < 2 or (maks - min).Magnitude < jari * KECIL) or (maks - min).Magnitude < jari * KECIL then
+		if boleh and boleh.titik and #titik > 0 then
+			return { nama = "titik", mirip = "titik", kedua = nil, alasan = nil, jarak = 0 }
+		end
 		return { nama = nil, mirip = nil, kedua = nil, alasan = "kecil", jarak = math.huge }
 	end
 	p = haluskan(haluskan(Goresan.ratakan(p, 48)))
-	local h = nilai(p, 1)
+	local h = nilai(p, 1, boleh)
 	if h.nama then
 		return h
 	end
@@ -330,7 +425,7 @@ function Goresan.kenali(titik: Titik, jari: number): Hasil
 	for _, buang in { { 5, 0 }, { 0, 5 }, { 5, 5 } } do
 		local sisa = {}
 		table.move(p, 1 + buang[1], #p - buang[2], 1, sisa)
-		local lagi = nilai(sisa, 0.72) -- sudah dipotong, jadi harus lebih mirip
+		local lagi = nilai(sisa, 0.72, boleh) -- sudah dipotong, jadi harus lebih mirip
 		if lagi.nama and (not h.nama or lagi.jarak < h.jarak) then
 			h = lagi
 		end

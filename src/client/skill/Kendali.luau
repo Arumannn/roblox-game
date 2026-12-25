@@ -1,5 +1,5 @@
 --!strict
--- Tombol skill. HP: ketuk = serang, tahan lalu geser = lima skill lainnya. Komputer: 1 sampai 5, atau tahan angka lalu Q E R F G.
+-- Tombol skill. HP: ketuk = simbol pertama, tahan lalu geser = lima lainnya. Komputer: 1 sampai 5, atau tahan angka lalu Q E R F G.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
@@ -18,14 +18,15 @@ local GAMBAR = { api = { "ikon_api", { 0, 6, 36 } }, es = { "ikon_es", { 0, 6, 3
 -- arah tombol elemen dari tombol lompat, dan arah pilihan dari tombol elemen
 local LINGKAR = { Vector2.new(-112, 6), Vector2.new(-88, -80), Vector2.new(-4, -116), Vector2.new(-188, -40), Vector2.new(-156, -130) }
 -- pilihan berjajar tiap 30 derajat, mulai dari sudut ini untuk tiap tombol supaya tidak keluar layar
-local KIPAS, JARAK_SUDUT, AWAL = { "tahan", "puncak", "area", "silang", "gerak" }, 30, { 184, 188, 206, 188, 200 }
-local HURUF = { tahan = "Q", area = "E", gerak = "R", puncak = "F", silang = "G" }
+-- isinya simbol kedua sampai keenam dari bekal; simbol pertama keluar saat tombolnya diketuk
+local BANYAK, JARAK_SUDUT, AWAL = 5, 30, { 184, 188, 206, 188, 200 }
+local HURUF = { "Q", "E", "R", "F", "G" }
 local function arahPilihan(tombol: number, i: number): Vector2
 	local a = math.rad(AWAL[tombol] - (i - 1) * JARAK_SUDUT)
 	return Vector2.new(math.cos(a), -math.sin(a))
 end
 local KUNCI = { [Enum.KeyCode.One] = 1, [Enum.KeyCode.Two] = 2, [Enum.KeyCode.Three] = 3, [Enum.KeyCode.Four] = 4, [Enum.KeyCode.Five] = 5 }
-local PERAN = { [Enum.KeyCode.Q] = "tahan", [Enum.KeyCode.E] = "area", [Enum.KeyCode.R] = "gerak", [Enum.KeyCode.F] = "puncak", [Enum.KeyCode.G] = "silang" }
+local PILIH = { [Enum.KeyCode.Q] = 2, [Enum.KeyCode.E] = 3, [Enum.KeyCode.R] = 4, [Enum.KeyCode.F] = 5, [Enum.KeyCode.G] = 6 }
 
 local Kendali = {}
 Kendali.__index = Kendali
@@ -38,7 +39,7 @@ end
 function Kendali.baru(tekan: (string, string) -> (), waktu: () -> number): any
 	local layar = Players.LocalPlayer:WaitForChild("PlayerGui")
 	local gui = buat("ScreenGui", { Name = "SkillTombol", ResetOnSpawn = false, DisplayOrder = 7, ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets, ZIndexBehavior = Enum.ZIndexBehavior.Sibling }, layar)
-	local self = setmetatable({ tekan = tekan, waktu = waktu, gui = gui, tombol = {}, siap = {}, racik = nil, pegang = nil, pesanSejak = -9, terlihat = true, padaKunci = nil }, Kendali)
+	local self = setmetatable({ tekan = tekan, waktu = waktu, gui = gui, tombol = {}, siap = {}, racik = nil, pegang = nil, pesanSejak = -9, terlihat = true, padaKunci = nil, bekal = table.move(Data.PERAN, 1, Data.BEKAL, 1, {}) }, Kendali)
 	for i, e in Data.ELEMEN do
 		local t = buat("TextButton", { Name = e, AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(UKURAN, UKURAN), BackgroundColor3 = WARNA[e], BackgroundTransparency = 0.12, AutoButtonColor = false, Text = "", ZIndex = 2 }, gui)
 		bulatkan(t)
@@ -63,11 +64,11 @@ function Kendali.baru(tekan: (string, string) -> (), waktu: () -> number): any
 		end)
 	end
 	self.pilihan = {}
-	for i, k in KIPAS do
+	for i = 1, BANYAK do
 		local p = buat("TextLabel", { AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(66, 50), BackgroundColor3 = GELAP, BackgroundTransparency = 0.1, Font = Enum.Font.GothamBold, TextSize = 12, TextWrapped = true, TextColor3 = PUTIH, Text = "", Visible = false, ZIndex = 20 }, gui)
 		buat("UICorner", { CornerRadius = UDim.new(0, 14) }, p)
 		local g = buat("UIStroke", { Color = PUTIH, Thickness = 2, Transparency = 0.6, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, p)
-		self.pilihan[i] = { p = p, peran = k, nomor = i, garis = g }
+		self.pilihan[i] = { p = p, nomor = i, garis = g }
 	end
 	self.pesan = buat("TextLabel", { Name = "Pesan", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -38), Size = UDim2.fromOffset(250, 28), BackgroundColor3 = GELAP, BackgroundTransparency = 0.25, Font = Enum.Font.GothamMedium, TextSize = 15, TextColor3 = PUTIH, Text = "", Visible = false, ZIndex = 8 }, gui)
 	buat("UICorner", { CornerRadius = UDim.new(0, 8) }, self.pesan)
@@ -95,10 +96,10 @@ function Kendali.baru(tekan: (string, string) -> (), waktu: () -> number): any
 			self.padaKunci(i)
 		elseif i and self.tombol[i] then
 			self.pegang = { i = i, mulai = os.clock(), kunci = input.KeyCode }
-		elseif PERAN[input.KeyCode] and self.pegang and self.pegang.kunci then
+		elseif PILIH[input.KeyCode] and self.pegang and self.pegang.kunci then
 			local g = self.pegang
 			self.pegang = nil
-			self.tekan(self.tombol[g.i].e, PERAN[input.KeyCode])
+			self.tekan(self.tombol[g.i].e, self.bekal[PILIH[input.KeyCode]])
 		end
 	end)
 	return self
@@ -138,9 +139,9 @@ function Kendali.lepasPegang(self: any)
 	self.pegang = nil
 	local e = self.tombol[g.i].e
 	if tujuan then
-		self.tekan(e, tujuan.peran)
+		self.tekan(e, self.bekal[tujuan.nomor + 1])
 	elseif os.clock() - g.mulai < TAHAN + 0.12 then
-		self.tekan(e, "serang")
+		self.tekan(e, self.bekal[1])
 	end
 	-- ditahan lalu dilepas tanpa memilih = batal
 end
@@ -198,7 +199,7 @@ function Kendali.gambar(self: any)
 		local nama = ""
 		if sesudah and not dalam and sisa <= 0 then
 			local coba = table.clone(sesudah.k)
-			table.insert(coba, Data.kunci(b.e, "serang"))
+			table.insert(coba, Data.kunci(b.e, self.bekal[1]))
 			local h = Racik.campur(coba)
 			nama = if h then h.nama else ""
 		elseif sesudah and dalam == #sesudah.elemen then
@@ -218,10 +219,10 @@ function Kendali.gambar(self: any)
 			local b = self.tombol[g.i]
 			local pos = pusat + LINGKAR[g.i] + arahPilihan(g.i, k.nomor) * JARAK
 			k.p.Position = UDim2.fromOffset(pos.X, pos.Y)
-			local s = Data.SKILL[Data.kunci(b.e, k.peran)]
+			local s = Data.SKILL[Data.kunci(b.e, self.bekal[k.nomor + 1])]
 			local teks = s.nama
 			if g.kunci then
-				teks = HURUF[k.peran] .. ": " .. teks
+				teks = HURUF[k.nomor] .. ": " .. teks
 			end
 			k.p.Text = teks
 			k.p.BackgroundColor3 = if tujuan == k then WARNA[b.e] else GELAP

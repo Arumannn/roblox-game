@@ -621,7 +621,7 @@ Gambar["R.area|api+tanah"] = function(kit, e, umur, m, t)
 	end
 end
 Habis["R.area|api+tanah"] = ya
-for nama, r in { lava = 1, bara = 1, kawah = 1 } do
+for nama, r in { lava = 1, bara = 1, kawah = 1, lubang = 1 } do
 	Gambar["G." .. nama] = function(kit, e, umur, m, t)
 		kolamLava(kit, e, umur, t, e.angka.r, e.angka.lama, nil)
 	end

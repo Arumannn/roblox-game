@@ -37,6 +37,23 @@ function Periksa.tekan(elemen: any, peran: any): (string?, string?)
 	return Data.ELEMEN[e], Data.PERAN[p]
 end
 
+-- Enam simbol berbeda yang mau dibawa, dari nomor-nomor kiriman HP
+function Periksa.bekal(nilai: any): ({ number }?, { string })
+	if type(nilai) ~= "table" then
+		return nil, {}
+	end
+	local daftar, peran, ada = {}, {}, {}
+	for i = 1, Data.BEKAL do
+		local n = bulat(nilai[i], #Data.PERAN)
+		if not n or ada[n] then
+			return nil, {}
+		end
+		ada[n] = true
+		daftar[i], peran[i] = n, Data.PERAN[n]
+	end
+	return daftar, peran
+end
+
 -- Ember token: boleh beruntun sebentar, lalu dibatasi per detik.
 function Periksa.pembatas(isi: number, perDetik: number)
 	local ember: { [any]: { token: number, terakhir: number } } = {}

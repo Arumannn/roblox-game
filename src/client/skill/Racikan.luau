@@ -12,26 +12,25 @@ local TINTA = { api = "retak_api", angin = "putih", es = "retak_es", petir = "re
 
 -- Bentuk mantranya melayang di depan dada, jadi semua orang melihat apa yang baru digambar
 local function mantra(kit: any, kunci: string, cf: CFrame, r: number, putar: number)
-	local e, peran = string.match(kunci, "^(%a+):(%a+)$")
-	local bentuk = Goresan.DARI_PERAN[peran :: string]
+	local e, peran = string.match(kunci, "^(%a+):([%a%d]+)$")
 	local c = Hiasan.CORAK[e :: string]
 	if r < 0.15 then
 		return
 	end
 	kit:utuh("alas", c.lingkar, cf * PUTAR(math.pi / 2, 0, 0) * PUTAR(0, putar, 0), V(r * 1.35, 1, r * 1.35), 0.9)
-	local p = Goresan.RAPI[bentuk]
-	if #p > 12 then
-		-- lengkungnya cukup 12 ruas
-		local q = {}
-		for i = 0, 12 do
-			q[i + 1] = p[1 + math.floor(i * (#p - 1) / 12 + 0.5)]
+	local semua = Goresan.RAPI[peran :: string]
+	for _, p in semua do
+		-- lengkungnya cukup 12 ruas, lebih sedikit kalau goresannya banyak
+		local n = math.min(#p - 1, if #semua > 1 then 9 else 12)
+		if #p == 1 then
+			kit:utuh("bola", TINTA[e :: string], cf * CFrame.new(p[1].X * r, -p[1].Y * r, 0.08), V(0.14, 0.14, 0.14))
 		end
-		p = q
-	end
-	for i = 2, #p do
-		local a, b = cf * V(p[i - 1].X * r, -p[i - 1].Y * r, 0.08), cf * V(p[i].X * r, -p[i].Y * r, 0.08)
-		-- garis tipis, sama seperti yang digambar
-		kit:utuh("bola", TINTA[e :: string], CFrame.lookAt((a + b) / 2, b), V(0.06, 0.06, (b - a).Magnitude / 2 + 0.05))
+		for i = 1, n do
+			local q, u = p[1 + math.floor((i - 1) * (#p - 1) / n + 0.5)], p[1 + math.floor(i * (#p - 1) / n + 0.5)]
+			local a, b = cf * V(q.X * r, -q.Y * r, 0.08), cf * V(u.X * r, -u.Y * r, 0.08)
+			-- garis tipis, sama seperti yang digambar
+			kit:utuh("bola", TINTA[e :: string], CFrame.lookAt((a + b) / 2, b), V(0.06, 0.06, (b - a).Magnitude / 2 + 0.05))
+		end
 	end
 end
 

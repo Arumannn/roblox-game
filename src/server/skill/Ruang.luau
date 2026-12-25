@@ -5,14 +5,17 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local bersama = ReplicatedStorage:WaitForChild("Skill")
 local Skill = require(bersama) :: any
 local Medan = require(bersama:WaitForChild("Medan")) :: any
+local Data = require(bersama:WaitForChild("Data")) :: any
+local Racik = require(bersama:WaitForChild("Racik")) :: any
 local Cast = require(script.Parent.Cast) :: any
+local Ilmu = require(script.Parent.Ilmu) :: any
 local Dunia = require(script.Parent.Dunia) :: any
 
 local Ruang = {}
 Ruang.__index = Ruang
 
 -- letak & hadap diisi tiap langkah dari badan aslinya; nil berarti badannya sedang tidak ada
-export type Anggota = { id: number, tim: string, cast: any, tuju: Vector3?, letak: Vector3?, hadap: Vector3?, bot: any? }
+export type Anggota = { id: number, tim: string, cast: any, tuju: Vector3?, letak: Vector3?, hadap: Vector3?, bot: any?, bekal: { [string]: boolean }? }
 
 function Ruang.baru(nomor: number, nama: string, latihan: boolean): any
 	local medan = Medan.baru(nama, Skill.ASAL + Vector3.new(nomor * Skill.JARAK_RUANG, 0, 0))
@@ -36,6 +39,16 @@ function Ruang.baru(nomor: number, nama: string, latihan: boolean): any
 	end
 	return self
 end
+
+-- daftar simbol jadi bentuk yang cepat diperiksa
+function Ruang.bekal(daftar: { string }): { [string]: boolean }
+	local isi = {}
+	for _, peran in daftar do
+		isi[peran] = true
+	end
+	return isi
+end
+Ruang.BEKAL_AWAL = Ruang.bekal(table.move(Data.PERAN, 1, Data.BEKAL, 1, {}))
 
 function Ruang.masuk(self: any, id: number, tim: string): Anggota
 	local a: Anggota = { id = id, tim = tim, cast = Cast.baru() }
@@ -86,18 +99,37 @@ function Ruang.tekan(self: any, id: number, elemen: string, peran: string, tuju:
 	if not self.dunia:bisaMeracik(id, kini) then
 		return { j = "tolak", e = elemen, s = "tidak bisa" }
 	end
+	-- skill dua babak yang babak keduanya masih boleh, misalnya kembali ke rune Pulang Kilat
+	local g = self.dunia.gratis[id]
+	if g and kini < g.sampai and g.kunci == Data.kunci(elemen, peran) and not a.cast.racik and a.letak then
+		self.dunia:lepas(Racik.dasar(g.kunci), id, a.letak, tuju, a.hadap or Vector3.new(0, 0, -1), kini)
+		return nil
+	end
+	if self.laga and a.bekal and not a.bekal[peran] then
+		return { j = "tolak", e = elemen, s = "tidak dibawa" }
+	end
 	local jadi, alasan = a.cast:tekan(elemen, peran, kini)
 	if not jadi then
 		return { j = "tolak", e = elemen, s = alasan, u = a.cast.siap[elemen] }
 	end
 	local r = a.cast.racik
+	local diri = self.dunia:cari(id)
+	if diri and #r.elemen > 1 and Ilmu.tanda(diri, "kunci", kini) then
+		-- gembok Kunci Es menutup begitu ia mulai mencampur
+		Ilmu.pakaiTanda(self.dunia, diri, "kunci")
+		self:batal(id)
+		diri.kebal = 0
+		self.dunia:kenakan(diri, 0, { { "Beku", 1.2 } }, kini)
+		return nil
+	end
 	self.dunia:kirim({ j = "racik", p = id, k = r.skill, t = r.mulai, u = r.keluar })
 	return nil
 end
 
-function Ruang.tahan(self: any, id: number, kini: number)
+-- tumpuk = goresan berikutnya di atas simbol yang sama, bukan elemen baru
+function Ruang.tahan(self: any, id: number, kini: number, tumpuk: boolean?)
 	local a = self.anggota[id]
-	if a and a.cast:tahan(kini) then
+	if a and (if tumpuk then a.cast:tahanTumpuk(kini) else a.cast:tahan(kini)) then
 		local r = a.cast.racik
 		self.dunia:kirim({ j = "racik", p = id, k = r.skill, t = r.mulai, u = r.keluar, lanjut = true })
 	end
@@ -106,7 +138,7 @@ end
 function Ruang.langkah(self: any, dt: number, kini: number)
 	local dunia = self.dunia
 	for id, a in self.anggota do
-		dunia.pemain[id] = a.letak
+		dunia.pemain[id], dunia.tuju[id] = a.letak, a.tuju
 		if not a.letak then
 			continue
 		end

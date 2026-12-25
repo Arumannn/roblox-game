@@ -535,9 +535,86 @@ def lembar():
     return dua_muka(kisi(8, 4, lambda u, v: V(u * 2 - 1, v, 0.03 * np.sin(u * TAU))))
 
 
+def bongkah():
+    """Bongkah kotak bersudut tumpul, sisi 2: balok es, peti, dan bata besar."""
+    return balok(2.0, 2.0, 2.0, 91, 0.10, 9, 0.02)
+
+
+def luar(m):
+    """Balik segitiganya kalau permukaannya menghadap ke dalam."""
+    a, b, c = (m.p[m.f[:, i]] for i in range(3))
+    if (np.cross(a, b) * c).sum() < 0: m.f = m.f[:, ::-1]
+    return m
+
+
+def gelang(nu=26, nv=9):
+    """Gelang gemuk rebah, jari-jari 1: mata rantai, borgol, dan bingkai."""
+    return luar(kisi(nu, nv, lambda u, v: V(np.cos(u * TAU) * (1 + 0.2 * np.cos(v * TAU)), 0.2 * np.sin(v * TAU), np.sin(u * TAU) * (1 + 0.2 * np.cos(v * TAU))), True))
+
+
+def kait():
+    """Mata kait bercakar dua, menghadap -Z, pangkalnya di belakang."""
+    def sisi(k):
+        g = [(k * 0.10, 0, 0.9), (k * 0.14, 0, 0.3), (k * 0.36, 0, -0.35), (k * 0.86, 0, -0.62), (k * 1.10, 0, -0.18), (k * 0.98, 0, 0.32)]
+        return luar(pipa(lengkung(g, 18), lambda v: 0.20 * (1 - v ** 3) + 0.015, 9))
+    b = luar(kisi(12, 8, lambda u, v: V(0.30 * np.sin(v * np.pi) * np.cos(u * TAU), 0.30 * np.sin(v * np.pi) * np.sin(u * TAU), 0.42 - 0.9 * v), True))
+    return gabung(sisi(1), sisi(-1), b, geser(gelang(), (0, 0, 1.12), putar("z", np.pi / 2), 0.26))
+
+
+def palu():
+    """Palu tempa: kepala bersegi dengan dua gelang tebal di ujungnya, gagang ke bawah. Tinggi kira-kira 5."""
+    k = [geser(balok(1.5, 1.35, 1.9, 101, 0.12, 5, 0.02), (0, 4.1, 0))]
+    for z in (-1, 1): k += [geser(balok(1.95, 1.8, 0.62, 103 + z, 0.10, 5, 0.02), (0, 4.1, z * 1.12)), geser(balok(1.55, 1.4, 0.22, 107 + z, 0.08, 3, 0.015), (0, 4.1, z * 1.5))]
+    k += [luar(pipa([(0, y, 0) for y in np.linspace(0.15, 3.6, 9)], lambda v: 0.17 + 0.03 * np.cos(v * 25), 10))]
+    k += [geser(gelang(14, 6), (0, y, 0), s=0.24) for y in (0.3, 1.5, 3.2)] + [geser(balok(0.5, 0.45, 0.5, 111, 0.2, 3, 0.02), (0, 0.05, 0))]
+    return gabung(*k)
+
+
+def pedang():
+    """Bilah lurus menghadap -Z, panjang 1 sampai ujungnya, dengan alur di tengah dan mata yang tipis."""
+    def f(u, v):
+        w = u * TAU; lebar = 0.062 * (1 - 0.18 * v) * (1 if v < 0.86 else max(0.0, 1 - ((v - 0.86) / 0.14) ** 1.6)); c, s = np.cos(w), np.sin(w)
+        return V(lebar * np.sign(c) * abs(c) ** 0.9, 0.018 * np.sign(s) * abs(s) ** 1.7 * (1 - 0.35 * np.exp(-(c / 0.25) ** 2)) * (1 - 0.6 * v), -v)
+    return luar(kisi(20, 22, f, True))
+
+
+def bor():
+    """Mata bor menghadap -Z: kerucut dengan tiga ulir dalam yang mengerucut. Panjang 3, jari-jari pangkal 1."""
+    def f(u, v):
+        w = u * TAU; r = (1 - v) ** 0.8 * (1 if v > 0.04 else v / 0.04); g = 0.5 + 0.5 * np.cos(3 * (w - v * 5.2)); r = r * (0.62 + 0.38 * g ** 0.6)
+        return V(np.cos(w) * r, np.sin(w) * r, 1.0 - 3.0 * v)
+    return luar(kisi(42, 24, f, True))
+
+
+def tungku():
+    """Tungku batu bulat bertutup kubah, mulutnya melengkung ke -Z, cerobong pendek di atas. Tinggi 3."""
+    badan = lathe([(0.0, 0.0), (1.12, 0.0), (1.16, 0.3), (1.02, 0.42), (1.08, 0.9), (1.04, 1.5), (0.86, 1.98), (0.56, 2.28), (0.42, 2.36), (0.42, 2.92), (0.52, 3.0), (0.36, 3.02), (0.30, 2.7), (0.0, 2.6)], 26)
+    d = derau3(badan.p * 2.2, 21); badan.p = badan.p * np.column_stack([1 + 0.035 * d, np.ones(len(d)), 1 + 0.035 * d])
+    m = [badan]
+    for i in range(9):
+        a = np.pi * i / 8; m.append(geser(geser(balok(0.34, 0.30, 0.52, 120 + i, 0.12, 3, 0.04), (0.66, 0, 0), putar("z", 0)), (0, 0.72, -0.94), putar("z", a)))
+    for x in (-0.66, 0.66): m.append(geser(balok(0.36, 0.55, 0.52, 131, 0.12, 3, 0.04), (x, 0.40, -0.94)))
+    m.append(geser(balok(1.7, 0.22, 0.6, 133, 0.12, 4, 0.03), (0, 0.11, -0.98)))
+    return gabung(*m)
+
+
+def patung():
+    """Sosok penyihir berdiri menghadap -Z, satu tangan terulur, memakai topi runcing. Tinggi kira-kira 6."""
+    m = [_bilah((-0.5, 0.35, 0.05), (-0.48, 1.9, 0), 0.40), _bilah((0.5, 0.35, -0.12), (0.46, 1.9, 0), 0.40),
+         lathe([(0.0, 1.0), (1.18, 1.0), (1.05, 1.5), (0.84, 2.2), (0.90, 2.9), (1.02, 3.6), (0.86, 4.0), (0.34, 4.2), (0.0, 4.25)], 18),
+         _bilah((-1.05, 3.75, 0), (-1.28, 2.75, 0.08), 0.32), _bilah((-1.28, 2.7, 0.08), (-1.12, 1.95, -0.22), 0.28),
+         _bilah((1.05, 3.75, 0), (1.25, 3.35, -0.8), 0.32), _bilah((1.25, 3.35, -0.85), (1.05, 3.75, -1.7), 0.28)]
+    m = [luar(q) for q in m]
+    m[2].p[:, 2] *= 0.72
+    m.append(geser(luar(kisi(16, 10, lambda u, v: V(np.cos(u * TAU) * np.sin(v * np.pi), np.cos(v * np.pi), np.sin(u * TAU) * np.sin(v * np.pi)), True)), (0, 4.78, -0.02), s=0.58)); topi = lathe([(0.0, 5.02), (1.02, 4.98), (1.0, 5.08), (0.62, 5.16), (0.5, 5.6), (0.30, 6.05), (0.10, 6.45), (0.0, 6.55)], 18)
+    topi = luar(topi); topi.p[:, 2] += 0.30 * np.clip(topi.p[:, 1] - 5.2, 0, 2) ** 1.5 * 0.5; m.append(topi)
+    q = gabung(*m); q.p = q.p * (1 + 0.012 * derau3(q.p * 2, 23))[:, None]; return q
+
+
 DAFTAR = dict(lidah=lidah, bola=bola, tebas=tebas, corong=corong, rok=rok, piring=piring, alas=alas, kristal=kristal, gugus=gugus, tombak=tombak,
               serpih=serpih, retak=retak, permata=permata, tirai=tirai, tiang=tiang, taring=taring, sabit=sabit, ruas=ruas, ombak=ombak, roda=roda, heliks=heliks, boneka=boneka, kayubakar=kayubakar,
-              petir=petir, selubung=selubung, menara=menara, batu=batu, lempeng=lempeng, pilar=pilar, kepalan=kepalan, kubah=kubah, panggung=panggung, lembar=lembar)
+              petir=petir, selubung=selubung, menara=menara, batu=batu, lempeng=lempeng, pilar=pilar, kepalan=kepalan, kubah=kubah, panggung=panggung, lembar=lembar,
+              bongkah=bongkah, gelang=gelang, kait=kait, palu=palu, pedang=pedang, bor=bor, tungku=tungku, patung=patung)
 BATAS = 3200  # segitiga per mesh
 
 

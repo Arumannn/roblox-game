@@ -68,8 +68,8 @@ do
 				jumlah += 1
 				beda[h.nama] = true
 			else
-				-- hanya tembok yang tidak memicu
-				assert((if Data.TINGGAL[x.bentuk] and not (x.bentuk == "tornado" and y.bentuk ~= "tornado" and Data.TINGGAL[y.bentuk]) then y else x).peran == "tahan", a .. " dan " .. b)
+				-- simbol penahan dan pembantu tidak memicu
+				assert(not Data.PEMICU[(if Data.TINGGAL[x.bentuk] and not (x.bentuk == "tornado" and y.bentuk ~= "tornado" and Data.TINGGAL[y.bentuk]) then y else x).peran], a .. " dan " .. b)
 			end
 		end
 	end
@@ -192,7 +192,7 @@ end
 
 -- ---------- pemeriksa pesan ----------
 do
-	local buruk = { { nil, 1 }, { "api", 1 }, { 0, 1 }, { 6, 1 }, { 1.5, 1 }, { 0 / 0, 1 }, { math.huge, 1 }, { 1, 7 }, { 1, {} }, { true, 1 }, { -1, 1 }, { 1, nil } }
+	local buruk = { { nil, 1 }, { "api", 1 }, { 0, 1 }, { 6, 1 }, { 1.5, 1 }, { 0 / 0, 1 }, { math.huge, 1 }, { 1, 99 }, { 1, {} }, { true, 1 }, { -1, 1 }, { 1, nil } }
 	for i = 1, 12 do
 		local b = buruk[i]
 		assert(Periksa.tekan(b[1], b[2]) == nil, "lolos: " .. i)
@@ -238,6 +238,9 @@ local function luka(p, id)
 end
 do
 	for kunci, s in Data.SKILL do
+		if table.find(Data.PERAN, s.peran) > 6 then
+			continue -- skill dari simbol bertumpuk punya tesnya sendiri: tests/skill-bab2 dan seterusnya
+		end
 		local p = Panggung.baru(AKAR)
 		diam(p)
 		p:tambahPemain(1, -7, if kunci == "api:gerak" then 24 elseif s.bentuk == "terjang" and not s.bebas then 33 elseif s.bentuk == "tembok" then 32 elseif s.bentuk == "kipas" then 34 else 48)
@@ -250,7 +253,7 @@ do
 			assert(n == 0, kunci)
 		end
 	end
-	cek("semua skill serang kena, skill bantu tidak melukai", true)
+	cek("30 skill pertama: yang menyerang kena, yang membantu tidak melukai", true)
 
 	local p = Panggung.baru(AKAR)
 	diam(p)
@@ -421,15 +424,18 @@ do
 	cek("tombol komputer 3 + E", U.hp[a].butuh ~= nil and a.PlayerGui.SkillTombol.es:FindFirstChildOfClass("UIStroke").Thickness == 4)
 	U.maju(9)
 	-- semua skill dan beberapa combo lewat tombol, termasuk siang ke malam
-	local GESER = {}
-	for i, peran in { "tahan", "puncak", "area", "silang", "gerak" } do
-		local a = math.rad(190 - (i - 1) * 30)
-		GESER[peran] = roblox.Vector2.new(math.cos(a), -math.sin(a)) * 60
-	end
 	local maks = 0
 	for i, peran in Data.PERAN do
+		local ke = (i - 1) % Data.BEKAL + 1
+		if ke == 1 and i > 1 then
+			local bawa = {}
+			for j = i, i + Data.BEKAL - 1 do
+				bawa[#bawa + 1] = Data.PERAN[(j - 1) % #Data.PERAN + 1]
+			end
+			U.bawa(a, bawa)
+		end
 		for _, e in Data.ELEMEN do
-			U.sentuh(a, e, GESER[peran])
+			U.sentuh(a, e, if ke > 1 then U.geser(e, ke) else nil)
 			U.maju(1.5)
 			maks = math.max(maks, T.dipindah)
 			U.maju(6)
@@ -442,6 +448,7 @@ do
 			end
 		end
 	end
+	U.bawa(a, table.move(Data.PERAN, 1, Data.BEKAL, 1, {}))
 	U.sentuh(a, "api")
 	U.maju(0.3)
 	U.sentuh(a, "angin")
@@ -461,7 +468,7 @@ do
 	local akar = a.Character:FindFirstChild("HumanoidRootPart")
 	akar.CFrame = roblox.CFrame.new(-7, 3, 3044)
 	local p0 = akar.Position
-	U.sentuh(a, "es", roblox.Vector2.new(0, -60))
+	U.sentuh(a, "es", U.geser("es", 4))
 	U.maju(3)
 	local d = (akar.Position - p0).Magnitude
 	cek("Seluncur Es memindahkan pemain sekitar 65 stud", d > 58 and d < 70, d)

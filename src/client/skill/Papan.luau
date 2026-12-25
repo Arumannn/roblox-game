@@ -126,7 +126,7 @@ function Papan.gambar(self: any, kini: number, sasaran: { any }, saya: any)
 			d.isi.Size, d.isi.BackgroundColor3 = UDim2.fromScale(u, 1), warnaDarah(u)
 		end
 		local t = statusnya(b, kini)
-		t = if t ~= "" then t else q.nama or ""
+		t = q.bocor or (if t ~= "" then t else q.nama or "")
 		if d.teks.Text ~= t then
 			d.teks.Text = t
 		end

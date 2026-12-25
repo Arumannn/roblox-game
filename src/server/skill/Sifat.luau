@@ -31,6 +31,9 @@ end
 
 -- Kilat untuk digambar HP: titik-titik yang disambungnya
 function Sifat.kilat(self: any, e: any, titik: { Vector3 }, gaya: string?)
+	if e.bentuk == "rantai" and not table.find(e.hasil.elemen, "petir") then
+		return -- kait dan rantai digambar sebagai rantainya sendiri
+	end
 	self:kirim({ j = "sambar", id = e.id, h = titik, w = gaya })
 end
 
@@ -97,7 +100,7 @@ function Sifat.penahan(self: any, e: any, p: Vector3, asal: Vector3): any?
 				return q
 			end
 		else
-			local jari = if a.padat then a.padat[1][1] / 2 else a.r
+			local jari = if a.padat and #a.padat == 1 then a.padat[1][1] / 2 else a.r
 			local di = (p.X - q.asal.X) ^ 2 + (p.Z - q.asal.Z) ^ 2 < jari * jari
 			if di and (q.bentuk ~= "kubah" or (asal.X - q.asal.X) ^ 2 + (asal.Z - q.asal.Z) ^ 2 > jari * jari) then
 				return q
