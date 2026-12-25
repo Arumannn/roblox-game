@@ -117,6 +117,9 @@ end
 local function tahanDinding(ruang: any, p: Vector3, arah: Vector3): Vector3
 	for _, e in ruang.dunia.urut do
 		local padat = e.angka.padat
+		if padat and padat[1][7] then
+			continue -- batu melayang bisa dilewati di bawahnya
+		end
 		if padat or (e.bentuk == "tembok" and table.find(e.hasil.elemen, "es")) then
 			local depan = datar(e.arah)
 			depan = if depan.Magnitude > 0.01 then depan.Unit else Vector3.zAxis
@@ -209,6 +212,11 @@ local function pilihJurus(self: any, anggota: any, jarak: number, darah: number,
 	for _, q in pilihan do
 		u -= q[2]
 		if u <= 0 and q[2] > 0 then
+			local s = Data.SKILL[Data.kunci(q[1][1], q[1][2])]
+			if s.tendang then
+				-- batunya dipasang, lalu ditendang satu per satu
+				return { q[1], { q[1][1], q[1][2], 0.9 }, { q[1][1], q[1][2], 0.6 }, { q[1][1], q[1][2], 0.6 } }
+			end
 			return { q[1] }
 		end
 	end

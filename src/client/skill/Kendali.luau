@@ -141,9 +141,23 @@ function Kendali.lepasPegang(self: any)
 	if tujuan then
 		self.tekan(e, self.bekal[tujuan.nomor + 1])
 	elseif os.clock() - g.mulai < TAHAN + 0.12 then
-		self.tekan(e, self.bekal[1])
+		self.tekan(e, self:ulangan(e) or self.bekal[1])
 	end
 	-- ditahan lalu dilepas tanpa memilih = batal
+end
+
+-- Skill dua babak (Kumparan, Batu Pijak, Pulang Kilat): sampai waktunya habis, mengetuk elemennya menjalankan babak keduanya
+function Kendali.pakaiUlang(self: any, kunci: string?, sampai: number)
+	self.ulang = if kunci then { kunci = kunci, sampai = sampai } else nil
+	if kunci then
+		self:beriPesan(`Ketuk {Data.NAMA_ELEMEN[Data.SKILL[kunci].elemen]} lagi untuk melepas {Data.SKILL[kunci].nama}`)
+	end
+end
+-- peran skill yang babak keduanya masih menunggu di elemen ini
+function Kendali.ulangan(self: any, elemen: string): string?
+	local u = self.ulang
+	local s = if u and self.waktu() < u.sampai then Data.SKILL[u.kunci] else nil
+	return if s and s.elemen == elemen then s.peran else nil
 end
 
 function Kendali.beriPesan(self: any, teks: string)
@@ -192,7 +206,12 @@ function Kendali.gambar(self: any)
 		local sisa = (self.siap[b.e] or 0) - kini
 		local dalam = sesudah and table.find(sesudah.elemen, b.e)
 		b.tutup.Visible = sisa > 0 and not dalam
-		if sisa > 0 then
+		local lagi = self:ulangan(b.e) ~= nil
+		b.tutup.Visible = b.tutup.Visible or lagi
+		b.hitung.TextColor3 = if lagi then Color3.fromRGB(255, 224, 122) else PUTIH
+		if lagi then
+			b.hitung.Text = "Lagi"
+		elseif sisa > 0 then
 			b.hitung.Text = tostring(math.ceil(sisa))
 		end
 		-- sedang meracik: tombol lain menunjukkan jurus yang akan terjadi

@@ -196,6 +196,37 @@ Pose.JURUS = {
 		{ t = 0.98, s = gabung(KUDA, { UpperTorso = { -44, 14, 0 }, LowerTorso = { -8, 0, 0 }, Head = { 28, -10, 0 }, RightUpperArm = { 52, 0, -10 }, RightLowerArm = { 2, 0, 0 }, LeftUpperArm = { 44, 0, 12 }, LeftLowerArm = { 16, 0, 0 } }) },
 		{ t = 1.20, s = gabung(KUDA, { UpperTorso = { -34, 10, 0 }, Head = { 22, -8, 0 }, RightUpperArm = { 46, 0, -6 }, RightLowerArm = { 10, 0, 0 }, LeftUpperArm = { 36, 0, 8 }, LeftLowerArm = { 24, 0, 0 } }) },
 	},
+	-- lengan menutup di dada, lalu membuka tegas saat zirahnya terpasang
+	zirah = {
+		{ t = -0.28, s = gabung(KUDA, { UpperTorso = { -26, 0, 0 }, Head = { 22, 0, 0 }, RightUpperArm = { 72, 0, -46 }, RightLowerArm = { 108, 0, 0 }, LeftUpperArm = { 66, 0, 46 }, LeftLowerArm = { 108, 0, 0 } }) },
+		{ t = 0.10, s = gabung(KUDA, { UpperTorso = { 16, 0, 0 }, Head = { -14, 0, 0 }, RightUpperArm = { -14, 0, 58 }, RightLowerArm = { 42, 0, 0 }, RightHand = { 20, 0, 0 }, LeftUpperArm = { -14, 0, -58 }, LeftLowerArm = { 42, 0, 0 }, LeftHand = { 20, 0, 0 } }) },
+		{ t = 0.55, s = gabung(KUDA, { UpperTorso = { 10, 0, 0 }, Head = { -8, 0, 0 }, RightUpperArm = { -6, 0, 42 }, RightLowerArm = { 54, 0, 0 }, LeftUpperArm = { -6, 0, -42 }, LeftLowerArm = { 54, 0, 0 } }) },
+	},
+	-- satu tangan mengangkat obor tinggi-tinggi lalu menurunkannya ke samping
+	obor = {
+		{ t = -0.28, s = gabung(KUDA, { UpperTorso = { -14, 20, 0 }, Head = { 10, -14, 0 }, RightUpperArm = { 24, 0, 10 }, RightLowerArm = { 60, 0, 0 }, LeftUpperArm = { 40, 0, 20 }, LeftLowerArm = { 70, 0, 0 } }) },
+		{ t = 0.14, s = gabung(KUDA, { UpperTorso = { 16, -16, 0 }, Head = { -18, 12, 0 }, RightUpperArm = { 172, 0, 16 }, RightLowerArm = { 4, 0, 0 }, LeftUpperArm = { -16, 0, -40 }, LeftLowerArm = { 40, 0, 0 } }) },
+		{ t = 0.60, s = gabung(KUDA, { UpperTorso = { 4, -8, 0 }, Head = { -4, 6, 0 }, RightUpperArm = { 58, 0, 18 }, RightLowerArm = { 62, 0, 0 }, LeftUpperArm = { 0, 0, -22 }, LeftLowerArm = { 30, 0, 0 } }) },
+	},
+	-- berlutut, kedua telapak di tanah, diam menyerap tenaganya
+	semedi = {
+		{ t = -0.26, s = { UpperTorso = { 10, 0, 0 }, Head = { -10, 0, 0 }, RightUpperArm = { 120, 0, 20 }, RightLowerArm = { 30, 0, 0 }, LeftUpperArm = { 120, 0, -20 }, LeftLowerArm = { 30, 0, 0 }, RightUpperLeg = { 20, 0, 6 }, RightLowerLeg = { -36, 0, 0 }, LeftUpperLeg = { 26, 0, -6 }, LeftLowerLeg = { -36, 0, 0 } } },
+		{ t = 0.20, s = { UpperTorso = { -44, 0, 0 }, LowerTorso = { -10, 0, 0 }, Head = { 30, 0, 0 }, RightUpperArm = { 58, 0, 16 }, RightLowerArm = { 6, 0, 0 }, RightHand = { -50, 0, 0 }, LeftUpperArm = { 58, 0, -16 }, LeftLowerArm = { 6, 0, 0 }, LeftHand = { -50, 0, 0 }, RightUpperLeg = { 16, 0, 8 }, RightLowerLeg = { -94, 0, 0 }, RightFoot = { 30, 0, 0 }, LeftUpperLeg = { 82, 0, -8 }, LeftLowerLeg = { -90, 0, 0 }, LeftFoot = { 8, 0, 0 } } },
+		{ t = 3.90, s = { UpperTorso = { -36, 0, 0 }, LowerTorso = { -8, 0, 0 }, Head = { 24, 0, 0 }, RightUpperArm = { 52, 0, 16 }, RightLowerArm = { 10, 0, 0 }, RightHand = { -50, 0, 0 }, LeftUpperArm = { 52, 0, -16 }, LeftLowerArm = { 10, 0, 0 }, LeftHand = { -50, 0, 0 }, RightUpperLeg = { 16, 0, 8 }, RightLowerLeg = { -92, 0, 0 }, RightFoot = { 30, 0, 0 }, LeftUpperLeg = { 80, 0, -8 }, LeftLowerLeg = { -88, 0, 0 }, LeftFoot = { 8, 0, 0 } } },
+	},
+	-- dua telapak berhadapan atas dan bawah, lalu dibalik seperti membalik jam pasir
+	jam = {
+		{ t = -0.28, s = gabung(KUDA, { UpperTorso = { 0, -16, 0 }, Head = { 0, 12, 0 }, RightUpperArm = { 116, 0, -20 }, RightLowerArm = { 74, 0, 0 }, RightHand = { -40, 0, 0 }, LeftUpperArm = { 40, 0, 26 }, LeftLowerArm = { 70, 0, 0 }, LeftHand = { 50, 0, 0 } }) },
+		{ t = 0.12, s = gabung(KUDA, { UpperTorso = { 0, 16, 0 }, Head = { 0, -12, 0 }, RightUpperArm = { 40, 0, -26 }, RightLowerArm = { 70, 0, 0 }, RightHand = { 50, 0, 0 }, LeftUpperArm = { 116, 0, 20 }, LeftLowerArm = { 74, 0, 0 }, LeftHand = { -40, 0, 0 } }) },
+		{ t = 0.40, s = gabung(KUDA, { UpperTorso = { 10, 0, 0 }, Head = { -10, 0, 0 }, RightUpperArm = { 150, 0, 24 }, RightLowerArm = { 20, 0, 0 }, RightHand = { -30, 0, 0 }, LeftUpperArm = { 150, 0, -24 }, LeftLowerArm = { 20, 0, 0 }, LeftHand = { -30, 0, 0 } }) },
+		{ t = 0.80, s = gabung(KUDA, { UpperTorso = { 6, 0, 0 }, Head = { -6, 0, 0 }, RightUpperArm = { 120, 0, 28 }, RightLowerArm = { 26, 0, 0 }, LeftUpperArm = { 120, 0, -28 }, LeftLowerArm = { 26, 0, 0 } }) },
+	},
+	-- lengan kanan terbuka menahan bola yang makin besar, tangan kiri menyuapinya
+	tahanBola = {
+		{ t = -0.26, s = gabung(KUDA, { UpperTorso = { 4, -20, 0 }, Head = { 0, 14, 0 }, RightUpperArm = { 60, 0, 30 }, RightLowerArm = { 60, 0, 0 }, LeftUpperArm = { 70, 0, 20 }, LeftLowerArm = { 60, 0, 0 } }) },
+		{ t = 0.20, s = gabung(KUDA, { UpperTorso = { 8, -30, 0 }, Head = { -4, 22, 0 }, RightUpperArm = { 74, 0, 58 }, RightLowerArm = { 34, 0, 0 }, RightHand = { -40, 0, 0 }, LeftUpperArm = { 78, 0, 44 }, LeftLowerArm = { 34, 0, 0 }, LeftHand = { -30, 0, 0 } }) },
+		{ t = 2.90, s = gabung(KUDA, { UpperTorso = { 16, -42, 0 }, LowerTorso = { 0, -8, 0 }, Head = { -8, 36, 0 }, RightUpperArm = { 58, 0, 78 }, RightLowerArm = { 26, 0, 0 }, RightHand = { -40, 0, 0 }, LeftUpperArm = { 84, 0, 48 }, LeftLowerArm = { 24, 0, 0 }, LeftHand = { -30, 0, 0 } }) },
+	},
 	-- menghujam tiga kali dari atas kepala; dipakai palu
 	palu = {} :: any,
 	-- enam tebasan melintang; dipakai Pedang Fajar
@@ -241,6 +272,12 @@ local KHUSUS = {
 	["es:kotak"] = "lindung", ["angin:kotak"] = "kipas", ["petir:kotak"] = "tembok", ["tanah:kotak"] = "tembok",
 	["api:mata"] = "kipas", ["angin:mata"] = "ganda", ["es:mata"] = "lindung", ["petir:mata"] = "lantai", ["tanah:mata"] = "kedip",
 	["api:bidik"] = "bidik", ["angin:bidik"] = "bidik", ["es:bidik"] = "bidik", ["petir:bidik"] = "bidik", ["tanah:bidik"] = "bidik",
+	["api:segilima"] = "zirah", ["angin:segilima"] = "kipas", ["es:segilima"] = "zirah", ["petir:segilima"] = "lindung", ["tanah:segilima"] = "zirah",
+	["api:matahari"] = "obor", ["angin:matahari"] = "dorong", ["es:matahari"] = "naik", ["petir:matahari"] = "zirah", ["tanah:matahari"] = "semedi",
+	["api:spiral"] = "tornado", ["angin:spiral"] = "tornado", ["es:spiral"] = "kipas", ["petir:spiral"] = "tahanBola", ["tanah:spiral"] = "lantai",
+	["api:salju"] = "ganda", ["angin:salju"] = "ganda", ["es:salju"] = "tembok", ["petir:salju"] = "cakar", ["tanah:salju"] = "naik",
+	["api:segitiga2"] = "pilar", ["angin:segitiga2"] = "dorong", ["es:segitiga2"] = "tembok", ["petir:segitiga2"] = "panggil", ["tanah:segitiga2"] = "pilar",
+	["api:jampasir"] = "bola", ["angin:jampasir"] = "kedip", ["es:jampasir"] = "jam", ["petir:jampasir"] = "cakar", ["tanah:jampasir"] = "jam",
 	["bantu|es+tanah"] = "palu", ["bantu|petir+tanah"] = "palu", ["bantu|angin+es"] = "sembur",
 	["bantu|angin+api"] = "tongkat", ["bantu|api+es"] = "tongkat", ["bantu|api+petir"] = "tongkat", ["bantu|api+tanah"] = "tongkat", ["bantu|es+petir"] = "tongkat", ["bantu|angin+petir"] = "tongkat", ["bantu|angin+tanah"] = "tongkat",
 	["angin+api+petir"] = "pedang", ["api+petir+tanah"] = "tempa", ["api+es+petir"] = "bidik", ["angin+es+tanah"] = "tombak", ["api+es+tanah"] = "lantai", ["angin+es+petir"] = "panggil", ["angin+petir+tanah"] = "lindung", ["es+petir+tanah"] = "pilar",

@@ -6,7 +6,7 @@ local PUTAR = CFrame.Angles
 
 local Status = {}
 -- lama tampilnya di HP, sama dengan aturan server
-Status.LAMA = { Terbakar = 3, Lambat = 1.5, Beku = 1.2, Licin = 1, Retak = 4, Tertarik = 0.5, Terangkat = 0.8, Kabur = 1.5, Basah = 4, Gesit = 3, Perisai = 6, Tersetrum = 0.7, Terikat = 2.2, Berat = 4, Diam = 1.5 } :: { [string]: number }
+Status.LAMA = { Terbakar = 3, Lambat = 1.5, Beku = 1.2, Licin = 1, Retak = 4, Tertarik = 0.5, Terangkat = 0.8, Kabur = 1.5, Basah = 4, Gesit = 3, Perisai = 6, Tersetrum = 0.7, Terikat = 2.2, Berat = 4, Diam = 1.5, Tertahan = 0.45 } :: { [string]: number }
 
 function Status.punya(b: any, nama: string, kini: number): boolean
 	local s = b.status[nama]
@@ -77,6 +77,28 @@ function Status.gambarTanda(kit: any, b: any, tegak: CFrame, s: number, kini: nu
 		kit:utuh("bongkah", "es", f, V(0.62, 0.52, 0.30) * g)
 		kit:utuh("alas", "lingkar_es", f * CFrame.new(0, 0, -0.34 * g) * PUTAR(1.571, 0, 0) * PUTAR(0, kini * 1.4, 0), V(0.42, 2, 0.42) * g)
 		kit:sembur("tanda" .. id .. "kunci", "kabut", f, V(1, 0.4, 0.4) * g, 4, 0.22)
+	end
+	local bom = sisa("bom")
+	if bom then
+		-- jam pasir bara di atas kepala; cincin hitung mundurnya menyusut dan berkedip makin cepat
+		local u = math.clamp(bom / 3, 0, 1)
+		local denyut = 1 + 0.16 * math.max(0, math.sin(kini * (8 + 22 * (1 - u))))
+		local p = tegak * CFrame.new(0, 8.2 * s, 0) * PUTAR(0, kini * 2, 0)
+		for sisi = -1, 1, 2 do
+			local h = if sisi > 0 then p else p * PUTAR(math.pi, 0, 0)
+			local penuh = if sisi > 0 then u else 1 - u
+			kit:utuh("corong", "api_pusar", h, V(0.72, 0.44, 0.72) * g * denyut, 0.85)
+			kit:utuh("gelang", "besi_hitam", h * CFrame.new(0, 1.36 * g * denyut, 0), V(0.68, 0.8, 0.68) * g * denyut)
+			if penuh > 0.05 then
+				kit:utuh("bola", "api_inti", h * CFrame.new(0, (if sisi > 0 then 0.75 * penuh else 1.25 - 0.4 * penuh) * g, 0), V(0.5, 0.42 * penuh, 0.5) * g)
+			end
+		end
+		for sisi = -1, 1 do
+			kit:utuh("bola", "besi_hitam", p * PUTAR(0, sisi * 2.094, 0) * CFrame.new(0, 0, 0.8 * g), V(0.09, 1.36, 0.09) * g)
+		end
+		kit:utuh("alas", "lingkar_api", p * PUTAR(1.571, 0, 0), V(1.2 + 1.7 * u, 4, 1.2 + 1.7 * u) * g)
+		kit:utuh("alas", "lingkar_api", CFrame.new(tegak.Position + V(0, 0.35, 0)) * PUTAR(0, -kini * 4, 0), V(1.6 + 2.6 * u, 3, 1.6 + 2.6 * u) * g)
+		kit:sembur("tanda" .. id .. "bom", "bara", p, V(1, 1.6, 1) * g, 8 + 26 * (1 - u), 0.8)
 	end
 	if sisa("petir") then
 		-- bola kecil yang berderak di atas kepala
@@ -160,6 +182,16 @@ function Status.gambar(kit: any, b: any, tegak: CFrame, dasar: Vector3, s: numbe
 			Hiasan.sambung(kit, dari, (tegak * CFrame.new(math.cos(a2) * 1.2 * s, (0.6 + 4 * Hiasan.acak(g + 3)) * s, math.sin(a2) * 1.2 * s)).Position, 0.2, kini, i)
 		end
 		kit:sembur("status" .. id .. "setrum", "sengat", tegak * CFrame.new(0, 2.6 * s, 0), V(2, 4, 2) * s, 22, 0.62 * s)
+	end
+	if punya(b, "Tertahan", kini) then
+		-- waktunya nyaris berhenti: cincin embun diam melingkari badan, kepingan tergantung
+		for i = 0, 1 do
+			kit:utuh("rok", "es_pusar", CFrame.new(tegak.Position + V(0, (1.2 + 2.2 * i) * s, 0)) * PUTAR(0.2 - 0.4 * i, i, 0), V(1.7, 1.2, 1.7) * s, 0.85)
+		end
+		for i = 1, 6 do
+			local a = i * 1.047 + acak
+			kit:utuh("serpih", "es_terang", tegak * CFrame.new(math.cos(a) * 1.7 * s, (0.8 + 3.8 * Hiasan.acak(i)) * s, math.sin(a) * 1.7 * s) * PUTAR(i, a, 0), V(0.5, 0.8, 0.5) * s)
+		end
 	end
 	if punya(b, "Terikat", kini) and not punya(b, "Rantai", kini) then
 		-- tali kilat dari kaki ke empat titik di tanah

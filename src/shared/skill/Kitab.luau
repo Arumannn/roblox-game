@@ -52,4 +52,42 @@ cap("es:bidik", "Kunci Es", "kunci", 6, 2)
 cap("petir:bidik", "Tanda Petir", "petir", 8, 3, 3)
 cap("tanah:bidik", "Beban Batu", "beban", 4, 2, nil, { { "Berat", 4 } })
 
+-- ================== Bab 3 ==================
+-- Perisai: zirah yang menempel di badan
+s("api:segilima", "Jubah Api", "S", "badan", { lama = 6, r = 4, jubah = { jari = 13, luka = 3, jeda = 0.8 }, nilai = 3, status = { BAKAR } })
+s("angin:segilima", "Kulit Angin", "S", "badan", { lama = 6, r = 3, elak = 1, nilai = 0 })
+s("es:segilima", "Zirah Es", "S", "badan", { lama = 8, r = 3, perisai = { 15, 8 }, pecahan = 10, status = { { "Lambat", 2 } } })
+s("petir:segilima", "Perisai Statis", "S", "badan", { lama = 8, r = 3, statis = { maks = 12, bagian = 0.6 } })
+s("tanah:segilima", "Kulit Batu", "S", "badan", { lama = 3, r = 3, keras = 0.5 })
+-- Panah: menguatkan
+s("api:matahari", "Tongkat Membara", "S", "badan", { lama = 9, r = 3, bara = { 3, 1.3, 1.35 } })
+s("angin:matahari", "Angin Punggung", "S", "badan", { lama = 5, r = 3, gesitKawan = 5 })
+s("es:matahari", "Kepala Dingin", "S", "badan", { lama = 3, r = 3, bersih = 3 })
+s("petir:matahari", "Arus Cepat", "B", "badan", { lama = 5, r = 3, arus = { 0.5, 0.5 } })
+s("tanah:matahari", "Tenaga Bumi", "S", "badan", { lama = 4.5, r = 3, tenaga = { diam = 4, pulih = 10, geser = 1.6 } })
+-- Spiral: sedot
+s("api:spiral", "Pusar Bara", "B", "lantai", { jarak = 70, lama = 1.9, tunda = 1, r = 12, tinggi = 14, luka = 8, sedotApi = { jari = 28, tambah = 4, maks = 16 }, nilai = 12, status = { PENTAL } })
+s("angin:spiral", "Mata Topan", "B", "tornado", { jarak = 62, lama = 3, r = 13, tinggi = 20, detak = { 0.55, 1, 5 }, akhir = 4, ledak = 15, dorongan = 1.7, nilai = 9, status = { { "Tertarik", 0.6 } }, statusAkhir = { PENTAL } })
+s("es:spiral", "Napas Beku", "B", "badan", { lama = 4.2, r = 11, napas = { tiap = 0.5, luka = 0.75, beku = 5 }, nilai = 6, status = { { "Lambat", 1 } } })
+s("petir:spiral", "Kumparan", "B", "badan", { lama = 3, r = 3, kumpar = { anak = "kumparan", penuh = 2.4 }, nilai = 13 })
+s("tanah:spiral", "Pasir Hisap", "S", "lantai", { jarak = 65, lama = 6, tunda = 0.3, r = 10, tinggi = 4, hisap = { tiap = 0.9, luka = 0.85, kali = 6 }, nilai = 5 })
+-- Trisula: tiga serentak
+s("api:salju", "Tiga Ranjau", "S", "tugu", { jarak = 55, lama = 10, tunda = 0.5, r = 8, tinggi = 2, jerat = { banyak = 3, sebar = 6.5, jari = 3.8, luka = 6, tunda = 0.14 }, dorongan = 1.3, nilai = 10, status = { PENTAL, { "Terbakar", 2, 1 } } })
+s("angin:salju", "Tiga Bilah", "S", "badan", { lama = 10, r = 3, bilah = { 3, "bilahangin" }, nilai = 9 })
+s("es:salju", "Tiga Cermin", "S", "tugu", { jarak = 20, lama = 8, tunda = 0.3, r = 5, tinggi = 8, pantulan = { banyak = 3, sebar = 5, kali = 1.3 } })
+s("petir:salju", "Percik Pantul", "S", "bola", { jarak = 90, laju = 62, lama = 3.4, r = 1.2, ledak = 2.6, luka = 3, mantul = 3, sebarkan = { 3, 15 }, nilai = 9, status = { { "Tersetrum", 0.4 } } })
+s("tanah:salju", "Batu Pijak", "S", "tugu", { jarak = 11, lama = 8, tunda = 0.3, r = 6, tinggi = 12, tendang = "tendang", nilai = 7, padat = { { 5.4, 1.7, 5.4, 4.6, -3.4, 12, 3 }, { 5, 1.7, 5, -0.4, 1.2, -20, 6.4 }, { 5.4, 1.7, 5.4, -5.6, -2.6, 35, 9.8 } } })
+-- Segitiga ganda: benteng berlapis
+s("api:segitiga2", "Benteng Api", "B", "tembok", { jarak = 24, lama = 7, lebar = 21, tinggi = 11, luka = 3, depan = "bentengmaju", nilai = 9, status = { BAKAR } })
+s("angin:segitiga2", "Dinding Badai", "B", "tembok", { jarak = 7, laju = 10, lama = 5, lebar = 26, tinggi = 14, luka = 6, sekali = true, sapuDorong = 5, belok = true, nilai = 6, status = {} })
+s("es:segitiga2", "Tembok Gletser", "B", "tembok", { jarak = 24, lama = 8, lebar = 21, tinggi = 12, tahan = 90, lapis = { banyak = 3, luka = 2.7, jarak = 24, sudut = 62 }, padat = { { 21, 9, 1.8, -2.6 }, { 19, 10.5, 1.8, 0 }, { 21, 12, 1.8, 2.6 } }, nilai = 8, status = { { "Lambat", 1.5 } } })
+s("petir:segitiga2", "Pagar Ganda", "B", "tembok", { jarak = 34, lama = 4.2, lebar = 22, tinggi = 8, tembus = true, luka = 1.5, sekali = true, antara = 5.5, detak = { 0.55, 1.1, 6 }, tetes = 5.5, nilai = 8, status = { SETRUM } })
+s("tanah:segitiga2", "Tembok Raksasa", "B", "tembok", { jarak = 42, lama = 8, lebar = 70, tinggi = 20, tahan = 220, raksasa = 35, padat = { { 70, 20, 5, 0 } } })
+-- Jam: waktu
+s("api:jampasir", "Bom Waktu", "B", "bola", { jarak = 100, laju = 66, lama = 100 / 66, r = 1.5, ledak = 2.4, kejar = 5, bom = { detik = 3, anak = "bomwaktu" }, nilai = 12 })
+s("angin:jampasir", "Angin Kemarin", "S", "terjang", { laju = 120, lama = 0.45, r = 3, kebal = true, kedip = true, mundurWaktu = 3, gaya = "lurus" })
+s("es:jampasir", "Detik Beku", "B", "lantai", { jarak = 55, lama = 2.3, tunda = 0.2, r = 14, tinggi = 16, hampa = 0.05, detak = { 0.2, 0, 10 }, nilai = 4, status = { { "Tertahan", 0.35 } } })
+s("petir:jampasir", "Gema Kilat", "S", "badan", { lama = 2.2, r = 3, gemaUlang = { 2, 0.75 } })
+s("tanah:jampasir", "Pasir Waktu", "S", "badan", { lama = 1.4, r = 3, panjangkan = { kali = 2, maks = 9 } })
+
 return Kitab

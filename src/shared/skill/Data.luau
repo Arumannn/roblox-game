@@ -176,6 +176,7 @@ Data.STATUS = {
 	Berat = "Berat",
 	Diam = "Diam",
 	Pulih = "Pulih",
+	Tertahan = "Tertahan",
 }
 
 Data.PETARUNG = { DARAH = 100, R = 1.6, TINGGI = 5.2 } -- badan pemain dan bot

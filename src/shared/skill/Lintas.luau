@@ -29,7 +29,7 @@ function Lintas.jerat(j: any, i: number): Vector3
 	return Vector3.new(math.cos(a), 0, math.sin(a)) * j.sebar
 end
 
-local TANAH = { slash = true, tornado = true, gelombang = true, awan = true }
+local TANAH = { slash = true, tornado = true, tembok = true, gelombang = true, awan = true }
 
 -- Kedua: apakah jurusnya sudah sampai di batas arena.
 function Lintas.letak(bentuk: string, angka: any, asal: Vector3, arah: Vector3, umur: number, medan: any): (Vector3, boolean)

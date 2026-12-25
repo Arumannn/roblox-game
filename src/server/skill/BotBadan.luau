@@ -160,7 +160,7 @@ function BotBadan.langkah(self: any, ruang: any, kini: number)
 	self.laju.boleh = not ruang.laga or ruang.laga.fase ~= "siap"
 	self.laju:menghadap(if a.cast.racik and a.tuju then a.tuju - p else nil)
 	self.laju:maju(self.akar, self.h, kini, {
-		medan = ruang.medan, beku = punya("Beku") or punya("Diam"), berat = punya("Berat"), terikat = punya("Terikat"), lambat = punya("Lambat"), licin = punya("Licin"), gesit = punya("Gesit"), jatuh = s.jatuh ~= nil, tarik = tarik,
+		medan = ruang.medan, beku = punya("Beku") or punya("Diam"), berat = punya("Berat"), terikat = punya("Terikat"), tertahan = punya("Tertahan"), lambat = punya("Lambat"), licin = punya("Licin"), gesit = punya("Gesit"), jatuh = s.jatuh ~= nil, tarik = tarik,
 	})
 	animasikan(self)
 end

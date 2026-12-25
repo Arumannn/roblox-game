@@ -8,6 +8,7 @@ local Racik = require(bersama:WaitForChild("Racik")) :: any
 local Lintas = require(bersama:WaitForChild("Lintas")) :: any
 local Sifat = require(script.Parent.Sifat) :: any
 local Ilmu = require(script.Parent.Ilmu) :: any
+local Bab3 = require(script.Parent.Bab3) :: any
 
 local ATURAN = Data.ATURAN
 local LANGKAH = 1.5 -- jarak geser paling jauh sebelum diperiksa lagi, supaya yang cepat tidak melompati sasaran
@@ -38,6 +39,9 @@ function Dunia.baru(medan: any): any
 		tuju = {} :: { [number]: Vector3 }, -- titik bidik terbaru tiap petarung, diisi Ruang
 		gratis = {} :: { [number]: any }, -- skill yang boleh diulang tanpa isi ulang: { kunci, sampai }
 		hirupan = {} :: { [number]: { any } }, -- peluru lawan yang sedang disimpan
+		terakhir = {} :: { [number]: any }, -- jurus terakhir tiap petarung, untuk diulang Gema Kilat
+		jejakBadan = {} :: { [number]: { any } }, -- letak badan tiga detik terakhir
+		jejakLalu = -9,
 		antre = {} :: { any }, -- kerja yang menunggu waktunya
 		percepat = {} :: { any }, -- isi ulang yang dipercepat, diambil Ruang
 		kini = 0,
@@ -48,6 +52,12 @@ end
 
 function Dunia.kirim(self: any, k: Kabar)
 	table.insert(self.kabar, k)
+end
+
+-- Skill dua babak: selama masih boleh, menekannya lagi tidak memakai isi ulang. kunci nil = sudah habis.
+function Dunia.beriGratis(self: any, id: number, kunci: string?, sampai: number)
+	self.gratis[id] = if kunci then { kunci = kunci, sampai = sampai } else nil
+	self:kirim({ j = "gratis", s = id, k = kunci, u = sampai })
 end
 
 -- Gema: terisi tiap combo keluar, nanti dipakai membayar mantra Bintang dan racikan empat atau lima elemen
@@ -134,6 +144,10 @@ function Dunia.bersihkan(self: any, kini: number)
 		self:kirim({ j = "panahHabis", id = p.id, s = "jauh", a = p.asal })
 	end
 	self.panah, self.garis, self.antre, self.percepat, self.gratis, self.hirupan = {}, nil, {}, {}, {}, {}
+	self.terakhir, self.jejakBadan = {}, {}
+	for _, s in self.sasaran do
+		s.tanda = nil
+	end
 end
 
 -- Petarung yang beku atau tumbang tidak bisa meracik
@@ -225,17 +239,23 @@ function Dunia.kenakan(self: any, s: any, luka: number, status: { { any } }, kin
 		s.perisai, s.status.Perisai = nil, nil
 		self:kirim({ j = "perisai", s = s.id, n = 0 })
 	end
+	luka = Bab3.kena(self, s, if e and e.hasil then e else nil, luka, kini)
+	local tembus = false
 	local p1 = s.perisai
 	if p1 and luka > 0 and kini < p1.sampai then
 		local tahan = math.min(p1.sisa, luka)
 		p1.sisa -= tahan
 		luka -= tahan
 		if p1.sisa <= 0 then
+			tembus = true
 			s.perisai, s.status.Perisai = nil, nil
 			self:kirim({ j = "perisai", s = s.id, n = 0 })
 		end
 	end
 	luka = math.floor(luka * 10 + 0.5) / 10
+	if tembus then
+		Bab3.tembus(self, s, kini)
+	end
 	local dapat = self:beriStatus(s, status, kini)
 	if luka <= 0 and #dapat == 0 then
 		return
@@ -318,7 +338,7 @@ local function geserSasaran(self: any, dt: number, kini: number)
 			continue
 		end
 		local beku = aktif(s, "Beku", kini)
-		local pelan = if beku then 0 elseif aktif(s, "Lambat", kini) then 0.45 elseif aktif(s, "Licin", kini) then 1.35 else 1
+		local pelan = if beku then 0 elseif aktif(s, "Tertahan", kini) then 0.1 elseif aktif(s, "Lambat", kini) then 0.45 elseif aktif(s, "Licin", kini) then 1.35 else 1
 		-- dorongan: melambat sendiri, dan berhenti total saat beku
 		local rem = math.exp(-dt * (if beku then 30 else 5))
 		s.x += s.vx * dt
@@ -481,7 +501,7 @@ function Dunia.bantu(self: any, s: any, status: { any }, kini: number)
 end
 
 -- Pemain melepas jurus. asal = letak badannya di server, tuju = titik bidik yang sudah diperiksa.
-function Dunia.lepas(self: any, hasil: any, pemilik: number, asal: Vector3, tuju: Vector3, hadap: Vector3, kini: number, susulan: boolean?): any
+function Dunia.lepas(self: any, hasil: any, pemilik: number, asal: Vector3, tuju: Vector3, hadap: Vector3, kini: number, susulan: boolean?, kali: number?): any
 	local a, b = hasil.angka, hasil.bentuk
 	tuju = Ilmu.bidikan(self, hasil, pemilik, tuju, kini)
 	if a.salvo and not susulan then
@@ -501,10 +521,14 @@ function Dunia.lepas(self: any, hasil: any, pemilik: number, asal: Vector3, tuju
 	if arah ~= arah then
 		arah = Vector3.new(0, 0, -1)
 	end
-	local opsi, batal = Ilmu.awal(self, hasil, pemilik, asal, tuju, arah, kini)
+	local opsi, batal = Bab3.awal(self, hasil, pemilik, asal, tuju, arah, kini)
+	if not opsi and not batal then
+		opsi, batal = Ilmu.awal(self, hasil, pemilik, asal, tuju, arah, kini)
+	end
 	if batal then
 		return nil
 	end
+	opsi = Bab3.kuatkan(self, hasil, pemilik, opsi, kini, kali)
 	local mulai: Vector3
 	if b == "slash" then
 		mulai = asal + arah * 2.5
@@ -525,8 +549,9 @@ function Dunia.lepas(self: any, hasil: any, pemilik: number, asal: Vector3, tuju
 	elseif b == "gelombang" then
 		mulai = asal + arah * 3
 	else
-		local dekat = if b == "tornado" or b == "awan" then 7 elseif b == "tembok" then math.min(6, a.jarak) else 0
-		local d = if b == "tornado" or b == "awan" then dekat else math.clamp(jauh, dekat, a.jarak)
+		local diam = b == "tornado" and a.laju == 0
+		local dekat = if (b == "tornado" and not diam) or b == "awan" then 7 elseif b == "tembok" then math.min(6, a.jarak) else 0
+		local d = if (b == "tornado" and not diam) or b == "awan" then dekat else math.clamp(jauh, dekat, a.jarak)
 		local x, z = asal.X + arah.X * d, asal.Z + arah.Z * d
 		-- daerahnya boleh menyentuh batas, pusatnya selalu di dalam arena
 		local q = self.medan.batasi(Vector3.new(x, 0, z), if b == "tornado" then a.r * 0.5 else 3)
@@ -538,6 +563,9 @@ function Dunia.lepas(self: any, hasil: any, pemilik: number, asal: Vector3, tuju
 	if opsi and opsi.ke then
 		arah = Vector3.new(opsi.ke.X - asal.X, 0, opsi.ke.Z - asal.Z)
 		arah = if arah.Magnitude > 0.1 then arah.Unit else hadap
+	end
+	if a.raksasa then
+		mulai, opsi = Bab3.raksasa(self, mulai, arah, a)
 	end
 	local e = self:pasang(hasil, pemilik, mulai, arah, kini, nil, nil, opsi)
 	local gema = ATURAN.GEMA.racik[#hasil.elemen]
@@ -565,6 +593,7 @@ function Dunia.lepas(self: any, hasil: any, pemilik: number, asal: Vector3, tuju
 		Sifat.tinggalkan(self, e, a.tinggal, asal, kini)
 	end
 	Ilmu.lahir(self, e, diri, asal, tuju, kini)
+	Bab3.lahir(self, e, diri, asal, tuju, kini)
 	if hasil.kode == "api:gerak" then
 		-- ledakannya di kaki, bukan di ujung
 		self:ledakan(e, mulai, a.luka, a.status, a.ledak, kini)
@@ -609,6 +638,10 @@ local function temu(self: any, e: any, p: Vector3, kini: number): boolean
 		end
 		-- racikan yang menembus tembok melewati tembok lawan begitu saja
 		if e.angka.tembus and #e.hasil.elemen > 1 and e.bentuk == "bola" and q.bentuk == "tembok" and not self:kawan(q.pemilik, e.pemilik) then
+			continue
+		end
+		-- tembakan sendiri dipantulkan cerminnya, bukan bergabung dengannya
+		if q.angka.pantulan and e.bentuk == "bola" and self:kawan(q.pemilik, e.pemilik) then
 			continue
 		end
 		local hasil, qBerdiri = Racik.temu(q.hasil, e.hasil)
@@ -708,6 +741,9 @@ local function langkahBola(self: any, e: any, p: Vector3, kini: number, keluar: 
 	end
 	if not e.dilewat and Sifat.telan(self, e, p, kini) then
 		return true
+	end
+	if a.mantul and Bab3.mantul(self, e, p, kini, keluar) then
+		return false
 	end
 	local dinding = if a.tembus then nil else Sifat.penahan(self, e, p, e.asal)
 	if dinding and dinding ~= e.remukan then
@@ -1010,6 +1046,10 @@ local function majuJurus(self: any, e: any, dt: number, kini: number)
 			if temu(self, e, p, kini) then
 				return
 			end
+			if b == "bola" then
+				Bab3.cermin(self, e, p, t)
+				a = e.angka
+			end
 			lewat(self, e, p, t)
 			if not e.dilewat then
 				Ilmu.hampa(self, e, p, t)
@@ -1094,7 +1134,7 @@ local function majuJurus(self: any, e: any, dt: number, kini: number)
 			end
 			if kini - e.mulai >= 0.25 then
 				-- combo cukup sekali, tembok biasa melukai lagi kalau sasarannya masih di situ
-				sapu(self, e, p, kini, if #e.hasil.elemen > 1 then nil else 1.5)
+				sapu(self, e, p, kini, if #e.hasil.elemen > 1 or a.sekali then nil else 1.5)
 			end
 			if a.kawan then
 				local r = Lintas.ruas("tembok", a, p, e.arah)
@@ -1274,6 +1314,7 @@ function Dunia.maju(self: any, dt: number, kini: number)
 	end
 	majuJejak(self, kini)
 	Ilmu.badan(self, dt, kini)
+	Bab3.badan(self, kini)
 	geserSasaran(self, dt, kini)
 	majuPanah(self, kini)
 end
@@ -1285,7 +1326,7 @@ function Dunia.pemainPergi(self: any, id: number, kini: number)
 			self:padam(e, kini, "selesai")
 		end
 	end
-	self.pemain[id] = nil
+	self.pemain[id], self.jejakBadan[id], self.terakhir[id], self.gratis[id] = nil, nil, nil, nil
 end
 
 -- Keadaan sekarang untuk pemain yang baru masuk

@@ -838,7 +838,7 @@ function Khas.intiTornado(kit: any, e: any, umur: number, m: number, t: number)
 	kit:utuh("tiang", "api", CF(p) * PUTAR(0, -t * 6, 0), V(a.r * 0.30, a.tinggi * 0.74 / 6 * naik, a.r * 0.30), 0.85)
 end
 
-for _, berkas in { script.Parent.KhasListrik, script.Parent.KhasTanah, script.Parent.KhasBab2, script.Parent.KhasTongkat } do
+for _, berkas in { script.Parent.KhasListrik, script.Parent.KhasTanah, script.Parent.KhasBab2, script.Parent.KhasTongkat, script.Parent.KhasBab3, script.Parent.KhasBab3b } do
 	local isi = require(berkas) :: any
 	for kunci, f in isi.Gambar do
 		Gambar[kunci] = f

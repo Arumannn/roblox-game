@@ -38,6 +38,8 @@ local function dalamKipas(asal: Vector3, arah: Vector3, jarak: number, sudut: nu
 	return math.deg(math.acos(math.clamp(ke.Unit:Dot(satuan(arah)), -1, 1))) <= sudut + math.deg(math.asin(math.min(1, r / d)))
 end
 
+Ilmu.datar, Ilmu.satuan, Ilmu.letakBadan, Ilmu.lantai, Ilmu.dalamKipas = datar, satuan, letak, lantai, dalamKipas
+
 -- ---------- darah, seretan, dan status sendiri ----------
 function Ilmu.pulihkan(self: any, s: any, n: number)
 	if not s.jatuh and s.darah < s.maks then
@@ -123,11 +125,11 @@ function Ilmu.awal(self: any, hasil: any, id: number, asal: Vector3, tuju: Vecto
 				local d = (ke - asal).Magnitude
 				self:padam(q, kini, "pulang", q.asal)
 				self:pasang(Racik.anak(a.pulangKe, { "petir" }), id, asal, satuan(ke - asal), kini, nil, nil, { ke = ke, n = { lama = math.clamp(d / 260, 0.1, 0.4) } })
-				self.gratis[id] = nil
+				self:beriGratis(id, nil, 0)
 				return nil, "batal"
 			end
 		end
-		self.gratis[id] = { kunci = hasil.kode, sampai = kini + a.lama }
+		self:beriGratis(id, hasil.kode, kini + a.lama)
 	elseif a.gaya == "busur" then
 		local pilih, dekat = nil, 16
 		for _, s in self.sasaran do
@@ -533,10 +535,19 @@ end
 local LANGKAH: { [string]: (any, any, number) -> () } = { semprot = semprot, tangkis = tangkis, setapak = setapak, jerat = jerat, turet = turet, tebas = tebas, kutub = kutub, serap = serap }
 local URUT = { "semprot", "tangkis", "setapak", "jerat", "turet", "tebas", "kutub", "serap" }
 
+-- bab berikutnya menambahkan sifatnya sendiri
+function Ilmu.tambahLangkah(nama: string, kerja: (any, any, number) -> ())
+	LANGKAH[nama] = kerja
+	table.insert(URUT, nama)
+end
+
 function Ilmu.langkah(self: any, e: any, kini: number)
 	for _, nama in URUT do
 		if e.angka[nama] then
 			LANGKAH[nama](self, e, kini)
+			if not self.jurus[e.id] then
+				return
+			end
 		end
 	end
 end

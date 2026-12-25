@@ -170,10 +170,10 @@ local function nama(id: number): string
 end
 
 -- dinding es dan batu benar-benar menahan pemain, dan batu bisa dipijak; tiap HP memasang penahannya sendiri
-local penahan: { [number]: { wadah: Model, tempat: CFrame, isi: { any } } } = {}
--- q = { lebar, tinggi, tebal, mundur, samping, putar }; u = 0 di dalam tanah sampai 1 berdiri penuh
+local penahan: { [number]: { wadah: Model, tempat: CFrame, isi: { any }, potong: { [number]: BasePart } } } = {}
+-- q = { lebar, tinggi, tebal, mundur, samping, putar, melayang }; u = 0 di dalam tanah sampai 1 berdiri penuh
 local function letakIsi(tempat: CFrame, q: any, u: number): CFrame
-	return tempat * CFrame.new(q[5] or 0, q[2] * (u - 0.5) - (1 - u) * q[2] * 0.5, q[4]) * CFrame.Angles(0, math.rad(q[6] or 0), 0)
+	return tempat * CFrame.new(q[5] or 0, (q[7] or 0) * u + q[2] * (u - 0.5) - (1 - u) * q[2] * 0.5, q[4]) * CFrame.Angles(0, math.rad(q[6] or 0), 0)
 end
 local function pasangPenahan(e: any, kini: number)
 	local a = e.angka
@@ -187,8 +187,10 @@ local function pasangPenahan(e: any, kini: number)
 	local tempat = CFrame.lookAt(e.asal, e.asal + (if datar.Magnitude > 0.01 then datar else Vector3.zAxis))
 	-- tumbuh dari tanah selama 0,25 detik, jadi yang berdiri di atasnya ikut terangkat, bukan terjepit di dalamnya
 	local mulai = os.clock() + math.max(0, (a.tunda or 0) - (kini - e.mulai))
-	for _, q in isi do
+	local potong: { [number]: BasePart } = {}
+	for i, q in isi do
 		local p = Instance.new("Part")
+		potong[i] = p
 		p.Name = "Isi"
 		p.Anchored = true
 		p.Transparency = 1
@@ -199,24 +201,41 @@ local function pasangPenahan(e: any, kini: number)
 		p.Parent = wadah
 	end
 	wadah.Parent = Workspace
-	local di = { wadah = wadah, tempat = tempat, isi = isi }
+	local di = { wadah = wadah, tempat = tempat, isi = isi, potong = potong }
 	penahan[e.id] = di
 	task.spawn(function()
 		local u = 0
 		while u < 1 and wadah.Parent do
 			u = math.clamp((os.clock() - mulai) / 0.25, 0, 1)
-			for i, p in wadah:GetChildren() do
-				(p :: BasePart).CFrame = letakIsi(di.tempat, isi[i], u)
+			for i, p in potong do
+				p.CFrame = letakIsi(di.tempat, isi[i], u)
 			end
 			task.wait()
 		end
 	end)
-	task.delay(a.lama + 1.5, function()
+	-- jaga-jaga kalau kabar habisnya hilang di jalan; waktunya bisa dipanjangkan Pasir Waktu
+	local function periksa()
+		local sisa = e.mulai + e.angka.lama + 1.5 - waktu()
+		if sisa > 0.05 and wadah.Parent then
+			task.delay(sisa, periksa)
+			return
+		end
 		wadah:Destroy()
 		if penahan[e.id] == di then
 			penahan[e.id] = nil
 		end
-	end)
+	end
+	task.delay(a.lama + 1.5, periksa)
+end
+
+-- satu bagian tidak ada lagi: batu yang ditendang, lapis gletser yang pecah
+local function copotIsi(id: number, i: number)
+	local di = penahan[id]
+	local p = di and di.potong[i]
+	if p then
+		p:Destroy()
+		di.potong[i] = nil
+	end
 end
 
 -- Pindah ruang: semua yang tergambar dari ruang lama dibuang
@@ -233,7 +252,7 @@ local function gantiRuang(k: any)
 		p.wadah:Destroy()
 		penahan[id] = nil
 	end
-	kendali.racik = nil
+	kendali.racik, kendali.ulang = nil, nil
 	table.clear(kendali.siap)
 	laju:henti()
 	papan:isiGema(0, -9)
@@ -368,6 +387,19 @@ function Aksi.tanda(k, kini)
 		petarung:kabar(k, kini)
 	end
 end
+-- Kepala Dingin menghapus status buruk, Pusar Bara mencabut apinya
+function Aksi.bersih(k)
+	local b = boneka.daftar[k.s] or petarung.daftar[k.s]
+	for _, nama in if b then k.d else {} do
+		b.status[nama] = nil
+	end
+end
+-- skill dua babak: selama masih boleh, mengetuk elemennya lagi menjalankan babak keduanya
+function Aksi.gratis(k)
+	if k.s == SAYA.UserId then
+		kendali:pakaiUlang(k.k, k.u)
+	end
+end
 function Aksi.hilang(k)
 	tokoh:hilang(k.s, k.u)
 end
@@ -376,8 +408,8 @@ function Aksi.geser(k, kini)
 	local di = penahan[k.id]
 	if di then
 		di.tempat = di.tempat.Rotation + k.a
-		for i, p in di.wadah:GetChildren() do
-			(p :: BasePart).CFrame = letakIsi(di.tempat, di.isi[i], 1)
+		for i, p in di.potong do
+			p.CFrame = letakIsi(di.tempat, di.isi[i], 1)
 		end
 	end
 end
@@ -412,9 +444,17 @@ end
 function Aksi.tahan(k)
 	efek:tahan(k)
 end
-for _, j in { "sambar", "titik", "jalur", "mendarat", "hirup", "jerat", "ketuk" } do
+for _, j in { "sambar", "titik", "jalur", "mendarat", "hirup", "jerat", "ketuk", "lama" } do
 	Aksi[j] = function(k, kini)
 		efek[j](efek, k, kini)
+	end
+end
+local ketukEfek = Aksi.ketuk
+function Aksi.ketuk(k, kini)
+	ketukEfek(k, kini)
+	local e = efek.jurus[k.id]
+	if e and (e.angka.lapis or e.angka.tendang) then
+		copotIsi(k.id, k.n)
 	end
 end
 function Aksi.sisa(k)
@@ -674,6 +714,7 @@ RunService:BindToRenderStep("SkillGambar", Enum.RenderPriority.Camera.Value + 2,
 		beku = saya ~= nil and (Status.punya(saya, "Beku", kini) or Status.punya(saya, "Diam", kini)),
 		berat = saya ~= nil and Status.punya(saya, "Berat", kini),
 		lambat = saya ~= nil and Status.punya(saya, "Lambat", kini),
+		tertahan = saya ~= nil and Status.punya(saya, "Tertahan", kini),
 		licin = saya ~= nil and Status.punya(saya, "Licin", kini),
 		gesit = saya ~= nil and Status.punya(saya, "Gesit", kini),
 		terikat = saya ~= nil and Status.punya(saya, "Terikat", kini),

@@ -171,7 +171,7 @@ function Panggung.terima(P, kabar)
 			P.lepasTerakhir = { t = P.t, nama = h.nama, k = k.k }
 		elseif k.j == "belok" then
 			P.efek:belok(k)
-		elseif k.j == "bara" or k.j == "cermin" or k.j == "sambar" or k.j == "titik" or k.j == "jalur" or k.j == "mendarat" or k.j == "geser" or k.j == "hirup" or k.j == "jerat" or k.j == "ketuk" then
+		elseif k.j == "bara" or k.j == "cermin" or k.j == "sambar" or k.j == "titik" or k.j == "jalur" or k.j == "mendarat" or k.j == "geser" or k.j == "hirup" or k.j == "jerat" or k.j == "ketuk" or k.j == "lama" then
 			P.efek[k.j](P.efek, k, P.tampil)
 		elseif k.j == "tahan" then
 			P.efek:tahan(k)
@@ -181,7 +181,12 @@ function Panggung.terima(P, kabar)
 			if P.pemain[k.s] then
 				P.efek:putus(P.pemain[k.s].cf.Position, P.tampil)
 			end
-		elseif k.j == "siap" then
+		elseif k.j == "bersih" then
+			local b = P.petarung[k.s] or P.boneka.daftar[k.s]
+			for _, nama in if b then k.d else {} do
+				b.status[nama] = nil
+			end
+		elseif k.j == "siap" or k.j == "gratis" then
 			-- hanya mengubah hitungan di tombol
 		elseif k.j == "hilang" then
 			P.pemain[k.s].hilang = k.u
@@ -230,6 +235,9 @@ function Panggung.lantai(P, x, z)
 		local a = e.angka
 		if e.bentuk == "tugu" and a.padat then
 			local q = a.padat[1]
+			if q[7] then
+				continue -- batu melayang
+			end
 			local u = math.clamp((P.t - e.mulai - (a.tunda or 0)) / 0.25, 0, 1)
 			if not e.tutup and math.abs(x - e.asal.X) < q[1] / 2 and math.abs(z - e.asal.Z) < q[3] / 2 then
 				y = math.max(y, P.medan.tinggi(e.asal.X, e.asal.Z) + q[2] * u)

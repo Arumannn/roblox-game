@@ -62,6 +62,7 @@ function Efek.lahir(self: any, k: any, kini: number): any?
 		badanKini = function(): CFrame?
 			return self.letakPemain(k.p)
 		end,
+		lawan = self.seteru ~= nil and self.seteru(k.p) == true, -- benda jebakan lawan digambar samar
 		ke = k.ke, badan = self.letakPemain(k.p), ketukan = {} :: { any },
 	}, Jurus) :: any
 	if k.n then
@@ -342,7 +343,31 @@ function Efek.titik(self: any, k: any, kini: number)
 	local e = self.jurus[k.id]
 	if e then
 		e.titik, e.saat = k.h, k.t
+		if k.k then
+			-- mantra yang akan diulang Gema Kilat
+			local h = Racik.dariKode(k.k)
+			e.kodeUlang, e.elemenUlang = k.k, if h then h.elemen else { "petir" }
+		end
 	end
+end
+
+-- Pasir Waktu: benda ini berdiri lebih lama. Yang sedang membalik jamnya menggambar aliran pasirnya.
+function Efek.lama(self: any, k: any, kini: number)
+	local e = self.jurus[k.id]
+	if not e then
+		return
+	end
+	e.angka = table.clone(e.angka)
+	e.angka.lama = k.l + (e.mulai - (e.lahirnya or e.mulai))
+	e.lama = nil
+	for _, q in self.urut do
+		if q.angka.panjangkan and q.pemilik == e.pemilik then
+			q.tujuan = q.tujuan or {}
+			table.insert(q.tujuan, { p = e.letak })
+		end
+	end
+	self.sisa:tambah("cincin", kini, { p = e.letak + V(0, 2, 0), r = 6, arah = V(0, 1, 0), rupa = "tanah_pusar" })
+	self.kit:partikel("kerlip", e.letak + V(0, 3, 0), 14, V(0, 1, 0), 1.1)
 end
 
 -- Kilat menyambar jalur sabit yang baru lewat

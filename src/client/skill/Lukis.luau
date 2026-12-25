@@ -211,6 +211,11 @@ function Lukis.pilih(self: any, i: number)
 	end
 	local e = self.tombol[i].e
 	local r = racikan(self)
+	local lagi = self.kendali:ulangan(e)
+	if lagi and not r then
+		self.minta("ulang", e, lagi) -- babak kedua skill yang masih menunggu
+		return
+	end
 	if r and table.find(r.elemen, e) then
 		if r.elemen[#r.elemen] == e then
 			self.minta("cepat", e) -- mengetuk elemen terakhir lagi: keluar sekarang
@@ -286,7 +291,7 @@ function Lukis.selesai(self: any)
 		local r = racikan(self)
 		if r and table.find(r.elemen, e) then
 			gagal = "Pilih elemen lain untuk combo"
-		elseif (self.kendali.siap[e] or 0) > self.waktu() + Data.ATURAN.TOLERANSI then
+		elseif self.kendali:ulangan(e) ~= peran and (self.kendali.siap[e] or 0) > self.waktu() + Data.ATURAN.TOLERANSI then
 			gagal = `{Data.NAMA_ELEMEN[e]} masih mengisi ulang`
 		end
 	end
@@ -355,14 +360,19 @@ local function gambarTombol(self: any, r: any, kini: number, jam: number)
 		local dalam = r and table.find(r.elemen, b.e)
 		local pilih = b.e == self.elemen
 		b.tutup.Visible = sisa > 0 and not dalam
-		if sisa > 0 then
+		local lagi = self.kendali:ulangan(b.e) ~= nil and not r
+		b.tutup.Visible = b.tutup.Visible or lagi
+		b.hitung.TextColor3 = if lagi then EMAS else PUTIH
+		if lagi then
+			b.hitung.Text = "Lagi"
+		elseif sisa > 0 then
 			b.hitung.Text = tostring(math.ceil(sisa))
 		end
 		-- saat meracik, elemen yang masih bisa ditambahkan berdenyut
 		local ajak = r and not dalam and sisa <= 0 and #r.elemen < Data.ATURAN.MAKS_ELEMEN
-		local u = U_TOMBOL * (if pilih then 1.12 elseif ajak then 1.04 + 0.05 * math.sin(jam * 11) else 1)
+		local u = U_TOMBOL * (if pilih then 1.12 elseif ajak or lagi then 1.04 + 0.05 * math.sin(jam * 11) else 1)
 		b.t.Size = UDim2.fromOffset(u, u)
-		b.garis.Color = if dalam then EMAS else PUTIH
+		b.garis.Color = if dalam or lagi then EMAS else PUTIH
 		b.garis.Thickness = if pilih or dalam then 4 else 2
 		b.garis.Transparency = if pilih or dalam then 0 elseif ajak then 0.2 else 0.6
 	end

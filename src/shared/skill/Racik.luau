@@ -357,6 +357,12 @@ local ANAK: { [string]: any } = {
 	pulang = { nama = "Batu Pulang", bentuk = "bola", pemicu = "sapuan", angka = { jarak = 120, laju = 82, lama = 1.5, r = 2.2, ledak = 0, luka = 9, tembus = true, status = { { "Terpental", 0.3 } } } },
 	kembali = { nama = "Pulang Kilat", bentuk = "terjang", pemicu = "terjang", angka = { jarak = 0, laju = 200, lama = 0.16, r = 3, luka = 0, kedip = true, kebal = true, gaya = "lurus", status = {} } },
 	cap = { nama = "Letupan Cap", bentuk = "lantai", angka = { jarak = 0, laju = 0, lama = 0.7, tunda = 0.08, r = 8, tinggi = 12, luka = 9, status = { { "Terbakar", 3, 1 }, { "Terpental", 0.3 } } } },
+	-- Bab 3
+	kumparan = { nama = "Kumparan", bentuk = "bola", pemicu = "ledakan", angka = { jarak = 110, laju = 78, lama = 1.5, r = 3.2, ledak = 9, luka = 13, status = { { "Tersetrum", 0.6 } } } },
+	bilahangin = { nama = "Tiga Bilah", bentuk = "bola", pemicu = "sapuan", angka = { jarak = 100, laju = 118, lama = 0.9, r = 1.3, ledak = 1.8, kejar = 4, luka = 3, status = {} } },
+	tendang = { nama = "Batu Pijak", bentuk = "bola", pemicu = "sapuan", angka = { jarak = 90, laju = 84, lama = 1.1, r = 2.3, ledak = 5, luka = 4, status = { { "Terpental", 0.3 } } } },
+	bentengmaju = { nama = "Benteng Api", bentuk = "tembok", angka = { jarak = 0, laju = 8, lama = 5, lebar = 21, tinggi = 8, luka = 4, status = { { "Terbakar", 3, 1 } } } },
+	bomwaktu = { nama = "Bom Waktu", bentuk = "lantai", angka = { jarak = 0, laju = 0, lama = 1, tunda = 0.05, r = 11, tinggi = 14, luka = 12, status = { { "Terbakar", 3, 1 }, { "Terpental", 0.3 } } } },
 	-- bilah besi yang dilepas Badai Besi
 	bilah = { nama = "Bilah Besi", bentuk = "bola", pemicu = "sapuan", angka = { jarak = 90, laju = 105, lama = 0.9, r = 1.3, ledak = 2.5, luka = 34 / 8, status = {} } },
 	-- batu yang dilepas Batu Melayang
