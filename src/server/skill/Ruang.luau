@@ -116,6 +116,11 @@ function Ruang.langkah(self: any, dt: number, kini: number)
 		if a.cast.racik and not dunia:bisaMeracik(id, kini) then
 			self:batal(id) -- beku atau tumbang memutus racikan
 		end
+		local diri = dunia:cari(id)
+		if a.cast.racik and diri and diri.putus and diri.putus >= a.cast.racik.mulai then
+			self:batal(id) -- tersetrum saat menyusun mantra
+			dunia:kirim({ j = "putus", s = id })
+		end
 		local isi = a.cast.racik
 		local hasil = a.cast:maju(kini)
 		if hasil then
@@ -134,6 +139,16 @@ function Ruang.langkah(self: any, dt: number, kini: number)
 		end
 	end
 	dunia:maju(dt, kini)
+	-- Cakar Kilat dan sejenisnya: isi ulang satu elemen dipercepat
+	for _, q in dunia.percepat do
+		local a = self.anggota[q[1]]
+		local siap = a and a.cast.siap[q[2]]
+		if a and siap and siap > kini then
+			a.cast.siap[q[2]] = math.max(kini, siap - q[3])
+			dunia:kirim({ j = "siap", s = q[1], e = q[2], u = a.cast.siap[q[2]] })
+		end
+	end
+	table.clear(dunia.percepat)
 	if self.laga then
 		self.laga:langkah(kini)
 	end

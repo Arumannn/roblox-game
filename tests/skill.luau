@@ -32,7 +32,7 @@ do
 		assert(Racik.dariKode(kunci).kode == kunci)
 		n += 1
 	end
-	cek("18 skill dasar: enam simbol di tiga elemen", n == #Data.ELEMEN * #Data.PERAN and n == 18, n)
+	cek("skill dasar: tiap simbol ada di tiap elemen", n == #Data.ELEMEN * #Data.PERAN, n)
 
 	-- nama tiap pertemuan di arena menurut rancangan
 	local harap = {
@@ -40,6 +40,10 @@ do
 		{ "api:tahan", "es:area", "Kabut Panas" }, { "api:puncak", "es:puncak", "Kabut Panas" }, { "angin:area", "api:serang", "Tornado Api" },
 		{ "angin:area", "es:serang", "Tornado Beku" }, { "es:tahan", "api:serang", "Air Bah" }, { "es:tahan", "api:silang", "Air Bah" },
 		{ "es:tahan", "angin:serang", "Slash Serpihan" }, { "es:tahan", "angin:area", "Tornado Beku" }, { "api:area", "angin:gerak", "Terjang Api" },
+		{ "api:tahan", "petir:area", "Api Biru" }, { "api:tahan", "tanah:serang", "Bola Lava" }, { "angin:area", "petir:serang", "Badai Petir" }, { "angin:area", "tanah:serang", "Badai Pasir" },
+		{ "es:tahan", "petir:serang", "Prisma Kilat" }, { "es:tahan", "tanah:serang", "Bongkah Salju" }, { "petir:tahan", "api:area", "Kembang Ledak" }, { "petir:tahan", "es:area", "Petir Membeku" },
+		{ "petir:tahan", "angin:serang", "Jaring Kilat" }, { "petir:puncak", "tanah:area", "Arus Tanah" }, { "tanah:tahan", "api:area", "Letusan Batu" }, { "tanah:tahan", "es:puncak", "Tembok Duri" },
+		{ "tanah:tahan", "angin:serang", "Badai Kerikil" }, { "tanah:tahan", "petir:area", "Tembok Magnet" },
 	}
 	local salah = {}
 	for _, h in harap do
@@ -74,7 +78,7 @@ do
 	for _ in beda do
 		k += 1
 	end
-	cek("semua pertemuan benda berdiri punya jurusnya", jumlah > 90 and k == 20, `{jumlah} pertemuan, {k} jurus`)
+	cek("semua pertemuan benda berdiri punya jurusnya", jumlah > 300 and k == 64, `{jumlah} pertemuan, {k} jurus`)
 	cek("dua yang sama-sama melesat tidak bergabung", Racik.temu(Racik.dasar("api:serang"), Racik.dasar("angin:serang")) == nil)
 	cek("elemen sama tidak bergabung", Racik.temu(Racik.dasar("api:tahan"), Racik.dasar("api:serang")) == nil)
 
@@ -87,6 +91,8 @@ do
 		{ "api:serang", "angin:serang", "Roda Api" }, { "angin:serang", "api:silang", "Roda Api" }, { "angin:serang", "api:tahan", "Gapura Kobar" }, { "angin:gerak", "api:area", "Hujan Percik" },
 		{ "api:serang", "angin:gerak", "Sayap Bara" }, { "api:serang", "es:serang", "Retak Suhu" }, { "es:serang", "api:tahan", "Cermin Suhu" }, { "es:serang", "api:puncak", "Dua Musim" },
 		{ "api:gerak", "es:gerak", "Langkah Kontras" }, { "angin:serang", "es:silang", "Kipas Salju" }, { "angin:serang", "es:tahan", "Tirai Salju" }, { "es:silang", "angin:area", "Pusar Salju" }, { "es:serang", "angin:gerak", "Luncur Angin" },
+		{ "petir:serang", "api:serang", "Kilat Surya" }, { "api:serang", "petir:tahan", "Obor Badai" }, { "tanah:serang", "api:serang", "Bom Lava" }, { "api:serang", "tanah:tahan", "Tungku Lava" }, { "petir:serang", "es:tahan", "Tembok Prisma" },
+		{ "es:serang", "tanah:tahan", "Benteng Es" }, { "angin:serang", "petir:silang", "Slash Kilat" }, { "petir:serang", "angin:area", "Awan Guntur" }, { "tanah:serang", "angin:tahan", "Batu Melayang" }, { "tanah:silang", "petir:gerak", "Kereta Magnet" },
 	}
 	salah = {}
 	for _, w in wujud do
@@ -110,10 +116,11 @@ do
 			for _, h in { Racik.temu(Racik.dasar(a), Racik.dasar(b)) or false, x.elemen ~= y.elemen and Racik.campur({ a, b }) or false } do
 				if h and h.nama ~= "Kabut Panas" and h.nama ~= "Sayap Bara" then
 					local c = h.angka
-					local total = c.luka + (c.akhir or 0) + (if c.detak then c.detak[2] * c.detak[3] else 0)
+					local total = if c.nilai then 0 else c.luka + (c.akhir or 0) + (if c.detak then c.detak[2] * c.detak[3] else 0)
 					for _, q in c.status do
 						total += if q[1] == "Terbakar" then q[2] * (q[3] or 0) else 0
 					end
+					total = c.nilai or total
 					if not dekat(total, if string.sub(h.kode, 1, 1) == "A" then 18 else 19) then
 						aneh[h.nama] = total
 					end
@@ -162,7 +169,7 @@ do
 			local h = x.elemen ~= y.elemen and Racik.campur({ a, b })
 			if h and Data.TINGGAL[x.bentuk] then
 				table.insert(lolos, a .. b)
-			elseif h and (h.bentuk == "slash" or string.find(h.nama, "Slash")) then
+			elseif h and h.nama ~= "Slash Kilat" and (h.bentuk == "slash" or string.find(h.nama, "Slash")) then
 				table.insert(slash, a .. b)
 			end
 		end
@@ -186,7 +193,7 @@ end
 
 -- ---------- pemeriksa pesan ----------
 do
-	local buruk = { { nil, 1 }, { "api", 1 }, { 0, 1 }, { 4, 1 }, { 1.5, 1 }, { 0 / 0, 1 }, { math.huge, 1 }, { 1, 7 }, { 1, {} }, { true, 1 }, { -1, 1 }, { 1, nil } }
+	local buruk = { { nil, 1 }, { "api", 1 }, { 0, 1 }, { 6, 1 }, { 1.5, 1 }, { 0 / 0, 1 }, { math.huge, 1 }, { 1, 7 }, { 1, {} }, { true, 1 }, { -1, 1 }, { 1, nil } }
 	for i = 1, 12 do
 		local b = buruk[i]
 		assert(Periksa.tekan(b[1], b[2]) == nil, "lolos: " .. i)

@@ -4,12 +4,12 @@ local Lintas = {}
 
 -- medan: hasil Medan.baru, dipakai tinggi lantai dan batasnya
 
-local TANAH = { slash = true, tornado = true, gelombang = true }
+local TANAH = { slash = true, tornado = true, gelombang = true, awan = true }
 
 -- Kedua: apakah jurusnya sudah sampai di batas arena.
 function Lintas.letak(bentuk: string, angka: any, asal: Vector3, arah: Vector3, umur: number, medan: any): (Vector3, boolean)
 	local laju = angka.laju
-	if laju == 0 or bentuk == "terjang" then
+	if laju == 0 or bentuk == "terjang" or bentuk == "badan" then
 		return asal, false
 	end
 	local jauh = laju * math.max(0, umur)
@@ -19,14 +19,33 @@ function Lintas.letak(bentuk: string, angka: any, asal: Vector3, arah: Vector3, 
 		jauh = math.min(jauh, angka.jarak)
 	end
 	-- jurus tidak pernah menembus batas arena; tornado berhenti sedikit di dalamnya supaya badannya tetap terlihat
-	local p, keluar = medan.batasi(asal + arah * jauh, if bentuk == "tornado" then angka.r * 0.5 else 0)
+	local p, keluar = medan.batasi(asal + arah * jauh, if bentuk == "tornado" then angka.r * 0.5 elseif bentuk == "awan" then 4 else 0)
 	if TANAH[bentuk] then
 		return Vector3.new(p.X, medan.tinggi(p.X, p.Z), p.Z), keluar
 	end
 	if angka.guling then
-		return Vector3.new(p.X, medan.tinggi(p.X, p.Z) + angka.r, p.Z), keluar
+		return Vector3.new(p.X, medan.tinggi(p.X, p.Z) + Lintas.jari(angka, umur), p.Z), keluar
+	end
+	if angka.berat then
+		local t = math.max(0, umur)
+		return p - Vector3.new(0, angka.berat * t * t / 2, 0), keluar
 	end
 	return p, keluar
+end
+
+-- Arah lempar supaya yang berat jatuh tepat di "ke". Panjang mendatarnya selalu 1, tingginya menyesuaikan.
+function Lintas.lempar(dari: Vector3, ke: Vector3, laju: number, berat: number): Vector3
+	local d = Vector3.new(ke.X - dari.X, 0, ke.Z - dari.Z)
+	local t = math.max(0.35, d.Magnitude / laju)
+	local datar = if d.Magnitude > 0.5 then d.Unit * math.min(1, d.Magnitude / (laju * t)) else Vector3.new(0, 0, -0.1)
+	return datar + Vector3.new(0, ((ke.Y - dari.Y) / t + berat * t / 2) / laju, 0)
+end
+
+-- Titik ledakan beruntun ke-i: sama di server dan di HP karena dihitung dari nomor jurusnya
+function Lintas.sebar(id: number, i: number, sebar: number): Vector3
+	local a = id * 1.7 + i * 2.399963
+	local d = sebar * math.sqrt((i - 0.5) / 7) * (0.8 + 0.2 * math.sin(id * 3.1 + i * 5.3))
+	return Vector3.new(math.cos(a) * d, 0, math.sin(a) * d)
 end
 
 -- jari-jari area sekarang; yang melebar mulai dari angka.tumbuh

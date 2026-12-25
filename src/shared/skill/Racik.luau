@@ -44,6 +44,9 @@ local STATUS: { [string]: { any } } = {
 	Terpental = { "Terpental", 0.3 },
 	Basah = { "Basah", 4 },
 	Kabur = { "Kabur", 1.5 },
+	Tersetrum = { "Tersetrum", 0.6 },
+	Terikat = { "Terikat", 2, 6 }, -- kuat = sejauh apa masih boleh bergerak dari tempatnya terikat
+	Terangkat = { "Terangkat", 0.8, 46 },
 }
 
 -- Angka combo dari kerangka bentuknya, status resepnya, dan jumlah lukanya
@@ -58,7 +61,9 @@ local function susun(kerangka: string, status: { string }, luka: number): any
 	end
 	for _, nama in status do
 		local s = STATUS[nama]
-		if nama == "Tertarik" and kerangka ~= "tornado" then
+		if not s then
+			continue -- Perisai untuk yang meracik, bukan untuk yang kena
+		elseif nama == "Tertarik" and kerangka ~= "tornado" then
 			-- hanya tornado yang menarik terus; bentuk lain cukup dengan status lainnya
 			continue
 		elseif nama == "Beku" and a.akhir then
@@ -93,9 +98,16 @@ end
 
 -- kerangka tiap wujud combo arena
 local KERANGKA = { sapuan = "slash", ledakan = "letus", terjang = "terjang", pusaran = "tornado" }
-local KERANGKA_KHUSUS = { ["sapuan|es+api"] = "gelombang", ["sapuan|es+angin"] = "kipas" }
+local KERANGKA_KHUSUS = {
+	["sapuan|es+api"] = "gelombang", ["sapuan|es+angin"] = "kipas", ["sapuan|api+tanah"] = "bola", ["sapuan|es+petir"] = "rantai", ["sapuan|es+tanah"] = "bola",
+	["sapuan|tanah+angin"] = "kipas", ["ledakan|tanah+es"] = "tembok", ["ledakan|tanah+petir"] = "tembok",
+}
 -- kerangka tiap cara racikan dua elemen
 local KERANGKA_CARA = { serang = "bola", tahan = "tembok", area = "lantai", gerak = "terjang" }
+local KERANGKA_RACIK = {
+	["serang|angin+es"] = "kipas", ["tahan|api+petir"] = "tugu", ["tahan|es+tanah"] = "kubah", ["serang|angin+petir"] = "slash", ["tahan|angin+petir"] = "kubah",
+	["area|angin+petir"] = "awan", ["tahan|angin+tanah"] = "badan", ["tahan|petir+tanah"] = "tugu",
+}
 
 -- Yang tidak cukup dengan kerangkanya. fn mengubah angkanya di tempat.
 local UBAH: { [string]: (any) -> () } = {
@@ -137,6 +149,166 @@ local UBAH: { [string]: (any) -> () } = {
 	["R.gerak|angin+es"] = function(a)
 		a.bebas, a.laju, a.lama, a.luka, a.akhir, a.r = true, 50, 3, 19, nil, 4
 	end,
+
+	-- ---------- listrik dan tanah di arena ----------
+	-- apinya menyala biru, lidah kilatnya menjangkau yang di luar ledakan
+	["A.ledakan|api+petir"] = function(a)
+		a.r, a.lama, a.tunda, a.luka, a.status, a.loncat = 14, 2.6, 0.25, 9, { { "Terbakar", 3, 3 }, { "Tersetrum", 0.6 } }, { 28, 9, 3 }
+	end,
+	-- batu meleleh, pecah, dan genangannya tinggal
+	["A.sapuan|api+tanah"] = function(a)
+		a.laju, a.lama, a.r, a.ledak, a.berat, a.luka, a.status, a.genang, a.nilai = 72, 3, 3, 11, 42, 12, { { "Terbakar", 3, 1 }, { "Lambat", 1.5 } }, "lava", 18
+	end,
+	-- tornado yang menggelap dan menyambar sekelilingnya
+	["A.pusaran|angin+petir"] = function(a)
+		a.detak, a.sambar, a.akhir, a.nilai = { 0.9, 1, 5 }, { 0.8, 2, 28 }, 5, 18
+	end,
+	-- menelan peluru lawan dan menutup pandangan
+	["A.pusaran|angin+tanah"] = function(a)
+		a.telan, a.r = true, 16
+		a.status = { { "Tertarik", 0.6 }, { "Kabur", 1.5 } }
+	end,
+	-- kilat pecah jadi lima sinar di dalam kristal
+	["A.sapuan|es+petir"] = function(a)
+		a.cabang, a.jarak = { 5, 20 }, 74 -- banyak sinar, derajat antar sinar
+	end,
+	-- bongkah yang makin besar dan membawa musuh sampai menabrak
+	["A.sapuan|es+tanah"] = function(a)
+		a.guling, a.tumbuh, a.r, a.laju, a.lama, a.jarak, a.ledak, a.seret, a.luka, a.nilai = true, 2.6, 6.5, 46, 2.3, 106, 11, 6, 12, 18
+	end,
+	-- tujuh ledakan kecil beruntun
+	["A.ledakan|petir+api"] = function(a)
+		a.rentet, a.luka, a.status, a.r, a.lama, a.nilai = { 7, 0.15, 5, 7.5, 3 }, 0, { { "Terbakar", 3, 1 } }, 13, 2.2, 18 -- banyak, jeda, luka, jari-jari, paling banyak kena
+	end,
+	-- ranting kristal yang tetap tajam sesudah meledak
+	["A.ledakan|petir+es"] = function(a)
+		a.r, a.lama, a.sentuh = 12, 3.6, true
+	end,
+	["A.sapuan|petir+angin"] = function(a)
+		a.lebar, a.tinggi, a.laju, a.lama, a.jarak = 22, 10, 72, 1.4, 100
+	end,
+	-- masuk ke tanah, lalu muncul lagi di bawah kaki lawan
+	["A.ledakan|petir+tanah"] = function(a)
+		a.luka, a.r, a.lama, a.susul, a.nilai = 0, 10, 2, { 60, 3, 0.75, 7, 18 }, 18 -- jangkauan, banyak, jeda, jari-jari, luka
+	end,
+	["A.ledakan|tanah+api"] = function(a)
+		a.r, a.lama, a.tunda, a.genang = 17, 1.8, 0.45, "bara"
+	end,
+	-- temboknya tetap berdiri, dua sisinya berduri
+	["A.ledakan|tanah+es"] = function(a)
+		a.luka, a.akhir, a.tahan, a.tebal, a.padat, a.lebar = 10, 8, 90, 3.6, { { 22, 11, 3, 0 } }, 22
+	end,
+	-- memberondong lurus dan menghabiskan perisai
+	["A.sapuan|tanah+angin"] = function(a)
+		a.sudut, a.jarak, a.laju, a.lama, a.dekat, a.kikis = 15, 74, 92, 74 / 92 + 0.3, nil, true
+	end,
+	-- peluru lawan tersedot, lalu dilempar balik
+	["A.ledakan|tanah+petir"] = function(a)
+		a.magnet, a.tahan, a.status, a.padat, a.lebar, a.r = 13, 90, { { "Tersetrum", 0.5 } }, { { 20, 10, 3, 0 } }, 20, 13
+	end,
+
+	-- ---------- listrik dan tanah diracik di tangan ----------
+	["R.serang|api+petir"] = function(a)
+		a.laju, a.lama, a.jarak, a.r, a.ledak = 135, 1, 135, 2, 14
+	end,
+	["R.tahan|api+petir"] = function(a)
+		a.luka, a.akhir, a.sambar, a.status, a.statusAkhir, a.nilai = 4, 3, { 1, 2, 24 }, { { "Terbakar", 3, 1 } }, { { "Kabur", 1.5 } }, 19
+	end,
+	-- meledak di bawah siapa pun yang bergerak
+	["R.area|api+petir"] = function(a)
+		a.gerakan, a.detak, a.akhir, a.status, a.statusAkhir, a.nilai, a.r = true, { 0.5, 2, 9 }, 3, { { "Terbakar", 1, 0 } }, {}, 19, 17
+	end,
+	["R.gerak|api+petir"] = function(a)
+		a.jarak, a.laju, a.lama, a.luka, a.akhir, a.ledak, a.status = 70, 118, 70 / 118, 4, 9, 14, { { "Terbakar", 3, 2 } }
+	end,
+	["R.serang|api+tanah"] = function(a)
+		a.berat, a.pantul, a.laju, a.lama, a.r, a.ledak, a.genang = 52, 2, 58, 4.5, 2.7, 13, "lava"
+	end,
+	["R.tahan|api+tanah"] = function(a)
+		a.luka, a.akhir, a.detak, a.tetes, a.tahan, a.status, a.padat, a.nilai = 5, 6, { 0.9, 1, 5 }, 7, 80, { { "Terbakar", 3, 1 } }, { { 24, 9, 3, 0 } }, 19
+	end,
+	-- lantai lava yang mengeras jadi pijakan
+	["R.area|api+tanah"] = function(a)
+		a.lama, a.detak, a.akhir, a.keras, a.status, a.nilai = 7, { 0.7, 2, 6 }, nil, 4.6, { { "Terbakar", 1, 1 }, { "Lambat", 1 } }, 19
+	end,
+	["R.gerak|api+tanah"] = function(a)
+		a.laju, a.lama, a.jarak, a.r, a.genang = 46, 1.7, 78, 5.5, "lava"
+	end,
+	-- setipis benang, menembus tembok dan beberapa lawan
+	["R.serang|es+petir"] = function(a)
+		a.laju, a.lama, a.jarak, a.r, a.ledak, a.tembus = 210, 150 / 210, 150, 0.9, 0, true
+	end,
+	["R.tahan|es+petir"] = function(a)
+		a.prisma, a.tahan = true, 40
+	end,
+	["R.area|es+petir"] = function(a)
+		a.gerakan, a.detak, a.akhir, a.status, a.statusAkhir, a.r = true, { 0.6, 2, 6 }, 7, { { "Licin", 1 }, { "Tersetrum", 0.5 } }, { { "Tersetrum", 0.6 } }, 18
+	end,
+	["R.gerak|es+petir"] = function(a)
+		a.kedip, a.laju, a.lama, a.jarak, a.luka, a.akhir, a.tinggal, a.nilai = true, 200, 0.18, 36, 5, nil, "cermin", 19
+	end,
+	["R.serang|es+tanah"] = function(a)
+		a.laju, a.lama, a.jarak, a.r, a.ledak, a.kikis, a.remuk = 96, 130 / 96, 130, 2, 9, true, true
+	end,
+	["R.tahan|es+tanah"] = function(a)
+		a.tahan, a.r, a.luka, a.akhir, a.lama, a.status, a.jarak, a.nilai = 110, 9, 9, 10, 6, { { "Terpental", 0.3 } }, 10, 19
+	end,
+	["R.area|es+tanah"] = function(a)
+		a.detak, a.tunda = { 0.75, 2, 5 }, 0.4
+		a.status = { { "Lambat", 1.2 } }
+	end,
+	["R.gerak|es+tanah"] = function(a)
+		a.laju, a.lama, a.jarak, a.r = 62, 1.2, 74, 5.5
+	end,
+	-- sabit angin, lalu kilat menyambar jalurnya
+	["R.serang|angin+petir"] = function(a)
+		a.luka, a.jalur, a.lebar, a.jarak, a.laju, a.lama, a.nilai = 9, { 0.45, 10, 7 }, 18, 96, 96, 1, 19 -- jeda, luka, setengah lebar
+	end,
+	-- yang mencoba keluar tersetrum
+	["R.tahan|angin+petir"] = function(a)
+		a.kurung, a.r, a.lama, a.luka, a.akhir, a.status, a.nilai = true, 12, 4, 6, 7, { { "Tersetrum", 0.6 } }, 19
+	end,
+	["R.gerak|angin+petir"] = function(a)
+		a.kebal, a.laju, a.lama, a.jarak, a.r, a.luka, a.akhir, a.kedip = true, 88, 0.75, 66, 4.5, 12, 7, true
+		a.status = { { "Tersetrum", 0.6 } }
+	end,
+	["R.serang|angin+tanah"] = function(a)
+		a.salvo, a.luka, a.ledak, a.r, a.laju, a.lama, a.berat, a.status, a.nilai = { 3, 0.24, 1.22 }, 19 / 3, 7, 1.8, 74, 2.4, 34, { { "Terpental", 0.3 } }, 19 -- banyak, jeda, makin cepat
+	end,
+	["R.tahan|angin+tanah"] = function(a)
+		a.perisai, a.lama, a.lontar, a.nilai = { 15, 5 }, 5, { 3, 1.2, 0.9, 60, "batu" }, 19 -- banyak, mulai, jeda, jangkauan, anaknya
+	end,
+	["R.area|angin+tanah"] = function(a)
+		a.kikis, a.detak, a.akhir, a.r, a.lama, a.status, a.nilai = true, { 0.45, 2, 7 }, 5, 17, 3.8, { { "Lambat", 0.8 } }, 19
+	end,
+	["R.gerak|angin+tanah"] = function(a)
+		a.laju, a.lama, a.jarak, a.r, a.kabut = 44, 2, 88, 5, { "Kabur", 1.5 }
+	end,
+	["R.serang|petir+tanah"] = function(a)
+		a.laju, a.lama, a.jarak, a.r, a.ledak, a.status = 185, 150 / 185, 150, 2, 7, { { "Tersetrum", 0.6 }, { "Terpental", 0.3 } }
+	end,
+	["R.tahan|petir+tanah"] = function(a)
+		a.r, a.tinggi, a.jarak, a.lama, a.ikat = 13, 15, 60, 4, true
+		a.status = { { "Terikat", 2.5, 9 }, { "Tersetrum", 0.6 } }
+	end,
+	["R.area|petir+tanah"] = function(a)
+		a.tarik, a.r, a.status = true, 18, { { "Tertarik", 1 } }
+	end,
+	["R.gerak|petir+tanah"] = function(a)
+		a.laju, a.lama, a.jarak = 105, 0.8, 84
+		a.status = { { "Tersetrum", 0.6 } }
+	end,
+}
+
+-- Yang ditinggalkan jurus lain di arena
+local ANAK: { [string]: any } = {
+	lava = { nama = "Genangan Lava", bentuk = "lantai", angka = { jarak = 0, laju = 0, lama = 4, r = 8, luka = 0, detak = { 0.8, 1, 4 }, status = { { "Terbakar", 1, 0 }, { "Lambat", 0.8 } } } },
+	bara = { nama = "Kawah Bara", bentuk = "lantai", angka = { jarak = 0, laju = 0, lama = 3, r = 9, luka = 0, detak = { 0.8, 1, 3 }, status = { { "Terbakar", 1, 0 } } } },
+	kawah = { nama = "Kawah Meteor", bentuk = "lantai", angka = { jarak = 0, laju = 0, lama = 5, r = 13, luka = 0, detak = { 0.9, 2, 5 }, status = { { "Terbakar", 1, 0 } } } },
+	-- cermin yang ditinggal Kedip Cermin: meledak sesaat kemudian
+	cermin = { nama = "Cermin Tinggal", bentuk = "jatuh", angka = { jarak = 0, laju = 0, lama = 1.7, tunda = 0.9, r = 11, luka = 14, status = { { "Tersetrum", 0.6 } } } },
+	-- batu yang dilepas Batu Melayang
+	batu = { nama = "Batu Lontar", bentuk = "bola", angka = { jarak = 90, laju = 88, lama = 1.1, r = 1.8, ledak = 5, luka = 19 / 3, status = { { "Terpental", 0.3 } } } },
 }
 
 -- Jurus tiga elemen dirancang satu per satu.
@@ -149,10 +321,22 @@ local TIGA: { [string]: any } = {
 			status = { { "Tertarik", 0.6 }, { "Terbakar", 1, 0 } }, statusAkhir = { { "Beku", 1.2 } },
 		},
 	},
+	["angin+api+tanah"] = {
+		bentuk = "jatuh",
+		angka = {
+			jarak = 85, laju = 0, lama = 3, tunda = 1.35, r = 19, ledak = 19, luka = 34, genang = "kawah", remuk = true,
+			status = { { "Terpental", 0.3 }, { "Terbakar", 2, 0 } },
+		},
+	},
 }
 local SIFAT: { [string]: (any) -> () } = {
 	serang = function(a) -- Tajam: satu titik lebih sakit
-		a.r, a.ledak, a.akhir = a.r * 0.75, a.ledak * 0.75, a.akhir + 8
+		a.r, a.ledak = a.r * 0.75, a.ledak * 0.75
+		if a.akhir then
+			a.akhir += 8
+		else
+			a.luka += 8
+		end
 	end,
 	tahan = function(a) -- Terjaga: perisai untuk yang meracik
 		a.perisai = { 15, 6 }
@@ -209,7 +393,7 @@ function Racik.tangan(cara: string, elemen: { string }): Hasil?
 		if not nama then
 			return nil
 		end
-		local kerangka = if cara == "serang" and kunci == "angin+es" then "kipas" else KERANGKA_CARA[cara]
+		local kerangka = KERANGKA_RACIK[cara .. "|" .. kunci] or KERANGKA_CARA[cara]
 		local a = susun(kerangka, r.status, Data.ATURAN.LUKA_RACIK)
 		local ubah = UBAH[`R.{cara}|{kunci}`]
 		if ubah then
@@ -227,6 +411,16 @@ function Racik.tangan(cara: string, elemen: { string }): Hasil?
 	end
 	simpanan[kode] = hasil
 	return hasil
+end
+
+-- Yang ditinggalkan jurus lain: genangan lava, kawah, cermin
+function Racik.anak(nama: string, elemen: { string }): Hasil
+	local kode = `G.{nama}|{table.concat(elemen, "+")}`
+	if not simpanan[kode] then
+		local x = ANAK[nama]
+		simpanan[kode] = { kode = kode, nama = x.nama, bentuk = x.bentuk, elemen = table.clone(elemen), angka = salin(x.angka) }
+	end
+	return simpanan[kode]
 end
 
 function Racik.berdiri(hasil: Hasil): boolean
@@ -306,6 +500,9 @@ function Racik.dariKode(kode: string): Hasil?
 	local jenis, cara, isi = string.match(kode, "^(%a)%.(%a+)|([%a%+]+)$")
 	if jenis and cara and isi then
 		local e = string.split(isi, "+")
+		if jenis == "G" then
+			return if ANAK[cara] then Racik.anak(cara, e) else nil
+		end
 		return if jenis == "A" then Racik.arena(cara, e[1], e[2]) else Racik.tangan(cara, e)
 	end
 	return Racik.dasar(kode)

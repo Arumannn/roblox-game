@@ -30,10 +30,20 @@ export type Skill = {
 	ujung: number?, -- kipas: pengali luka di ujung jangkauannya
 	pulang: boolean?, -- slash yang kembali ke pemiliknya
 	angkat: number?, -- laju lemparan ke atas, untuk kawan juga
+	-- sifat jurus listrik dan tanah; kodenya di server/skill/Sifat
+	loncat: any?, -- { jari, luka, berapa kali }: kilatnya meloncat ke lawan berikutnya
+	berat: number?, -- melengkung jatuh, stud per detik kuadrat
+	pantul: number?, -- berapa kali memantul di tanah
+	remuk: boolean?, -- menghancurkan dinding lawan sekali kena
+	padat: any?, -- { { lebar, tinggi, tebal, mundur } }: bagian yang bisa dipijak dan menahan badan
+	kedip: boolean?, -- badan hilang selama melesat
+	cepat: any?, -- { elemen, detik }: tiap lawan yang kena mempercepat isi ulangnya
+	tembus: boolean?, -- tembok yang tidak menahan peluru, atau peluru yang menembus tembok
+	dorongNaik: number?, -- melempar pemiliknya ke atas
 }
 
-Data.ELEMEN = { "api", "angin", "es" }
-Data.NAMA_ELEMEN = { api = "Api", angin = "Angin", es = "Es" }
+Data.ELEMEN = { "api", "angin", "es", "petir", "tanah" }
+Data.NAMA_ELEMEN = { api = "Api", angin = "Angin", es = "Es", petir = "Listrik", tanah = "Tanah" }
 -- satu peran per simbol: garis, segitiga, lingkaran, zigzag, puncak, silang
 Data.PERAN = { "serang", "tahan", "area", "gerak", "puncak", "silang" }
 Data.NAMA_PERAN = { serang = "Serang", tahan = "Tahan", area = "Area", gerak = "Gerak", puncak = "Muncul", silang = "Tebas" }
@@ -43,9 +53,9 @@ Data.KELUARGA = { serang = "serang", silang = "serang", tahan = "tahan", area = 
 Data.PEMICU = { serang = "sapuan", silang = "sapuan", area = "ledakan", puncak = "ledakan", gerak = "terjang" }
 Data.PEMICU_KHUSUS = { ["angin:area"] = "pusaran" }
 
-Data.BERGERAK = { slash = true, bola = true, tornado = true, terjang = true, gelombang = true, kipas = true }
+Data.BERGERAK = { slash = true, bola = true, tornado = true, terjang = true, gelombang = true, kipas = true, rantai = true }
 -- yang berdiri di arena: jadi bahan combo arena, dan paling banyak tiga per pemain
-Data.TINGGAL = { tembok = true, lantai = true, tornado = true, tugu = true }
+Data.TINGGAL = { tembok = true, lantai = true, tornado = true, tugu = true, kubah = true }
 
 local T: { [string]: Skill } = {
 	["api:serang"] = { nama = "Bola Api", elemen = "api", peran = "serang", bentuk = "bola", jarak = 120, laju = 85, lama = 120 / 85, r = 1.7, ledak = 7, luka = 4, status = { { "Terbakar", 3, 1 } }, kelas = "R" },
@@ -79,6 +89,23 @@ T["es:puncak"] = { nama = "Taring Es", elemen = "es", peran = "puncak", bentuk =
 T["es:silang"] = { nama = "Sabit Beku", elemen = "es", peran = "silang", bentuk = "kipas", jarak = 20, laju = 130, lama = 0.45, sudut = 62, tinggi = 7, luka = 6, status = { { "Lambat", 1.5 } }, kelas = "R" }
 Data.SABIT_BEKU = { 3, 8 } -- berapa kali kena, dalam berapa detik
 
+-- Listrik: hampir seketika, meloncat, dan memutus mantra yang sedang disusun
+T["petir:serang"] = { nama = "Tombak Petir", elemen = "petir", peran = "serang", bentuk = "rantai", jarak = 92, laju = 0, lama = 0.5, r = 1.3, luka = 7, loncat = { 24, 4, 1 }, status = { { "Tersetrum", 0.5 } }, kelas = "R" }
+T["petir:tahan"] = { nama = "Pagar Petir", elemen = "petir", peran = "tahan", bentuk = "tembok", jarak = 32, laju = 0, lama = 4, lebar = 20, tinggi = 8, luka = 4, tembus = true, status = { { "Tersetrum", 0.6 } }, kelas = "S" }
+T["petir:area"] = { nama = "Sambaran", elemen = "petir", peran = "area", bentuk = "jatuh", jarak = 85, laju = 0, lama = 1.5, tunda = 0.7, r = 7, luka = 9, status = { { "Tersetrum", 0.5 } }, kelas = "S" }
+T["petir:gerak"] = { nama = "Kedip Kilat", elemen = "petir", peran = "gerak", bentuk = "terjang", jarak = 28, laju = 200, lama = 0.14, r = 3, luka = 0, kedip = true, status = {}, kelas = "R" }
+T["petir:puncak"] = { nama = "Menara Petir", elemen = "petir", peran = "puncak", bentuk = "tugu", jarak = 60, laju = 0, lama = 7, tunda = 0.4, r = 7, tinggi = 13, luka = 6, status = { { "Tersetrum", 0.5 } }, kelas = "S" }
+T["petir:silang"] = { nama = "Cakar Kilat", elemen = "petir", peran = "silang", bentuk = "kipas", jarak = 22, laju = 170, lama = 0.4, sudut = 46, tinggi = 7, luka = 7, cepat = { "petir", 1.2 }, status = {}, kelas = "R" }
+Data.MENARA = { dekat = 16, jari = 34, bagian = 0.5, jeda = 0.8 } -- jurus listrik yang jatuh sedekat ini diulang ke lawan terdekat
+
+-- Tanah: berat, mengubah medan, dan tinggal lama
+T["tanah:serang"] = { nama = "Bola Batu", elemen = "tanah", peran = "serang", bentuk = "bola", jarak = 100, laju = 62, lama = 3.4, r = 2.1, ledak = 6, luka = 8, berat = 50, pantul = 1, status = { { "Terpental", 0.3 } }, kelas = "R" }
+T["tanah:tahan"] = { nama = "Tembok Tanah", elemen = "tanah", peran = "tahan", bentuk = "tembok", jarak = 24, laju = 0, lama = 8, lebar = 20, tinggi = 10, luka = 0, tahan = 90, padat = { { 20, 10, 3, 0 }, { 14, 5, 3, 3 } }, status = {}, kelas = "S" }
+T["tanah:area"] = { nama = "Hentakan Tanah", elemen = "tanah", peran = "area", bentuk = "lantai", jarak = 78, laju = 0, lama = 2, tunda = 0.45, r = 14, luka = 7, status = { { "Terangkat", 0.8, 44 } }, kelas = "S" }
+T["tanah:gerak"] = { nama = "Pilar Naik", elemen = "tanah", peran = "gerak", bentuk = "tugu", jarak = 0, laju = 0, lama = 4, r = 3, tinggi = 12, luka = 0, tahan = 60, dorongNaik = 78, padat = { { 6, 12, 6, 0 } }, status = {}, kelas = "R" }
+T["tanah:puncak"] = { nama = "Panggung Batu", elemen = "tanah", peran = "puncak", bentuk = "tugu", jarak = 50, laju = 0, lama = 8, tunda = 0.3, r = 8.5, tinggi = 6, luka = 0, angkat = 58, tahan = 80, padat = { { 16, 6, 16, 0 } }, status = {}, kelas = "S" }
+T["tanah:silang"] = { nama = "Tinju Batu", elemen = "tanah", peran = "silang", bentuk = "kipas", jarak = 17, laju = 95, lama = 0.5, sudut = 30, tinggi = 8, luka = 9, remuk = true, status = { { "Terpental", 0.3 } }, kelas = "R" }
+
 -- Kerangka combo dua elemen per bentuk. Total lukanya 19; kalau combonya membakar, 6 di antaranya datang dari Terbakar.
 Data.BAKAR_COMBO = 6
 Data.COMBO2 = {
@@ -94,6 +121,18 @@ Data.COMBO2 = {
 	kipas = { jarak = 50, laju = 75, lama = 50 / 75 + 0.25, sudut = 32, dekat = 0.4, tinggi = 9, luka = 19, status = {} },
 	-- meledak di tempat bendanya berdiri
 	letus = { jarak = 0, laju = 0, lama = 1.4, tunda = 0.2, r = 14, tinggi = 12, luka = 19, status = {} },
+	-- sambaran lurus yang hampir seketika
+	rantai = { jarak = 100, laju = 0, lama = 0.6, r = 1.6, luka = 19, status = {} },
+	-- satu benda berdiri
+	tugu = { jarak = 40, laju = 0, lama = 6, tunda = 0.4, r = 9, tinggi = 14, ledak = 12, luka = 10, akhir = 9, status = {} },
+	-- jatuh dari langit di titik yang ditandai
+	jatuh = { jarak = 80, laju = 0, lama = 2, tunda = 0.8, r = 12, luka = 19, status = {} },
+	-- mengurung satu tempat
+	kubah = { jarak = 45, laju = 0, lama = 4.5, tunda = 0.3, r = 11, tinggi = 11, luka = 10, akhir = 9, ledak = 11, status = {} },
+	-- menempel di badan yang meraciknya
+	badan = { jarak = 0, laju = 0, lama = 5, r = 3, luka = 0, status = {} },
+	-- awan yang mengejar sambil menyambar; nilai = perkiraan luka seluruhnya
+	awan = { jarak = 60, laju = 10, lama = 5, r = 9, tinggi = 20, luka = 0, kejar = 2.2, sambar = { 0.75, 3, 13 }, nilai = 19, status = {} },
 } :: { [string]: any }
 
 Data.STATUS = {
@@ -109,6 +148,8 @@ Data.STATUS = {
 	Basah = "Basah",
 	Gesit = "Gesit",
 	Perisai = "Perisai",
+	Tersetrum = "Tersetrum",
+	Terikat = "Terikat",
 }
 
 Data.PETARUNG = { DARAH = 100, R = 1.6, TINGGI = 5.2 } -- badan pemain dan bot
@@ -129,6 +170,8 @@ Data.ATURAN = {
 	MAKS_KONTROL = 1.5,
 	KEBAL_KONTROL = 4,
 	RETAK = 1.25,
+	BASAH = 1.25, -- listrik ke badan yang basah
+	KEBAL_SETRUM = 2, -- mantra yang sama orangnya tidak bisa diputus terus-menerus
 	-- toleransi sampainya sentuhan lewat jaringan
 	TOLERANSI = 0.15,
 }
