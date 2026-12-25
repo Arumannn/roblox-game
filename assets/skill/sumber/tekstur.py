@@ -198,7 +198,7 @@ def petir_acak(n, benih, cabang, lebar=0.006, sebar=0.5):
 def nyala():
     """Lidah api tanpa warna, supaya bisa dijadikan api biru atau hijau lewat warna Gaya."""
     u, v = uv(512, 1024); n = putar_derau(D[0], u, 0, v * 2.4, okt=4, r=0.9); n2 = putar_derau(D[1], u, 3, v * 5, okt=3, r=1.5)
-    q = 1.08 - v * 1.02 + n * 0.75 + n2 * 0.25; c = np.clip(q * 1.15 - 0.10, 0.22, 1) ** 1.3; tulis("t_nyala", np.dstack([c] * 3), halus(q, 0.10, 0.34) * halus(v, 0.02, 0.30))
+    q = 1.08 - v * 1.02 + n * 0.75 + n2 * 0.25; c = 0.55 + 0.45 * np.clip(q * 1.15 - 0.10, 0, 1) ** 1.3; tulis("t_nyala", np.dstack([c] * 3), halus(q, 0.10, 0.34) * halus(v, 0.02, 0.30))
 
 
 def tanahlistrik():
@@ -208,6 +208,7 @@ def tanahlistrik():
     celah = 1 - halus(tepi, 0.015, 0.075); celah2 = (1 - halus(tepi2, 0.01, 0.07)) * halus(n, -0.05, 0.3); lapis = 0.5 + 0.5 * np.sin((v * 7 + 0.35 * n + 0.10 * h) * TAU)
     q = np.clip(0.44 + 0.30 * (no - 0.5) + 0.12 * (no2 - 0.5) + 0.16 * lapis - 0.08 + 0.34 * h + 0.20 * g + 0.22 * np.exp(-((tepi - 0.11) / 0.05) ** 2), 0, 1)
     rgb = lereng(q, [(0, (72, 52, 38)), (0.35, (128, 96, 68)), (0.65, (182, 144, 104)), (1, (232, 204, 162))]); k = np.clip(celah + 0.55 * celah2, 0, 1)[..., None]
+    rgb = rgb * 0.45 + rgb.mean(-1, keepdims=True) * 0.55 * 1.12  # hampir kelabu, hangat atau dinginnya dari warna Gaya
     tulis("t_batu", rgb * (1 - 0.82 * k), np.ones_like(u))
     # tanah merekah: lempeng tanah terangkat di sekitar retakan
     u, v = uv(1024, 1024); x, y = u * 2 - 1, v * 2 - 1; r = np.hypot(x, y); w = np.arctan2(y, x); n = D[0](x * 2.4, y * 2.4, 3, 4); h = D[1](x * 9, y * 9, 3, 4)
@@ -232,6 +233,20 @@ def tanahlistrik():
     u, v = uv(256, 256); x, y = u * 2 - 1, v * 2 - 1; q = np.ones_like(u) * 9
     for k, (c, t) in enumerate(((0.2, .62), (1.35, .70), (2.3, .58), (3.4, .66), (4.4, .60), (5.4, .72))): q = np.minimum(q, t - x * np.cos(c) - y * np.sin(c))
     c = np.clip(0.55 + 0.5 * (x * -0.5 + y * 0.7) + 0.5 * D[0](x * 3, y * 3, 0, 3), 0.2, 1); tulis("kerikil", np.dstack([c] * 3), halus(q, 0, 0.05))
+
+
+def lava():
+    """Kulit lava: kerak hitam retak dengan leleh menyala di celahnya. t_lava membungkus bongkah, t_kolam genangan bundar di tanah."""
+    LELEH = [(0, (120, 14, 4)), (0.35, (236, 64, 10)), (0.7, (255, 160, 34)), (1, (255, 246, 176))]; KERAK = [(0, (18, 11, 11)), (0.6, (58, 34, 28)), (1, (104, 62, 44))]
+    def isi(x, y, n, h, m):
+        d, tepi, no = sel(x % m, y % m, 33 + m, m); _, tepi2, _ = sel((x * 2.0 + 0.4 * h) % (2 * m), (y * 2.0 + 0.4 * n) % (2 * m), 5 + m, 2 * m)
+        leleh = np.maximum(1 - halus(tepi, 0.03 + 0.05 * np.clip(n, 0, 1), 0.24 + 0.10 * n), (1 - halus(tepi2, 0.01, 0.13)) * 0.6 * halus(n, -0.2, 0.3)); lubang = halus(0.36 - d + 0.35 * h, 0, 0.2) * (no > 0.72)
+        return np.clip(np.maximum(leleh, lubang), 0, 1), np.clip(0.4 + 0.5 * h + 0.3 * (no - .5) + 0.3 * np.exp(-((tepi - 0.3) / 0.08) ** 2), 0, 1)
+    u, v = uv(1024, 1024); n = putar_derau(D[0], u, 0, v * 2.2, r=1.1); h = putar_derau(D[1], u, 2, v * 9, r=1.45, okt=4)
+    l, k = isi(u * 5 + 0.35 * n, v * 5 + 0.35 * h, n, h, 5); m = halus(l, 0.12, 0.45)[..., None]; tulis("t_lava", lereng(k, KERAK) * (1 - m) + lereng(l, LELEH) * m, np.ones_like(u))
+    x, y = u * 2 - 1, v * 2 - 1; r = np.hypot(x, y); n = D[0](x * 2.2, y * 2.2, 5, 4); h = D[1](x * 8, y * 8, 5, 4)
+    l, k = isi((x + 1) * 3.0 + 0.5 * n, (y + 1) * 3.0 + 0.3 * h, n, h, 6); l = np.clip(l * 0.8 + 0.5 * halus(0.9 - r + 0.3 * n, 0, 0.7), 0, 1); batas = 0.88 + n * 0.20 - r; l = np.maximum(l, np.exp(-(batas / 0.05) ** 2)); m = halus(l, 0.12, 0.45)[..., None]
+    tulis("t_kolam", lereng(k, KERAK) * (1 - m) + lereng(l, LELEH) * m, halus(batas, -0.02, 0.05) * (1 - halus(r, 0.92, 0.995)))
 
 
 def partikel():

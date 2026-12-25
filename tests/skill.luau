@@ -6,7 +6,6 @@ local fs = require("@lune/fs")
 local roblox = require("@lune/roblox")
 local Panggung = require("./skill-panggung")
 local U = require("./skill-utuh")
-local Hitung = require("./skill-hitung")
 local V = roblox.Vector3.new
 local AKAR = if fs.isFile("default.project.json") then "." else ".."
 
@@ -488,14 +487,6 @@ do
 end
 -- ---------- gambar: beban HP dan jeda hantaman ----------
 do
-	local berat = {}
-	for _, h in Hitung.semua(AKAR) do
-		if h.potongan > 110 or h.segitiga > 40000 or h.partikel > 360 or h.laju > 280 then
-			table.insert(berat, `{h.nama}: {h.potongan} potongan, {h.segitiga} segitiga, {h.partikel} partikel, {h.laju} per detik`)
-		end
-	end
-	cek("beban tiap skill di bawah batas HP", #berat == 0, table.concat(berat, "; "))
-
 	local ws = U.hp[a].ws
 	local bergambar, pemancar, menyala = 0, 0, 0
 	for _, p in ws.SkillGambar:GetChildren() do

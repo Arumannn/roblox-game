@@ -141,6 +141,9 @@ function Panggung.terima(P, kabar)
 			local e = P.efek:lahir(k, P.tampil)
 			if e and e.bentuk == "terjang" then
 				local q = P.pemain[k.p]
+				if e.angka.kedip then
+					q.hilang = P.tampil + e.angka.lama
+				end
 				q.terjang = { arah = k.d, laju = e.angka.laju, sampai = P.t + e.angka.lama, bebas = e.angka.bebas, sejak = P.t }
 			end
 			P.lahirTerakhir = { t = P.t, nama = e and e.hasil.nama, gabung = k.dari ~= nil, e = e }
@@ -162,8 +165,18 @@ function Panggung.terima(P, kabar)
 			P.lepasTerakhir = { t = P.t, nama = h.nama, k = k.k }
 		elseif k.j == "belok" then
 			P.efek:belok(k)
-		elseif k.j == "bara" or k.j == "cermin" then
+		elseif k.j == "bara" or k.j == "cermin" or k.j == "sambar" or k.j == "titik" or k.j == "jalur" or k.j == "mendarat" then
 			P.efek[k.j](P.efek, k, P.tampil)
+		elseif k.j == "tahan" then
+			P.efek:tahan(k)
+		elseif k.j == "sisa" then
+			P.efek:tinggal(k)
+		elseif k.j == "putus" then
+			if P.pemain[k.s] then
+				P.efek:putus(P.pemain[k.s].cf.Position, P.tampil)
+			end
+		elseif k.j == "siap" then
+			-- hanya mengubah hitungan di tombol
 		elseif k.j == "gema" then
 			P.gema = P.gema or {}
 			P.gema[k.s] = k.n
@@ -196,11 +209,27 @@ function Panggung.terima(P, kabar)
 	end
 end
 
+-- lantai di titik ini, termasuk pilar dan panggung batu yang sedang berdiri
+function Panggung.lantai(P, x, z)
+	local y = P.medan.tinggi(x, z)
+	for _, e in P.efek.urut do
+		local a = e.angka
+		if e.bentuk == "tugu" and a.padat then
+			local q = a.padat[1]
+			local u = math.clamp((P.t - e.mulai - (a.tunda or 0)) / 0.25, 0, 1)
+			if not e.tutup and math.abs(x - e.asal.X) < q[1] / 2 and math.abs(z - e.asal.Z) < q[3] / 2 then
+				y = math.max(y, P.medan.tinggi(e.asal.X, e.asal.Z) + q[2] * u)
+			end
+		end
+	end
+	return y
+end
+
 -- badan pemain buatan: jalan, terjang, terbang, menghadap bidikan
 function Panggung.gerakPemain(P, dt)
 	for _, q in P.pemain do
 		local p = q.cf.Position
-		local tanah = P.medan.tinggi(p.X, p.Z) + 3
+		local tanah = P:lantai(p.X, p.Z) + 3
 		local arah = q.cf.LookVector
 		q.kecepatan = 0
 		if q.terjang and P.t < q.terjang.sampai then
@@ -213,7 +242,7 @@ function Panggung.gerakPemain(P, dt)
 				arah = a
 			else
 				p += j.arah * (j.laju * dt)
-				local y = P.medan.tinggi(p.X, p.Z) + 3
+				local y = P:lantai(p.X, p.Z) + 3
 				p = V(p.X, y + (if j.laju > 60 then 1.4 * math.sin(math.clamp((P.t - j.sejak) / (j.sampai - j.sejak), 0, 1) * math.pi) else 0), p.Z)
 				arah = j.arah
 			end
@@ -243,10 +272,10 @@ function Panggung.gerakPemain(P, dt)
 			if q.naik then
 				-- lompatan setinggi 7,2 stud selama 0,54 detik
 				local u = (P.t - q.naik) / 0.54
-				p = V(p.X, math.max(P.medan.tinggi(p.X, p.Z) + 3 + 28.8 * u * (1 - u), p.Y - 26 * dt), p.Z)
+				p = V(p.X, math.max(P:lantai(p.X, p.Z) + 3 + 28.8 * u * (1 - u), p.Y - 26 * dt), p.Z)
 				q.naik = if u >= 1 then nil else q.naik
 			elseif q.bot then
-				p = V(p.X, math.max(P.medan.tinggi(p.X, p.Z) + 3, p.Y - 26 * dt), p.Z)
+				p = V(p.X, math.max(P:lantai(p.X, p.Z) + 3, p.Y - 26 * dt), p.Z)
 			end
 			if q.jalan then
 				local ke = V(q.jalan[1].X - p.X, 0, q.jalan[1].Z - p.Z)
@@ -258,7 +287,7 @@ function Panggung.gerakPemain(P, dt)
 					arah = ke.Unit
 					q.kecepatan = q.jalan[2]
 				end
-				p = V(p.X, math.max(P.medan.tinggi(p.X, p.Z) + 3, p.Y - 26 * dt), p.Z)
+				p = V(p.X, math.max(P:lantai(p.X, p.Z) + 3, p.Y - 26 * dt), p.Z)
 			end
 			if q.racik or (q.jurus and P.t - q.jurus.t0 < 0.5) then
 				local a = V(q.tuju.X - p.X, 0, q.tuju.Z - p.Z)
@@ -271,7 +300,7 @@ function Panggung.gerakPemain(P, dt)
 			-- dilempar ke atas: laju awal v, gravitasi Roblox 196,2
 			local u = P.t - q.layang.t
 			local y = q.layang.v * u - 98.1 * u * u
-			p = V(p.X, P.medan.tinggi(p.X, p.Z) + 3 + math.max(0, y), p.Z)
+			p = V(p.X, P:lantai(p.X, p.Z) + 3 + math.max(0, y), p.Z)
 			q.layang = if y <= 0 and u > 0.05 then nil else q.layang
 		end
 		local lama = q.cf.LookVector

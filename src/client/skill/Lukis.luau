@@ -12,8 +12,8 @@ local Goresan = require(bersama:WaitForChild("Goresan")) :: any
 local buat = (require(script.Parent.Papan) :: any).buat
 
 local GELAP, PUTIH, EMAS, ABU = Color3.fromRGB(12, 20, 28), Color3.new(1, 1, 1), Color3.fromRGB(255, 224, 122), Color3.fromRGB(150, 158, 166)
-local WARNA = { api = Color3.fromRGB(255, 122, 40), angin = Color3.fromRGB(168, 236, 214), es = Color3.fromRGB(104, 204, 255) }
-local TOMBOL = { api = Color3.fromRGB(226, 88, 24), angin = Color3.fromRGB(116, 158, 146), es = Color3.fromRGB(52, 142, 190) }
+local WARNA = { api = Color3.fromRGB(255, 122, 40), angin = Color3.fromRGB(168, 236, 214), es = Color3.fromRGB(104, 204, 255), petir = Color3.fromRGB(255, 216, 70), tanah = Color3.fromRGB(226, 168, 104) }
+local TOMBOL = { api = Color3.fromRGB(226, 88, 24), angin = Color3.fromRGB(116, 158, 146), es = Color3.fromRGB(52, 142, 190), petir = Color3.fromRGB(206, 158, 20), tanah = Color3.fromRGB(150, 102, 58) }
 local TITIK = 28 -- titik waktu di pinggir lingkaran gambar
 local U_TOMBOL = 54
 local KEPING = Vector2.new(58, 54) -- ukuran satu petunjuk bentuk
@@ -274,9 +274,12 @@ local function tata(self: any)
 		t.Position = UDim2.fromOffset(c.X + math.cos(a) * r, c.Y + math.sin(a) * r)
 	end
 	-- elemen melengkung mengikuti sisi kiri lingkaran
+	local luar = r + U_TOMBOL / 2 + 13
+	local langkah = math.max(math.rad(26), 2 * math.asin((U_TOMBOL + 5) / 2 / luar))
 	for i, b in self.tombol do
-		local a = math.rad(180 + (i - 2) * -30)
-		local p = c + Vector2.new(math.cos(a), math.sin(a)) * (r + U_TOMBOL / 2 + 13)
+		-- yang paling atas tepat di bawah barisan petunjuk, sisanya turun menuju tombol lompat
+		local a = math.pi + (2.35 - i) * langkah
+		local p = c + Vector2.new(math.cos(a), math.sin(a)) * luar
 		b.t.Position = UDim2.fromOffset(p.X, p.Y)
 	end
 	local lebar = #self.keping * (KEPING.X + CELAH) - CELAH

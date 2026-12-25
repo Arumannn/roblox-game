@@ -4,6 +4,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local bersama = ReplicatedStorage:WaitForChild("Skill")
 local Data = require(bersama:WaitForChild("Data")) :: any
+local Resep = require(bersama:WaitForChild("Resep")) :: any
 
 local Bot = {}
 Bot.__index = Bot
@@ -87,20 +88,42 @@ local function siap(anggota: any, elemen: string, kini: number): boolean
 	return (anggota.cast.siap[elemen] or 0) <= kini
 end
 
--- Dinding es menahan badan: menyusuri dindingnya, bukan menembus
+-- Dinding es dan batu menahan badan: menyusuri dindingnya, bukan menembus
 local function tahanDinding(ruang: any, p: Vector3, arah: Vector3): Vector3
 	for _, e in ruang.dunia.urut do
-		if e.bentuk == "tembok" and table.find(e.hasil.elemen, "es") then
-			local depan = datar(e.arah).Unit
+		local padat = e.angka.padat
+		if padat or (e.bentuk == "tembok" and table.find(e.hasil.elemen, "es")) then
+			local depan = datar(e.arah)
+			depan = if depan.Magnitude > 0.01 then depan.Unit else Vector3.zAxis
 			local sisi = Vector3.new(-depan.Z, 0, depan.X)
 			local ke = datar(p - e.asal)
+			local lebar, tebal = if padat then padat[1][1] else e.angka.lebar, if padat then padat[1][3] else 2
 			local jauh, masuk = ke:Dot(depan), arah:Dot(depan)
-			if math.abs(ke:Dot(sisi)) < e.angka.lebar / 2 + 1.5 and math.abs(jauh) < 3.2 and jauh * masuk < 0 then
+			if math.abs(ke:Dot(sisi)) < lebar / 2 + 1.5 and math.abs(jauh) < tebal / 2 + 2.2 and jauh * masuk < 0 then
 				arah = satuan(sisi * (if arah:Dot(sisi) >= 0 then 1 else -1))
 			end
 		end
 	end
 	return arah
+end
+
+-- Seberapa ingin memakai satu skill pada jarak ini. Dihitung dari angkanya, jadi skill baru langsung bisa dipakai bot.
+local function minat(s: any, jarak: number, darah: number): number
+	local jangkau = s.jarak + (s.r or 0) * 0.5
+	if s.bentuk == "terjang" then
+		return if s.bebas then 0 elseif s.luka > 0 then (if jarak < s.jarak + 6 then 0.8 else 0) else (if jarak > 70 then 1.2 else 0.3)
+	elseif s.peran == "tahan" or s.bentuk == "badan" or s.bentuk == "kubah" then
+		return if darah < 45 then 1.3 else 0.3
+	elseif s.dorongNaik or s.luka == 0 then
+		return 0.25
+	elseif jarak > jangkau then
+		return 0
+	elseif s.bentuk == "kipas" then
+		return 3.5
+	elseif s.peran == "serang" then
+		return 3
+	end
+	return if s.jarak < 34 then 2.4 else 1.5
 end
 
 -- Jurus berikutnya: daftar { elemen, peran, tunggu } yang ditekan berurutan
@@ -115,47 +138,40 @@ local function pilihJurus(self: any, anggota: any, jarak: number, darah: number,
 		return true
 	end
 	local v = a:NextNumber()
-	-- combo: tembok lalu tebas, tornado lalu tombak, atau campuran di tangan
-	if v < 0.12 and jarak > 18 and bisa("api", "angin") then
-		return { { "api", "tahan", 0, 10 }, { "angin", "serang", 0.8 } }
-	elseif v < 0.19 and jarak < 60 and bisa("angin", "es") then
-		return { { "angin", "area", 0 }, { "es", "serang", 0.8 } }
-	elseif v < 0.26 and jarak > 14 and jarak < 62 and bisa("es", "api") then
-		-- dindingnya dilelehkan jadi Air Bah
-		return { { "es", "tahan", 0, 9 }, { "api", "serang", 0.8 } }
-	elseif v < 0.31 and jarak < 44 and bisa("es", "angin") then
-		return { { "es", "tahan", 0, 9 }, { "angin", "serang", 0.8 } }
-	elseif v < 0.37 and bisa("api", "angin") then
-		return { { "api", "serang", 0 }, { "angin", "serang", 0.7 } }
-	elseif v < 0.42 and jarak < 44 and bisa("es", "angin") then
-		return { { "angin", "serang", 0 }, { "es", "silang", 0.7 } }
-	elseif v < 0.47 and bisa("api", "es") then
-		return { { "api", "serang", 0 }, { "es", "serang", 0.7 } }
-	elseif v < 0.50 and bisa("api", "angin", "es") then
-		return { { "api", "serang", 0 }, { "angin", "serang", 0.6 }, { "es", "serang", 0.7 } }
-	end
-	local pilihan: { any } = {}
-	local function tambah(elemen: string, peran: string, bobot: number)
-		if bisa(elemen) and elemen .. ":" .. peran ~= TERBANG then
-			table.insert(pilihan, { { elemen, peran, 0 }, bobot })
+	local E = Data.ELEMEN
+	local e1, e2, e3 = E[a:NextInteger(1, #E)], E[a:NextInteger(1, #E)], E[a:NextInteger(1, #E)]
+	if e1 ~= e2 and bisa(e1, e2) then
+		if v < 0.28 and jarak > 14 and jarak < 66 and Resep.ARENA[e1 .. "+" .. e2] then
+			-- pasang sesuatu yang berdiri, lalu hantam dengan elemen lain
+			local berdiri = Data.SKILL[Data.kunci(e1, "tahan")]
+			if berdiri.bentuk == "tembok" and berdiri.lama > 1.5 then
+				return { { e1, "tahan", 0, 10 }, { e2, "serang", 0.8 } }
+			elseif jarak < 60 and Data.SKILL[Data.kunci(e1, "area")].lama > 3 then
+				return { { e1, "area", 0 }, { e2, "serang", 0.8 } }
+			end
+		elseif v < 0.52 then
+			-- campuran di tangan; simbol terakhir menentukan wujudnya
+			local peran = if jarak < 60 then ({ "serang", "serang", "area" })[a:NextInteger(1, 3)] else "serang"
+			return { { e1, "serang", 0 }, { e2, peran, 0.7 } }
+		elseif v < 0.57 and e3 ~= e1 and e3 ~= e2 and bisa(e3) then
+			local urut = { e1, e2, e3 }
+			table.sort(urut)
+			if Resep.TIGA[table.concat(urut, "+")] then
+				return { { e1, "serang", 0 }, { e2, "serang", 0.6 }, { e3, "serang", 0.7 } }
+			end
 		end
 	end
-	tambah("api", "serang", 3)
-	tambah("es", "serang", 3)
-	tambah("angin", "serang", if jarak < 88 then 3 else 0)
-	tambah("api", "area", if jarak < 78 then 1.5 else 0)
-	tambah("es", "area", if jarak < 78 then 1.5 else 0)
-	tambah("angin", "area", if jarak < 60 then 1.2 else 0)
-	tambah("es", "tahan", if darah < 45 then 1.5 else 0.3)
-	tambah("angin", "tahan", if darah < 45 then 1 else 0.3)
-	tambah("api", "gerak", if jarak < 48 then 0.8 else 0)
-	tambah("es", "gerak", if jarak > 70 then 1.5 else 0.4)
-	tambah("api", "silang", if jarak < 25 then 4 else 0)
-	tambah("es", "silang", if jarak < 19 then 4 else 0)
-	tambah("angin", "silang", if jarak < 50 then 2 else 0)
-	tambah("api", "puncak", if jarak < 78 then 1.5 else 0)
-	tambah("es", "puncak", if jarak < 64 then 2 else 0)
-	tambah("angin", "puncak", if jarak < 30 then 0.6 else 0)
+	local pilihan: { any } = {}
+	for _, elemen in E do
+		if bisa(elemen) then
+			for _, peran in Data.PERAN do
+				local kunci = Data.kunci(elemen, peran)
+				if kunci ~= TERBANG then
+					table.insert(pilihan, { { elemen, peran, 0 }, minat(Data.SKILL[kunci], jarak, darah) })
+				end
+			end
+		end
+	end
 	local jumlah = 0
 	for _, q in pilihan do
 		jumlah += q[2]

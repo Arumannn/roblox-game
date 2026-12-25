@@ -264,8 +264,8 @@ end
 -- Kilat yang meloncat dari titik ke titik: Tombak Petir, menara, awan, prisma
 function Efek.sambar(self: any, k: any, kini: number)
 	local h = k.h
-	local tebal = if k.w == "menara" then 0.7 elseif k.w == "awan" then 0.75 else 1.15
-	self.sisa:tambah("kilat", kini, { h = h, tebal = tebal, umur = if k.w then 0.26 else 0.36 })
+	local tebal = if k.w == "menara" then 0.7 elseif k.w == "awan" then 0.8 else 1.5
+	self.sisa:tambah("kilat", kini, { h = h, tebal = tebal, umur = if k.w then 0.3 else 0.5 })
 	local a, b = h[1], h[#h]
 	self.kit:partikel("kilat_petir", a, 1, V(0, 1, 0), 0.5)
 	self.kit:partikel("kilat_petir", b, 1, V(0, 1, 0), 0.95 * tebal)

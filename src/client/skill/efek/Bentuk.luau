@@ -1,5 +1,5 @@
 --!strict
--- Enam cetakan bentuk jurus: slash, bola, tornado, tembok, lantai, terjang.
+-- Cetakan bentuk jurus: slash, bola, tornado, tembok, lantai, terjang. Bentuk lain punya gambarnya sendiri di Khas.
 -- "susun" memberi tempat tiap hiasan, "badan" menggambar bagian utamanya. Saat dua jurus bergabung,
 -- hiasan berpindah dari susunan lama ke susunan baru, jadi perubahannya kelihatan.
 local Hiasan = require(script.Parent.Hiasan) :: any
@@ -29,7 +29,7 @@ local function rCorong(v: number): number
 end
 
 -- ---------- berapa hiasan per elemen ----------
-Bentuk.JUMLAH = { slash = 9, bola = 6, tornado = 12, tembok = 9, lantai = 11, terjang = 6, tugu = 9, gelombang = 9, kipas = 8 }
+Bentuk.JUMLAH = { slash = 9, bola = 6, tornado = 12, tembok = 9, lantai = 11, terjang = 6, tugu = 9, gelombang = 9, kipas = 8, rantai = 6, jatuh = 9, kubah = 10, badan = 6, awan = 9 }
 
 -- ---------- susunan: tempat hiasan ke-i dari n, dan besarnya ----------
 local Susun: { [string]: (kit: any, e: any, i: number, n: number, umur: number) -> (CFrame, number, boolean) } = {}
@@ -104,6 +104,26 @@ function Susun.kipas(kit, e, i, n, umur)
 	return f * CFrame.new(0, 0, -math.min(e.angka.jarak, e.angka.laju * umur)), 1.8, true
 end
 
+function Susun.rantai(kit, e, i, n, umur)
+	return CFrame.lookAt(e.asal, e.asal + e.arah) * CFrame.new(0, 0, -e.angka.jarak * (i - 0.5) / n * 0.5), 1.6, true
+end
+function Susun.jatuh(kit, e, i, n, umur)
+	local a, r = i * 2.39996, e.angka.r * 0.8 * math.sqrt((i - 0.4) / n)
+	return CFrame.new(pijak(kit, e.letak + V(cos(a) * r, 0, sin(a) * r))), 3, false
+end
+function Susun.kubah(kit, e, i, n, umur)
+	local a = i / n * 6.283
+	return CFrame.new(pijak(kit, e.letak + V(cos(a), 0, sin(a)) * e.angka.r)), 3.2, false
+end
+function Susun.badan(kit, e, i, n, umur)
+	local a = i / n * 6.283 + umur * 2.6
+	return CFrame.new(e.letak + V(cos(a) * 4, 0.5, sin(a) * 4)), 1.6, true
+end
+function Susun.awan(kit, e, i, n, umur)
+	local a, r = i * 2.39996, e.angka.r * 0.8 * math.sqrt((i - 0.4) / n)
+	return CFrame.new(e.letak + V(cos(a) * r, e.angka.tinggi * 0.9, sin(a) * r)), 2.6, true
+end
+
 -- ---------- badan ----------
 -- m = 0..1 sejak dua jurus bergabung; kunci sembur harus tetap selama jurusnya hidup
 local Badan: { [string]: (kit: any, e: any, umur: number, m: number, t: number) -> () } = {}
@@ -143,8 +163,35 @@ function Badan.slash(kit, e, umur, m, t)
 	elseif utama == "es" then
 		kit:sembur(e.id .. "kabut", "kabut", ekor, V(a.lebar * 0.6, 1, 1.4), 14, 0.7)
 		kit:sembur(e.id .. "keping", "keping", ekor, V(a.lebar * 0.7, 1, 2), 26, 1)
-	else
+	elseif utama == "angin" then
 		kit:sembur(e.id .. "daun", "daun", ekor, V(a.lebar * 0.6, 1, 1.5), 7, 1)
+	end
+	if berisi(e, "petir") then
+		-- kilat berlari di mata pisaunya dan menyambar tanah di bawahnya
+		local lama: Vector3? = nil
+		for i = 0, 5 do
+			local w = rad(-60 + 24 * i)
+			local q = (f * CFrame.new(sin(w) * s, y + 0.5 + 1.4 * sin(w), -cos(w) * s + s * 0.62)).Position
+			if lama then
+				Hiasan.sambung(kit, lama, q, 0.5, t, i)
+			end
+			if (math.floor(t * 12) + i) % 5 == 0 then
+				Hiasan.sambung(kit, q, pijak(kit, q), 0.45, t, i + 9)
+			end
+			lama = q
+		end
+		kit:sembur(e.id .. "sengat", "percik_petir", ekor, V(a.lebar * 0.7, 1, 2), 34, 1)
+	end
+	if berisi(e, "tanah") then
+		-- tanah terungkit di sepanjang sabitnya
+		for i = 1, 7 do
+			local x = (i - 4) / 7 * a.lebar * 0.95
+			local q = pijak(kit, (f * CFrame.new(x, 0, 1.2 + 0.05 * x * x)).Position)
+			local h = (3.4 - 0.45 * math.abs(i - 4)) * (0.8 + 0.3 * sin(t * 18 + i * 2))
+			kit:utuh("lempeng", if i % 2 == 0 then "batu" else "batu_tua", CFrame.new(q) * f.Rotation * PUTAR(rad(-34), 0, rad(6) * (i - 4)) * CFrame.new(0, h * 0.2, 0), V(a.lebar / 14, h / 3, 0.9))
+		end
+		kit:sembur(e.id .. "debuTanah", "debu_tanah", ATAS + pijak(kit, e.letak) + V(0, 0.8, 0), V(a.lebar * 0.8, 0.6, 2), 30, 1)
+		kit:sembur(e.id .. "kerikil", "kerikil", ekor, V(a.lebar * 0.8, 1, 2), 24, 1)
 	end
 	alas(kit, C[utama].cahayaTanah, e.letak, a.lebar * 0.55, 0, 0.7)
 end
@@ -215,7 +262,7 @@ function Badan.tornado(kit, e, umur, m, t)
 	end
 	-- kulit berlapis: makin dalam makin kencang. Lapis dalam memakai warna elemen barunya, merambat dari bawah saat bergabung
 	local kulit = if tiga then { { C[isi[2]].pusar, 1.02, 4 }, { C[isi[2]].pusar2, 0.88, 6 }, { C[isi[1]].pusar, 0.70, 8.5 }, { C[isi[1]].pusar2, 0.50, 12 } }
-		elseif #isi == 1 then { { C[isi[1]].pusar, 1.02, 4.5 }, { C[isi[1]].pusar2, 0.84, 7 }, { "angin_pusar", 0.64, 10 } }
+		elseif #isi >= 1 then { { C[isi[1]].pusar, 1.02, 4.5 }, { C[isi[1]].pusar2, 0.84, 7 }, { "angin_pusar", 0.64, 10 } }
 		else { { "angin_pusar", 1.0, 4.5 }, { "angin_dua", 0.82, 7 }, { "angin_pusar", 0.62, 10.5 } }
 	for k, q in kulit do
 		local goyang = 0.35 * k
@@ -258,6 +305,22 @@ function Badan.tornado(kit, e, umur, m, t)
 					kit:utuh("kristal", if i % 3 == 0 then "es_terang" else "es", CFrame.lookAt(q, q + V(cos(w), 0.6, -sin(w))) * PUTAR(-pi / 2, 0, 0), V(l, l * 1.5, l))
 				end
 			end
+		end
+		if el == "petir" then
+			for i = 1, 4 do
+				local v = (i - 0.5) / 4
+				local w = i * 1.7 + t * 6
+				local q = dasar + V(cos(w) * R * rCorong(v), v * h, -sin(w) * R * rCorong(v))
+				Hiasan.sambung(kit, q, dasar + V(cos(w + 1.4) * R * rCorong(v + 0.2), (v + 0.2) * h, -sin(w + 1.4) * R * rCorong(v + 0.2)), 0.6, t, i, m)
+			end
+			kit:sembur(e.id .. "sengat", "sengat", ATAS + dasar + V(0, h * 0.4, 0), V(R, h * 0.6, R), 16, 1.2)
+		elseif el == "tanah" then
+			for i = 1, 9 do
+				local v = ((i - 0.5) / 9 + t * 0.12) % 1
+				local w, b = i * 2.4 + t * (6 - 3 * v), (0.6 + 0.7 * acak(i)) * m * math.min(1, v * 7, (1 - v) * 5)
+				kit:utuh("batu", if i % 2 == 0 then "batu" else "batu_tua", CFrame.new(dasar + V(cos(w) * R * rCorong(v), v * h, -sin(w) * R * rCorong(v))) * PUTAR(t * 4 + i, i, 0), V(b, b, b))
+			end
+			kit:sembur(e.id .. "debuTanah", "debu_tanah", ATAS + dasar + V(0, 2.4, 0), V(R * 1.6, 2, R * 1.6), 24, 1.6)
 		end
 		-- lidah atau kristal mengitari kaki
 		local jumlah = if tiga then 6 else 7
@@ -460,6 +523,28 @@ function Badan.terjang(kit, e, umur, m, t)
 			e.sisa:tambah("pijak", kit.kini, { p = p, r = 2.7, putar = umur * 9 })
 		end
 	end
+	if berisi(e, "petir") then
+		kit:utuh("tebas", "petir_tebas", f * CFrame.new(0, 0.2, -2.2) * PUTAR(rad(-12), 0, 0), V(3.6, 7, 3.8), 0.95)
+		local lalu = math.min(14, (e.letak - e.asal).Magnitude)
+		if lalu > 2 then
+			Hiasan.sambung(kit, e.letak - f.LookVector * lalu, e.letak, 0.8, t, 1)
+		end
+		for i = 1, 2 do
+			local w = i * 3 + math.floor(t * 16)
+			Hiasan.sambung(kit, e.letak, e.letak + V(cos(w), sin(w * 1.7), sin(w)) * 3.6, 0.4, t, i + 3)
+		end
+		kit:sembur(e.id .. "percik", "percik_petir", ekor, V(2.4, 0.4, 3), 44, 1)
+	end
+	if berisi(e, "tanah") then
+		-- haluan batu yang membajak tanah
+		for i = 1, 6 do
+			local sisi, k = if i % 2 == 0 then 1 else -1, math.floor((i - 1) / 2)
+			local h = (3.4 - 0.6 * k) * (1 + 0.12 * sin(t * 16 + i))
+			kit:utuh("lempeng", if i % 3 == 0 then "batu_tua" else "batu", CFrame.new(p) * f.Rotation * CFrame.new(sisi * (1.0 + 1.1 * k), 0, -2.4 + 1.5 * k) * PUTAR(rad(-30), sisi * rad(-32), 0) * CFrame.new(0, h * 0.25, 0), V(1.0, h / 3, 0.9))
+		end
+		kit:sembur(e.id .. "debuTanah", "debu_tanah", ekor * CFrame.new(0, 0, 2), V(3, 0.4, 1), 40, 1.2)
+		kit:sembur(e.id .. "kerikil", "kerikil", ekor, V(3, 0.4, 3), 34, 1.1)
+	end
 	if e.angka.bebas and es then
 		-- Luncur Angin: jalur salju melayang di bawah kaki
 		for k = 1, 3 do
@@ -485,6 +570,8 @@ function Bentuk.perluHiasan(e: any, elemen: string, m: number): boolean
 		return b == "tornado"
 	elseif elemen == "es" then
 		return b == "lantai" or b == "tornado" or (#e.elemen > 1 and (b == "slash" or b == "tembok" or m < 1))
+	elseif elemen == "petir" or elemen == "tanah" then
+		return b == "tornado" or m < 1
 	end
 	return b == "tembok" or (#e.elemen > 1 and (b == "slash" or m < 1))
 end

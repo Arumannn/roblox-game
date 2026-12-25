@@ -31,7 +31,7 @@ local isi: { [string]: Mesh } = {
 	batu = { ukuran = { 1.9721, 1.9034, 1.8072 }, tengah = { -0.0169, -0.0788, 0.0323 }, segitiga = 884 },
 	lempeng = { ukuran = { 2.1063, 3.176, 1.3192 }, tengah = { 0.028, 0.0567, 0.0136 }, segitiga = 972 },
 	pilar = { ukuran = { 1.9553, 4.1, 1.8282 }, tengah = { 0.0, 2.05, 0.0 }, segitiga = 1512 },
-	kepalan = { ukuran = { 2.6048, 1.7722, 3.4516 }, tengah = { -0.1997, 0.0117, 0.384 }, segitiga = 2460 },
+	kepalan = { ukuran = { 2.2721, 1.7535, 3.0843 }, tengah = { -0.1601, 0.0977, 0.3134 }, segitiga = 2412 },
 	kubah = { ukuran = { 2.0, 1.0, 2.0 }, tengah = { 0.0, 0.5, 0.0 }, segitiga = 1064 },
 	panggung = { ukuran = { 2.117, 0.8721, 2.1094 }, tengah = { -0.0245, 0.3667, -0.0114 }, segitiga = 2064 },
 	lembar = { ukuran = { 2.0, 1.0, 0.06 }, tengah = { 0.0, 0.5, 0.0 }, segitiga = 128 },

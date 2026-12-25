@@ -1,5 +1,5 @@
 --!strict
--- Tombol skill. HP: ketuk = serang, tahan lalu geser = lima skill lainnya. Komputer: 1 2 3, atau tahan angka lalu Q E R F G.
+-- Tombol skill. HP: ketuk = serang, tahan lalu geser = lima skill lainnya. Komputer: 1 sampai 5, atau tahan angka lalu Q E R F G.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
@@ -12,19 +12,19 @@ local buat = (require(script.Parent.Papan) :: any).buat
 local TAHAN = 0.18 -- detik sebelum kipas pilihan terbuka
 local UKURAN, JARAK = 66, 126
 local GELAP, PUTIH = Color3.fromRGB(12, 20, 28), Color3.new(1, 1, 1)
-local WARNA = { api = Color3.fromRGB(226, 88, 24), angin = Color3.fromRGB(116, 158, 146), es = Color3.fromRGB(52, 142, 190) }
+local WARNA = { api = Color3.fromRGB(226, 88, 24), angin = Color3.fromRGB(116, 158, 146), es = Color3.fromRGB(52, 142, 190), petir = Color3.fromRGB(206, 158, 20), tanah = Color3.fromRGB(150, 102, 58) }
 -- gambar di tombol: { nama, { geser x, y, ukuran } ... }
-local GAMBAR = { api = { "ikon_api", { 0, 6, 36 } }, es = { "ikon_es", { 0, 6, 36 } }, angin = { "ikon_angin", { 0, 6, 38 } } }
+local GAMBAR = { api = { "ikon_api", { 0, 6, 36 } }, es = { "ikon_es", { 0, 6, 36 } }, angin = { "ikon_angin", { 0, 6, 38 } }, petir = { "ikon_petir", { 0, 6, 36 } }, tanah = { "ikon_tanah", { 0, 6, 38 } } }
 -- arah tombol elemen dari tombol lompat, dan arah pilihan dari tombol elemen
-local LINGKAR = { Vector2.new(-112, 6), Vector2.new(-88, -80), Vector2.new(-4, -116) }
+local LINGKAR = { Vector2.new(-112, 6), Vector2.new(-88, -80), Vector2.new(-4, -116), Vector2.new(-188, -40), Vector2.new(-156, -130) }
 -- pilihan berjajar tiap 30 derajat, mulai dari sudut ini untuk tiap tombol supaya tidak keluar layar
-local KIPAS, JARAK_SUDUT, AWAL = { "tahan", "puncak", "area", "silang", "gerak" }, 30, { 184, 188, 206 }
+local KIPAS, JARAK_SUDUT, AWAL = { "tahan", "puncak", "area", "silang", "gerak" }, 30, { 184, 188, 206, 188, 200 }
 local HURUF = { tahan = "Q", area = "E", gerak = "R", puncak = "F", silang = "G" }
 local function arahPilihan(tombol: number, i: number): Vector2
 	local a = math.rad(AWAL[tombol] - (i - 1) * JARAK_SUDUT)
 	return Vector2.new(math.cos(a), -math.sin(a))
 end
-local KUNCI = { [Enum.KeyCode.One] = 1, [Enum.KeyCode.Two] = 2, [Enum.KeyCode.Three] = 3 }
+local KUNCI = { [Enum.KeyCode.One] = 1, [Enum.KeyCode.Two] = 2, [Enum.KeyCode.Three] = 3, [Enum.KeyCode.Four] = 4, [Enum.KeyCode.Five] = 5 }
 local PERAN = { [Enum.KeyCode.Q] = "tahan", [Enum.KeyCode.E] = "area", [Enum.KeyCode.R] = "gerak", [Enum.KeyCode.F] = "puncak", [Enum.KeyCode.G] = "silang" }
 
 local Kendali = {}

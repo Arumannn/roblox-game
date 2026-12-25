@@ -496,12 +496,22 @@ def pilar():
 
 
 def kepalan():
-    """Kepalan batu menghadap -Z: punggung tangan, empat jari menekuk, dan ibu jari."""
-    m = [geser(balok(2.1, 1.75, 1.6, 21, 0.42, 6, 0.06), (0, 0, 0.45))]
+    """Kepalan batu menghadap -Z: telapak, empat jari tertekuk yang celahnya dalam, ibu jari menyilang, pergelangan."""
+    m = [geser(balok(1.75, 1.45, 1.25, 31, 0.30, 6, 0.05), (0, 0.02, 0.30)), geser(balok(1.25, 1.10, 1.0, 37, 0.30, 5, 0.06), (0.02, -0.05, 1.35))]
     for k in range(4):
-        y = 0.62 - 0.41 * k; m.append(geser(balok(0.62, 0.44, 1.15, 30 + k, 0.17, 4, 0.04), (0.02 + 0.03 * (k % 2), y, -0.62 - 0.10 * (1 - abs(k - 1.2) / 2)), s=1.0)); m.append(geser(balok(1.05, 0.42, 0.62, 40 + k, 0.17, 4, 0.04), (-0.42, y, -0.98 - 0.06 * (1 - abs(k - 1.2) / 2))))
-    m.append(geser(balok(0.52, 0.5, 1.25, 50, 0.20, 4, 0.05), (-1.12, 0.30, -0.45), putar("y", 0.35))); m.append(geser(balok(1.5, 1.35, 1.2, 51, 0.36, 5, 0.07), (0, -0.05, 1.45)))
-    q = gabung(*m); q.p[:, 0] *= 1.0; return q
+        x = (k - 1.5) * 0.47; h = (0.62, 0.74, 0.70, 0.56)[k]
+        m += [_bilah((x, h, 0.35), (x, h - 0.02, -0.62), 0.235), _bilah((x, h - 0.02, -0.66), (x, -0.36, -0.72), 0.245), _bilah((x, -0.50, -0.60), (x, -0.56, 0.0), 0.225)]
+    m += [_bilah((-1.02, 0.10, 0.45), (-0.98, -0.22, -0.55), 0.25), _bilah((-0.92, -0.30, -0.80), (0.10, -0.34, -1.02), 0.235)]
+    q = gabung(*m); q.p = q.p * (1 + 0.02 * derau3(q.p * 1.5, 12))[:, None]; return q
+
+
+def _bilah(a, b, r, sisi=10, lapis=7):
+    """Batang tumpul dari a ke b berjari-jari r: jari dan ibu jari kepalan."""
+    a, b = np.array(a, float), np.array(b, float); d = b - a; L = np.linalg.norm(d); d /= L; s = np.cross(d, (0.3, 1, 0.2)); s /= np.linalg.norm(s); t = np.cross(d, s)
+    def f(u, v):
+        w = u * TAU; e = np.clip((v - 0.5) * 2, -1, 1); q = np.sqrt(np.clip(1 - np.abs(e) ** 5, 0, 1)); y = v * (L + 1.2 * r) - 0.6 * r; g = (np.abs(np.cos(w)) ** 4 + np.abs(np.sin(w)) ** 4) ** -0.25
+        return V(*[a[i] + d[i] * y + (s[i] * np.cos(w) + t[i] * np.sin(w)) * r * q * g for i in range(3)])
+    m = kisi(sisi, lapis, f, True); return m
 
 
 def kubah():

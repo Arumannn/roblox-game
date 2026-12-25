@@ -443,14 +443,18 @@ Gambar["A.sapuan|es+angin"] = function(kit, e, umur, m, t)
 			kit:partikel("keping", q, 14, e.arah, 1.4)
 			kit:partikel("kabut", q, 4, e.arah, 1.2)
 		end
-		kit:partikel("kilat_es", e.asal + V(0, 1.5, 0), 1, ATAS, 2)
+		kit:partikel("kilat_es", e.asal + V(0, 1.5, 0), 1, ATAS, 2.6)
+		kit:partikel("gelombang_es", pijak(kit, e.asal) + V(0, 0.6, 0), 1, ATAS, 1.3)
+		e.sisa:tambah("cincin", kit.kini, { p = e.asal + V(0, 1.5, 0), r = 13, arah = e.arah, rupa = "es_pusar" })
+		kit:cahaya(e.asal + e.arah * 6, C.es.cahaya, 6, 60, 0.25)
+		kit:jeda(0.05, e.asal)
 		kit:bunyi("pecah", e.asal, 1)
 		kit:bunyi("angin", e.asal, 0.8)
 		kit:getar(0.55, e.asal)
 	end
 	local pudar = 1 - lunak((umur - a.lama + 0.18) / 0.18)
 	-- bongkah kristal dindingnya sendiri yang terlempar, masing-masing dari tempatnya berdiri, diikuti serpihan kecil
-	for i = 1, 40 do
+	for i = 1, 32 do
 		local besarnya = i <= 11
 		local sisi, tinggi = if besarnya then (i - 6) / 5 else acak(i) * 2 - 1, acak(i + 40)
 		local sudut = rad(a.sudut * 0.95) * (sisi * 0.8 + 0.2 * (acak(i + 9) * 2 - 1))
@@ -475,6 +479,21 @@ Gambar["A.sapuan|es+angin"] = function(kit, e, umur, m, t)
 	for k = -1, 1 do
 		local s = muka * 0.30 + 6
 		kit:utuh("tebas", if k == 0 then "angin_tebas" else "es_tebas", f * PUTAR(0, rad(-22 * k), 0) * CF(0, 0.2, -muka + s * 0.6) * PUTAR(rad(38), 0, rad(22 * k)), V(s, s * 1.5, s), pudar * (if k == 0 then 1 else 0.85))
+	end
+	-- punggung es yang menyembul di bawah tebasannya: ombak kristal lengkung yang ikut maju, paling tinggi di tengah
+	for i = 1, 13 do
+		local v = (i - 7) / 6
+		local w = rad(a.sudut * 0.92) * v
+		for k = 1, 2 do
+			local r = muka - 1.5 - 4.2 * (k - 1)
+			if r > 2 then
+				local d = (f * PUTAR(0, -w, 0)).LookVector
+				local q = pijak(kit, e.asal + d * r)
+				local h = (8.6 - 4.2 * v * v) * (if k == 1 then 1 else 0.62) * (0.82 + 0.3 * acak(i + k * 5)) * kenyal(u / 0.16) * pudar
+				local l = 1.35 + 0.5 * acak(i + 3)
+				kit:utuh("kristal", if (i + k) % 3 == 0 then "es_terang" else "es", CFrame.lookAt(q - V(0, 0.6, 0), q - V(0, 0.6, 0) + d) * PUTAR(rad(-38 - 8 * acak(i)), 0, rad(9) * (acak(i + 8) - 0.5)), V(l, h / 2.95, l))
+			end
+		end
 	end
 	local depan = f * CF(0, 0, -muka * 0.8) * PUTAR(rad(-90), 0, 0)
 	kit:sembur(e.id .. "keping", "keping", depan, V(muka * 0.9 + 3, 2, 4), 60 * pudar, 1.3)
@@ -784,6 +803,26 @@ local function letus(kit, e, umur, m, t)
 	if e:sekali("letus") then
 		e.sisa:pecah(kit, kit.kini, p + V(0, 2, 0), e.elemen, r)
 		e.sisa:tambah("mahkota", kit.kini, { p = p, r = r * 0.62, arah = nil, elemen = e.elemen, n = 9 })
+		if table.find(e.elemen, "petir") then
+			for i = 1, 3 do
+				local w = i * 2.09 + e.id
+				e.sisa:tambah("kilat", kit.kini + 0.06 * (i - 1), { h = { p + V(cos(w) * r * 0.9, 52, sin(w) * r * 0.9), pijak(kit, p + V(cos(w), 0, sin(w)) * r * 0.55) }, tebal = 1.5, umur = 0.34, langit = i == 1 })
+			end
+		end
+		if table.find(e.elemen, "tanah") then
+			e.sisa:tambah("tanah", kit.kini, { p = p + V(0, 1, 0), r = r * 0.9, n = 16 })
+		end
+	end
+	if table.find(e.elemen, "tanah") then
+		-- gelang lempeng yang terungkit keluar dari pusatnya
+		local v = umur - a.tunda
+		local naik = kenyal(v / 0.12) * (1 - lunak((v - (a.lama - a.tunda) + 0.35) / 0.35))
+		for i = 1, 11 do
+			local w = i * 0.571 + e.id
+			local d = V(cos(w), 0, sin(w))
+			local q, h = pijak(kit, p + d * r * 0.66), (3.6 + 2 * acak(i)) * naik
+			kit:utuh("lempeng", if i % 2 == 0 then "batu" else "batu_tua", CFrame.lookAt(q, q + d) * PUTAR(rad(-36), 0, 0) * CF(0, h * 0.25, 0), V(r * 0.17, h / 3, 1.2))
+		end
 	end
 	for k, el in e.elemen do
 		alas(kit, C[el].cahayaTanah, p, r * 1.4, 0, 1 - umur / a.lama, 0.2 + 0.15 * k)
@@ -799,9 +838,40 @@ function Khas.intiTornado(kit: any, e: any, umur: number, m: number, t: number)
 	kit:utuh("tiang", "api", CF(p) * PUTAR(0, -t * 6, 0), V(a.r * 0.30, a.tinggi * 0.74 / 6 * naik, a.r * 0.30), 0.85)
 end
 
+for _, berkas in { script.Parent.KhasListrik, script.Parent.KhasTanah } do
+	local isi = require(berkas) :: any
+	for kunci, f in isi.Gambar do
+		Gambar[kunci] = f
+	end
+	for kunci, f in isi.Habis do
+		Habis[kunci] = f
+	end
+end
+
+-- Nama gambarnya: kodenya sendiri, atau untuk racikan elemennya diurutkan karena urutan melukis tidak mengubah wujudnya
+local kunciGambar: { [string]: string } = {}
+local function kunci(hasil: any): string
+	local kode = hasil.kode
+	local k = kunciGambar[kode]
+	if not k then
+		local jenis = string.sub(kode, 1, 2)
+		if jenis == "R." then
+			local urut = table.clone(hasil.elemen)
+			table.sort(urut)
+			k = (if #urut > 2 then "TIGA|" else string.match(kode, "^R%.%a+|") :: string) .. table.concat(urut, "+")
+		elseif jenis == "G." then
+			k = string.match(kode, "^G%.%a+") :: string
+		else
+			k = kode
+		end
+		kunciGambar[kode] = k
+	end
+	return k
+end
+
 -- Fungsi gambar untuk satu jurus, atau nil kalau memakai cetakan umum
 function Khas.cari(hasil: any): any
-	local g = Gambar[hasil.kode]
+	local g = Gambar[kunci(hasil)]
 	if g then
 		return g
 	end
@@ -824,7 +894,7 @@ function Khas.cari(hasil: any): any
 	return if string.sub(hasil.kode, 1, 9) == "A.ledakan" then letus else nil
 end
 function Khas.sudahHabis(kit: any, e: any, p: Vector3, kini: number, sebab: string): boolean
-	local f = Habis[e.hasil.kode]
+	local f = Habis[kunci(e.hasil)]
 	if f then
 		return f(kit, e, p, kini, sebab)
 	end

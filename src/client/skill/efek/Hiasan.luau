@@ -80,7 +80,7 @@ function Hiasan.sambung(kit: any, a: Vector3, b: Vector3, tebal: number, t: numb
 		local cf = f * CFrame.new(0, jauh * (if balik then k else k - 1) / n, 0) * PUTAR(if balik then math.pi else 0, acak(g) * 6.283, 0)
 		local s = V(l, jauh / n, l)
 		kit:utuh("petir", "kilat_inti", cf, s, pudar)
-		kit:utuh("selubung", halo or "kilat_halo", cf, s, (pudar or 1) * (0.75 + 0.25 * acak(g + 5)))
+		kit:utuh("selubung", halo or "kilat_halo", cf, V(l * 0.72, s.Y, l * 0.72), (pudar or 1) * (0.75 + 0.25 * acak(g + 5)))
 	end
 end
 

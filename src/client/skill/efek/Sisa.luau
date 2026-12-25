@@ -274,7 +274,7 @@ end
 
 -- satu sambungan kilat lewat beberapa titik; menyala penuh lalu berkedip dua kali sebelum hilang
 function Gambar.kilat(kit, s, u, t)
-	local kedip = if u < 0.35 then 1 elseif math.floor(u * 14) % 2 == 0 then 0.9 * (1 - u) else 0.35 * (1 - u)
+	local kedip = if u < 0.5 then 1 elseif math.floor(u * 14) % 2 == 0 then 0.9 * (1 - u) else 0.35 * (1 - u)
 	for i = 2, #s.h do
 		local a, b = s.h[i - 1], s.h[i]
 		Hiasan.sambung(kit, a, b, s.tebal or 0.8, t, i + s.nomor, kedip, s.halo)

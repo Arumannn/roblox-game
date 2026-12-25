@@ -11,7 +11,22 @@ local V, CF = roblox.Vector3.new, roblox.CFrame
 local U = { T = T }
 local AKAR = if fs.isFile("default.project.json") then "." else ".."
 local BERKAS = {}
-local NOMOR = 'return { model = 77, gambar = { buku_api = 1, buku_asap = 2, buku_ledak = 3, coret = 4, daun = 5, gelombang = 6, ikon_angin = 7, ikon_api = 8, ikon_es = 9, keping = 10, kilat = 11, licin = 12, percik = 13, putih = 14, t_api = 15, t_aurora = 16, t_beku = 17, t_bola = 18, t_cahaya = 19, t_es = 20, t_gosong = 21, t_lingkar = 22, t_piring = 23, t_pusar = 24, t_tebas_angin = 25, t_tebas_api = 26 }, suara = { racik = 51, gabung = 52, api = 53, ledak = 54, angin = 55, pusar = 56, es = 57, pecah = 58, kena = 59 } }'
+-- nomor aset pura-pura untuk semua gambar dan bunyi di daftar
+local NOMOR
+do
+	local gambar, suara, n = {}, {}, 0
+	for berkas in serde.decode("json", fs.readFile(AKAR .. "/assets/skill/daftar.json")).berkas do
+		n += 1
+		local nama, jenis = string.match(berkas, "^(.+)%.(%a+)$")
+		if jenis == "png" then
+			table.insert(gambar, `{nama} = {n}`)
+		elseif jenis == "ogg" then
+			table.insert(suara, `{nama} = {n}`)
+		end
+	end
+	assert(#gambar > 20 and #suara > 5, "daftar aset tidak terbaca")
+	NOMOR = `return \{ model = 77, gambar = \{ {table.concat(gambar, ", ")} \}, suara = \{ {table.concat(suara, ", ")} \} \}`
+end
 
 -- ---------- susunan game ----------
 local function modul(kelas, nama, berkas)

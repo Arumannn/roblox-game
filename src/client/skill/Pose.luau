@@ -128,16 +128,78 @@ Pose.JURUS = {
 		{ t = 0.06, s = gabung(KUDA, { UpperTorso = { 6, 0, 0 }, Head = { -2, 0, 0 }, RightUpperArm = { 88, 0, 62 }, RightLowerArm = { 4, 0, 0 }, RightHand = { 30, 0, 0 }, LeftUpperArm = { 88, 0, -62 }, LeftLowerArm = { 4, 0, 0 }, LeftHand = { 30, 0, 0 } }) },
 		{ t = 0.48, s = gabung(KUDA, { UpperTorso = { 2, 0, 0 }, RightUpperArm = { 70, 0, 72 }, RightLowerArm = { 14, 0, 0 }, LeftUpperArm = { 70, 0, -72 }, LeftLowerArm = { 14, 0, 0 } }) },
 	},
+	-- satu lengan menunjuk langit, lalu ditarik turun menyuruh sesuatu jatuh
+	panggil = {
+		{ t = -0.30, s = gabung(KUDA, { UpperTorso = { 16, -24, 0 }, Head = { -26, 16, 0 }, RightUpperArm = { 178, 0, 10 }, RightLowerArm = { 4, 0, 0 }, RightHand = { -20, 0, 0 }, LeftUpperArm = { 30, 0, -34 }, LeftLowerArm = { 60, 0, 0 } }) },
+		{ t = 0.20, s = gabung(KUDA, { UpperTorso = { 20, -28, 0 }, Head = { -28, 18, 0 }, RightUpperArm = { 184, 0, 14 }, RightLowerArm = { 0, 0, 0 }, LeftUpperArm = { 20, 0, -40 }, LeftLowerArm = { 70, 0, 0 } }) },
+		{ t = 0.42, s = gabung(KUDA, { UpperTorso = { -30, 22, 0 }, LowerTorso = { -4, 0, 0 }, Head = { 20, -16, 0 }, RightUpperArm = { 64, 0, -14 }, RightLowerArm = { 4, 0, 0 }, RightHand = { 30, 0, 0 }, LeftUpperArm = { -36, 0, -28 }, LeftLowerArm = { 36, 0, 0 } }) },
+		{ t = 0.85, s = gabung(KUDA, { UpperTorso = { -18, 14, 0 }, Head = { 12, -10, 0 }, RightUpperArm = { 52, 0, -6 }, RightLowerArm = { 14, 0, 0 }, LeftUpperArm = { -20, 0, -22 }, LeftLowerArm = { 34, 0, 0 } }) },
+	},
+	-- satu telunjuk lurus ke depan, badan menahan hentakannya
+	bidik = {
+		{ t = -0.24, s = gabung(KUDA, { UpperTorso = { 6, 62, 0 }, Head = { 0, -56, 0 }, RightUpperArm = { 84, 0, 66 }, RightLowerArm = { 84, 0, 0 }, LeftUpperArm = { 30, 0, -30 }, LeftLowerArm = { 60, 0, 0 } }) },
+		{ t = 0.02, s = gabung(KUDA, { UpperTorso = { -4, 66, 0 }, Head = { 2, -62, 0 }, RightUpperArm = { 90, 0, 68 }, RightLowerArm = { 0, 0, 0 }, LeftUpperArm = { -20, 0, -46 }, LeftLowerArm = { 70, 0, 0 } }) },
+		{ t = 0.12, s = gabung(KUDA, { UpperTorso = { 10, 58, 0 }, Head = { -4, -52, 0 }, RightUpperArm = { 116, 0, 62 }, RightLowerArm = { 26, 0, 0 }, LeftUpperArm = { -14, 0, -44 }, LeftLowerArm = { 66, 0, 0 } }) },
+		{ t = 0.40, s = gabung(KUDA, { UpperTorso = { 0, 44, 0 }, Head = { 0, -38, 0 }, RightUpperArm = { 74, 0, 50 }, RightLowerArm = { 22, 0, 0 }, LeftUpperArm = { 0, 0, -26 }, LeftLowerArm = { 44, 0, 0 } }) },
+	},
+	-- tangan bercakar ditarik dari atas bahu menyilang ke bawah
+	cakar = {
+		{ t = -0.24, s = gabung(KUDA, { UpperTorso = { 16, -44, 0 }, Head = { -6, 38, 0 }, RightUpperArm = { 164, 0, 52 }, RightLowerArm = { 62, 0, 0 }, RightHand = { -40, 0, 0 }, LeftUpperArm = { 60, 0, 10 }, LeftLowerArm = { 40, 0, 0 } }) },
+		{ t = 0.05, s = gabung(KUDA, { UpperTorso = { -30, 34, 0 }, LowerTorso = { 0, 8, 0 }, Head = { 18, -28, 0 }, RightUpperArm = { 72, 0, -40 }, RightLowerArm = { 24, 0, 0 }, RightHand = { 50, 0, 0 }, LeftUpperArm = { -40, 0, -34 }, LeftLowerArm = { 30, 0, 0 } }) },
+		{ t = 0.20, s = gabung(KUDA, { UpperTorso = { -34, 52, 0 }, Head = { 20, -44, 0 }, RightUpperArm = { 30, 0, -56 }, RightLowerArm = { 30, 0, 0 }, RightHand = { 50, 0, 0 }, LeftUpperArm = { -48, 0, -40 }, LeftLowerArm = { 24, 0, 0 } }) },
+		{ t = 0.44, s = gabung(KUDA, { UpperTorso = { -16, 28, 0 }, Head = { 8, -22, 0 }, RightUpperArm = { 30, 0, -26 }, RightLowerArm = { 30, 0, 0 }, LeftUpperArm = { -18, 0, -22 }, LeftLowerArm = { 28, 0, 0 } }) },
+	},
+	-- pukulan lurus dengan seluruh badan
+	tinju = {
+		{ t = -0.28, s = gabung(KUDA, { UpperTorso = { 12, -58, 0 }, LowerTorso = { 0, -16, 0 }, Head = { -4, 54, 0 }, RightUpperArm = { 10, 0, 40 }, RightLowerArm = { 128, 0, 0 }, LeftUpperArm = { 88, 0, 4 }, LeftLowerArm = { 20, 0, 0 } }) },
+		{ t = 0.06, s = { UpperTorso = { -20, 50, 0 }, LowerTorso = { -4, 16, 0 }, Head = { 10, -46, 0 }, RightUpperArm = { 92, 0, -12 }, RightLowerArm = { 0, 0, 0 }, LeftUpperArm = { -36, 0, -20 }, LeftLowerArm = { 104, 0, 0 }, RightUpperLeg = { -34, 0, 6 }, RightLowerLeg = { -8, 0, 0 }, RightFoot = { 6, 0, 0 }, LeftUpperLeg = { 58, 0, -6 }, LeftLowerLeg = { -58, 0, 0 }, LeftFoot = { 2, 0, 0 } } },
+		{ t = 0.30, s = { UpperTorso = { -18, 46, 0 }, Head = { 8, -42, 0 }, RightUpperArm = { 88, 0, -8 }, RightLowerArm = { 4, 0, 0 }, LeftUpperArm = { -28, 0, -18 }, LeftLowerArm = { 92, 0, 0 }, RightUpperLeg = { -28, 0, 6 }, RightLowerLeg = { -10, 0, 0 }, LeftUpperLeg = { 50, 0, -6 }, LeftLowerLeg = { -52, 0, 0 }, LeftFoot = { 2, 0, 0 } } },
+	},
+	-- kepala dan bahu masuk duluan, tangan merapat: badannya jadi kilat
+	kedip = {
+		{ t = -0.16, s = { UpperTorso = { -34, 0, 0 }, Head = { 26, 0, 0 }, RightUpperArm = { 60, 0, -20 }, RightLowerArm = { 110, 0, 0 }, LeftUpperArm = { 60, 0, 20 }, LeftLowerArm = { 110, 0, 0 }, RightUpperLeg = { 56, 0, 0 }, RightLowerLeg = { -96, 0, 0 }, LeftUpperLeg = { 34, 0, 0 }, LeftLowerLeg = { -80, 0, 0 } } },
+		{ t = 0.14, s = { UpperTorso = { -40, 0, 0 }, Head = { 36, 0, 0 }, RightUpperArm = { -50, 0, 18 }, RightLowerArm = { 6, 0, 0 }, LeftUpperArm = { -50, 0, -18 }, LeftLowerArm = { 6, 0, 0 }, RightUpperLeg = { 48, 0, 10 }, RightLowerLeg = { -70, 0, 0 }, LeftUpperLeg = { -30, 0, -6 }, LeftLowerLeg = { -24, 0, 0 } } },
+		{ t = 0.34, s = { UpperTorso = { -26, 0, 0 }, Head = { 20, 0, 0 }, RightUpperArm = { 10, 0, 40 }, RightLowerArm = { 30, 0, 0 }, LeftUpperArm = { -20, 0, -40 }, LeftLowerArm = { 30, 0, 0 }, RightUpperLeg = { 56, 0, 14 }, RightLowerLeg = { -80, 0, 0 }, RightFoot = { 20, 0, 0 }, LeftUpperLeg = { 20, 0, -14 }, LeftLowerLeg = { -60, 0, 0 }, LeftFoot = { 24, 0, 0 } } },
+	},
+	-- lengan bawah bersilang di depan dada, kuda-kuda rendah
+	lindung = {
+		{ t = -0.26, s = gabung(KUDA, { UpperTorso = { 10, 0, 0 }, Head = { -6, 0, 0 }, RightUpperArm = { 40, 0, 70 }, RightLowerArm = { 30, 0, 0 }, LeftUpperArm = { 40, 0, -70 }, LeftLowerArm = { 30, 0, 0 } }) },
+		{ t = 0.10, s = { UpperTorso = { -18, 0, 0 }, LowerTorso = { -4, 0, 0 }, Head = { 14, 0, 0 }, RightUpperArm = { 82, 0, -34 }, RightLowerArm = { 84, 0, 0 }, LeftUpperArm = { 76, 0, 34 }, LeftLowerArm = { 84, 0, 0 }, RightUpperLeg = { 36, 0, 16 }, RightLowerLeg = { -62, 0, 0 }, RightFoot = { 20, 0, 0 }, LeftUpperLeg = { 42, 0, -16 }, LeftLowerLeg = { -62, 0, 0 }, LeftFoot = { 14, 0, 0 } } },
+		{ t = 0.55, s = { UpperTorso = { -10, 0, 0 }, Head = { 8, 0, 0 }, RightUpperArm = { 60, 0, -20 }, RightLowerArm = { 70, 0, 0 }, LeftUpperArm = { 56, 0, 20 }, LeftLowerArm = { 70, 0, 0 }, RightUpperLeg = { 24, 0, 12 }, RightLowerLeg = { -42, 0, 0 }, RightFoot = { 14, 0, 0 }, LeftUpperLeg = { 30, 0, -12 }, LeftLowerLeg = { -44, 0, 0 }, LeftFoot = { 10, 0, 0 } } },
+	},
 } :: { [string]: { Bingkai } }
 
 Pose.PULANG = 0.3 -- detik kembali ke gerak biasa
 Pose.MASUK = 0.12
 
-local KHUSUS = { ["es:serang"] = "tombak", ["angin:gerak"] = "terbang", ["es:gerak"] = "seluncur",
+-- Racikan ditulis dengan elemen menurut abjad; urutan melukisnya tidak mengubah geraknya.
+local KHUSUS = {
+	["es:serang"] = "tombak", ["angin:gerak"] = "terbang", ["es:gerak"] = "seluncur",
 	["api:puncak"] = "pilar", ["api:silang"] = "cambuk", ["angin:puncak"] = "naik", ["angin:silang"] = "ganda", ["es:puncak"] = "taring", ["es:silang"] = "sabit",
-	["R.gerak|api+angin"] = "terbang", ["R.gerak|angin+api"] = "terbang", ["R.gerak|es+angin"] = "seluncur", ["R.gerak|angin+es"] = "seluncur" } :: { [string]: string }
+	["petir:serang"] = "bidik", ["petir:area"] = "panggil", ["petir:gerak"] = "kedip", ["petir:puncak"] = "pilar", ["petir:silang"] = "cakar",
+	["tanah:gerak"] = "naik", ["tanah:puncak"] = "tembok", ["tanah:silang"] = "tinju",
+	["gerak|angin+api"] = "terbang", ["gerak|angin+es"] = "seluncur", ["gerak|es+petir"] = "kedip", ["gerak|angin+petir"] = "kedip",
+	["gerak|api+tanah"] = "seluncur", ["gerak|es+tanah"] = "seluncur", ["gerak|angin+tanah"] = "seluncur", ["gerak|petir+tanah"] = "seluncur",
+	["serang|es+petir"] = "bidik", ["serang|petir+tanah"] = "bidik", ["serang|es+tanah"] = "tombak", ["serang|angin+tanah"] = "ganda",
+	["tahan|es+tanah"] = "lindung", ["tahan|angin+tanah"] = "lindung", ["tahan|angin+petir"] = "kipas", ["tahan|petir+tanah"] = "panggil", ["tahan|api+petir"] = "pilar",
+	["area|angin+petir"] = "panggil", ["area|angin+tanah"] = "panggil",
+} :: { [string]: string }
+local UMUM = { slash = "slash", bola = "bola", tembok = "tembok", lantai = "lantai", tornado = "tornado", terjang = "terjang", kipas = "kipas", rantai = "bidik", jatuh = "panggil", awan = "panggil", kubah = "lindung", badan = "lindung", tugu = "pilar" } :: { [string]: string }
+local jadi: { [string]: string } = {}
 function Pose.nama(kode: string, bentuk: string): string
-	return KHUSUS[kode] or (if Pose.JURUS[bentuk] then bentuk else "lantai")
+	local n = jadi[kode]
+	if not n then
+		local cara, isi = string.match(kode, "^R%.(%a+)|(.+)$")
+		local kunci = kode
+		if cara and isi then
+			local urut = string.split(isi, "+")
+			table.sort(urut)
+			kunci = cara .. "|" .. table.concat(urut, "+")
+		end
+		n = KHUSUS[kunci] or UMUM[bentuk] or "lantai"
+		jadi[kode] = n
+	end
+	return n
 end
 
 local function lunak(t: number): number
