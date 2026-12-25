@@ -178,6 +178,14 @@ function Bab3.awal(self: any, hasil: any, id: number, asal: Vector3, tuju: Vecto
 	return nil
 end
 
+-- menghapus status dari badan
+function Bab3.bersihkan(self: any, s: any, daftar: { string })
+	for _, nama in daftar do
+		s.status[nama] = nil
+	end
+	self:kirim({ j = "bersih", s = s.id, d = daftar })
+end
+
 function Bab3.lepasKumparan(self: any, e: any, kini: number)
 	local badan = self.pemain[e.pemilik]
 	self:beriGratis(e.pemilik, nil, 0)
@@ -245,9 +253,7 @@ function Bab3.lahir(self: any, e: any, diri: any, asal: Vector3, tuju: Vector3, 
 		end)
 	end
 	if a.bersih and diri then
-		for _, nama in BURUK do
-			diri.status[nama] = nil
-		end
+		Bab3.bersihkan(self, diri, BURUK)
 		diri.ikat, diri.ikatOleh, diri.kebal = nil, nil, kini + a.bersih
 		for jenis, t in diri.tanda or {} do
 			if jenis ~= "bom" then
@@ -255,7 +261,6 @@ function Bab3.lahir(self: any, e: any, diri: any, asal: Vector3, tuju: Vector3, 
 				diri.tanda[jenis] = nil
 			end
 		end
-		self:kirim({ j = "bersih", s = diri.id, d = BURUK })
 	end
 	if a.sedotApi then
 		local p, titik = a.sedotApi, {}

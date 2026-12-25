@@ -70,7 +70,7 @@ end
 Data.BEKAL = 6 -- simbol yang dibawa ke pertandingan
 Data.PEMICU_KHUSUS = { ["angin:area"] = "pusaran" }
 
-Data.BERGERAK = { slash = true, bola = true, tornado = true, terjang = true, gelombang = true, kipas = true, rantai = true }
+Data.BERGERAK = { penjaga = true, slash = true, bola = true, tornado = true, terjang = true, gelombang = true, kipas = true, rantai = true }
 -- yang berdiri di arena: jadi bahan combo arena, dan paling banyak tiga per pemain
 Data.TINGGAL = { tembok = true, lantai = true, tornado = true, tugu = true, kubah = true, jalur = true }
 
@@ -177,6 +177,7 @@ Data.STATUS = {
 	Diam = "Diam",
 	Pulih = "Pulih",
 	Tertahan = "Tertahan",
+	Melesat = "Melesat",
 	Kukuh = "Kukuh", -- berat karena zirahnya sendiri: tidak bisa lompat
 }
 

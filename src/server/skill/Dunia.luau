@@ -9,6 +9,7 @@ local Lintas = require(bersama:WaitForChild("Lintas")) :: any
 local Sifat = require(script.Parent.Sifat) :: any
 local Ilmu = require(script.Parent.Ilmu) :: any
 local Bab3 = require(script.Parent.Bab3) :: any
+local Bab4 = require(script.Parent.Bab4) :: any
 
 local ATURAN = Data.ATURAN
 local LANGKAH = 1.5 -- jarak geser paling jauh sebelum diperiksa lagi, supaya yang cepat tidak melompati sasaran
@@ -42,6 +43,7 @@ function Dunia.baru(medan: any): any
 		terakhir = {} :: { [number]: any }, -- jurus terakhir tiap petarung, untuk diulang Gema Kilat
 		jejakBadan = {} :: { [number]: { any } }, -- letak badan tiga detik terakhir
 		jejakLalu = -9,
+		kejut = {} :: { [number]: boolean }, -- sudah membangunkan teman di ronde ini
 		antre = {} :: { any }, -- kerja yang menunggu waktunya
 		percepat = {} :: { any }, -- isi ulang yang dipercepat, diambil Ruang
 		kini = 0,
@@ -144,7 +146,7 @@ function Dunia.bersihkan(self: any, kini: number)
 		self:kirim({ j = "panahHabis", id = p.id, s = "jauh", a = p.asal })
 	end
 	self.panah, self.garis, self.antre, self.percepat, self.gratis, self.hirupan = {}, nil, {}, {}, {}, {}
-	self.terakhir, self.jejakBadan = {}, {}
+	self.terakhir, self.jejakBadan, self.kejut = {}, {}, {}
 	for _, s in self.sasaran do
 		s.tanda = nil
 	end
@@ -292,6 +294,9 @@ function Dunia.kenakan(self: any, s: any, luka: number, status: { { any } }, kin
 		s.vx, s.vz = ax * dorong, az * dorong
 	end
 	self:kirim({ j = "kena", s = s.id, l = luka, h = s.darah, st = dapat, e = e and e.id, x = ax, z = az, y = naik, i = ikat, g = a and a.dorongan, d = a and a.ikatPemilik and 3 })
+	if e and e.hasil and luka > 0 then
+		Bab4.kena(self, s, e, kini)
+	end
 	if s.darah <= 0 then
 		s.jatuh = kini
 		s.status = {}
@@ -503,7 +508,7 @@ end
 -- Pemain melepas jurus. asal = letak badannya di server, tuju = titik bidik yang sudah diperiksa.
 function Dunia.lepas(self: any, hasil: any, pemilik: number, asal: Vector3, tuju: Vector3, hadap: Vector3, kini: number, susulan: boolean?, kali: number?): any
 	local a, b = hasil.angka, hasil.bentuk
-	tuju = Ilmu.bidikan(self, hasil, pemilik, tuju, kini)
+	tuju = Bab4.bidikan(self, hasil, pemilik, asal, Ilmu.bidikan(self, hasil, pemilik, tuju, kini))
 	if a.salvo and not susulan then
 		-- beberapa peluru beruntun, bidikannya tetap; yang berikutnya lebih cepat
 		for i = 2, a.salvo[1] do
@@ -521,7 +526,10 @@ function Dunia.lepas(self: any, hasil: any, pemilik: number, asal: Vector3, tuju
 	if arah ~= arah then
 		arah = Vector3.new(0, 0, -1)
 	end
-	local opsi, batal = Bab3.awal(self, hasil, pemilik, asal, tuju, arah, kini)
+	local opsi, batal = Bab4.awal(self, hasil, pemilik, asal, tuju, arah, kini)
+	if not opsi and not batal then
+		opsi, batal = Bab3.awal(self, hasil, pemilik, asal, tuju, arah, kini)
+	end
 	if not opsi and not batal then
 		opsi, batal = Ilmu.awal(self, hasil, pemilik, asal, tuju, arah, kini)
 	end
@@ -594,6 +602,7 @@ function Dunia.lepas(self: any, hasil: any, pemilik: number, asal: Vector3, tuju
 	end
 	Ilmu.lahir(self, e, diri, asal, tuju, kini)
 	Bab3.lahir(self, e, diri, asal, tuju, kini)
+	Bab4.lahir(self, e, diri, asal, tuju, kini)
 	if hasil.kode == "api:gerak" then
 		-- ledakannya di kaki, bukan di ujung
 		self:ledakan(e, mulai, a.luka, a.status, a.ledak, kini)
@@ -1090,7 +1099,9 @@ local function majuJurus(self: any, e: any, dt: number, kini: number)
 			e.muncul = true
 			Sifat.susul(self, e, kini)
 		end
-		if b == "jatuh" then
+		if b == "penjaga" then
+			-- digerakkan Ilmu.langkah
+		elseif b == "jatuh" then
 			if kini - e.mulai >= a.tunda then
 				e.selesai = true
 				if a.remuk then

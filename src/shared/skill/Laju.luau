@@ -8,7 +8,7 @@ local Laju = {}
 Laju.__index = Laju
 
 Laju.JALAN = 16
-local PASIR, LAMBAT, GESIT = 11 / 16, 0.6, 1.25
+local PASIR, LAMBAT, GESIT, MELESAT = 11 / 16, 0.6, 1.25, 2.4
 local LICIN = 1.5 -- makin kecil makin lama berhenti di atas es
 local LONTAR = { laju = 46, naik = 24, lama = 0.32 }
 
@@ -95,7 +95,7 @@ function Laju.hitungLuncur(luncur: Vector3, mau: Vector3, dt: number): Vector3
 	return luncur + (mau - luncur) * (1 - math.exp(-dt * LICIN))
 end
 
--- keadaan: { medan, beku (juga saat diam di dalam peti), berat, lambat, tertahan, licin, gesit, jatuh, tarik (Vector3 atau nil) }
+-- keadaan: { medan, beku (juga saat diam di dalam peti), berat, lambat, tertahan, licin, gesit, melesat, jatuh, tarik (Vector3 atau nil) }
 function Laju.maju(self: any, akar: BasePart?, h: Humanoid?, kini: number, keadaan: any)
 	local dt = math.clamp(kini - self.lalu, 0, 0.1)
 	self.lalu = kini
@@ -162,7 +162,7 @@ function Laju.maju(self: any, akar: BasePart?, h: Humanoid?, kini: number, keada
 
 	local diTanah = h.FloorMaterial ~= Enum.Material.Air
 	local bidang = if diTanah then keadaan.medan.bidang(akar.Position) else nil
-	local laju = if mati then 0 else Laju.JALAN * (if bidang == "pasir" then PASIR else 1) * (if keadaan.tertahan then 0.12 elseif keadaan.lambat then LAMBAT else 1) * (if keadaan.gesit then GESIT else 1)
+	local laju = if mati then 0 else Laju.JALAN * (if bidang == "pasir" then PASIR else 1) * (if keadaan.tertahan then 0.12 elseif keadaan.lambat then LAMBAT else 1) * (if keadaan.melesat then MELESAT elseif keadaan.gesit then GESIT else 1)
 	if h.WalkSpeed ~= laju then
 		h.WalkSpeed = laju
 	end

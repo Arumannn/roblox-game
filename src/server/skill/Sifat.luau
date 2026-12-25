@@ -91,7 +91,11 @@ end
 function Sifat.penahan(self: any, e: any, p: Vector3, asal: Vector3): any?
 	for _, q in self.urut do
 		local a = q.angka
-		if not q.tahan or q == e or q.abadi or self:kawan(q.pemilik, e.pemilik) or p.Y > q.asal.Y + a.tinggi or p.Y < q.asal.Y - 3 then
+		if not q.tahan or q == e or q.abadi or self:kawan(q.pemilik, e.pemilik) then
+			continue
+		end
+		local di0 = if a.laju ~= 0 and q.bentuk == "tugu" then self:letak(q, self.kini) else q.asal -- golemnya berjalan
+		if p.Y > di0.Y + a.tinggi or p.Y < di0.Y - 3 then
 			continue
 		end
 		if q.bentuk == "tembok" then
@@ -101,7 +105,7 @@ function Sifat.penahan(self: any, e: any, p: Vector3, asal: Vector3): any?
 			end
 		else
 			local jari = if a.padat and #a.padat == 1 then a.padat[1][1] / 2 else a.r
-			local di = (p.X - q.asal.X) ^ 2 + (p.Z - q.asal.Z) ^ 2 < jari * jari
+			local di = (p.X - di0.X) ^ 2 + (p.Z - di0.Z) ^ 2 < jari * jari
 			if di and (q.bentuk ~= "kubah" or (asal.X - q.asal.X) ^ 2 + (asal.Z - q.asal.Z) ^ 2 > jari * jari) then
 				return q
 			end
@@ -202,6 +206,23 @@ function Sifat.rantai(self: any, e: any, kini: number, temu: (any, any, Vector3,
 		Sifat.kilat(self, e, titik)
 		if kena then
 			Sifat.loncat(self, e, ujung, kini)
+		elseif a.lewatBenda then
+			-- Rantai Petir: tidak kena siapa pun, jadi meloncat dari benda sendiri yang dilewatinya
+			local pilih, dekat = nil, a.lewatBenda
+			for _, q in self.urut do
+				if q ~= e and Racik.berdiri(q.hasil) and self:kawan(q.pemilik, e.pemilik) then
+					local pq = self:letak(q, kini)
+					local d = Lintas.titikRuas(pq.X, pq.Z, e.asal.X, e.asal.Z, ujung.X, ujung.Z)
+					if d < dekat then
+						pilih, dekat = pq, d
+					end
+				end
+			end
+			if pilih then
+				local pucuk = pilih + V(0, 4, 0)
+				Sifat.kilat(self, e, { e.asal, pucuk })
+				Sifat.loncat(self, e, pucuk, kini)
+			end
 		end
 		Sifat.menara(self, e, ujung, kini)
 	end

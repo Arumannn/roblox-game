@@ -363,6 +363,8 @@ local ANAK: { [string]: any } = {
 	tendang = { nama = "Batu Pijak", bentuk = "bola", pemicu = "sapuan", angka = { jarak = 90, laju = 84, lama = 1.1, r = 2.3, ledak = 5, luka = 4, status = { { "Terpental", 0.3 } } } },
 	bentengmaju = { nama = "Benteng Api", bentuk = "tembok", angka = { jarak = 0, laju = 8, lama = 5, lebar = 21, tinggi = 8, luka = 4, status = { { "Terbakar", 3, 1 } } } },
 	bomwaktu = { nama = "Bom Waktu", bentuk = "lantai", angka = { jarak = 0, laju = 0, lama = 1, tunda = 0.05, r = 11, tinggi = 14, luka = 12, status = { { "Terbakar", 3, 1 }, { "Terpental", 0.3 } } } },
+	-- Bab 4
+	ledaksumbu = { nama = "Sumbu Api", bentuk = "lantai", angka = { jarak = 0, laju = 0, lama = 0.9, tunda = 0.05, r = 9, tinggi = 12, luka = 8, status = { { "Terbakar", 3, 1 }, { "Terpental", 0.3 } } } },
 	-- bilah besi yang dilepas Badai Besi
 	bilah = { nama = "Bilah Besi", bentuk = "bola", pemicu = "sapuan", angka = { jarak = 90, laju = 105, lama = 0.9, r = 1.3, ledak = 2.5, luka = 34 / 8, status = {} } },
 	-- batu yang dilepas Batu Melayang

@@ -29,12 +29,12 @@ function Lintas.jerat(j: any, i: number): Vector3
 	return Vector3.new(math.cos(a), 0, math.sin(a)) * j.sebar
 end
 
-local TANAH = { slash = true, tornado = true, tembok = true, gelombang = true, awan = true }
+local TANAH = { slash = true, tornado = true, tembok = true, gelombang = true, awan = true, penjaga = true, tugu = true }
 
 -- Kedua: apakah jurusnya sudah sampai di batas arena.
 function Lintas.letak(bentuk: string, angka: any, asal: Vector3, arah: Vector3, umur: number, medan: any): (Vector3, boolean)
 	local laju = angka.laju
-	if laju == 0 or bentuk == "terjang" or bentuk == "badan" or bentuk == "jalur" or bentuk == "tugu" then
+	if laju == 0 or bentuk == "terjang" or bentuk == "badan" or bentuk == "jalur" then
 		return asal, false
 	end
 	local jauh = laju * math.max(0, umur)
@@ -79,6 +79,13 @@ function Lintas.jari(angka: any, umur: number): number
 		return angka.tumbuh + (angka.r - angka.tumbuh) * math.clamp(umur / (angka.lama * 0.7), 0, 1)
 	end
 	return angka.r
+end
+
+-- Jari-jari gelang api, es, atau kilat yang sedang menyempit atau melebar; nil kalau belum mulai atau sudah lewat.
+-- g = { mulai, dari, ke, detik, luka, tebal, jeda }
+function Lintas.gelang(g: any, umur: number): number?
+	local u = (umur - g[1]) / g[4]
+	return if u < 0 or u > 1 then nil else g[2] + (g[3] - g[2]) * u
 end
 
 -- arah kanan mendatar dari arah hadap (jadi garis lebar slash dan tembok)
