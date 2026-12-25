@@ -21,11 +21,13 @@ status = {"+".join(sorted(c["elemen"])): c for c in d["combo_racik"] if set(c["e
 dua = [f'\t["{k}"] = {{ status = {senarai(status[k]["status"])}, cara = {peta({x: c["cara"][x]["nama"] for x in CARA}, CARA)} }},'
        for c in d["racik_dua"] if set(c["elemen"]) <= elemen for k in ["+".join(sorted(c["elemen"]))]]
 tiga = [f'\t["{k}"] = {{ nama = {q(c["nama"])}, status = {senarai(c["status"])} }},' for k, c in status.items() if len(c["elemen"]) == 3]
+besar = [f'\t["{k}"] = {{ nama = {q(c["nama"])}, status = {senarai(c["status"])} }},' for k, c in status.items() if len(c["elemen"]) > 3]
 cara = {k: v[0] for k, v in d["aturan_racik"]["cara_tiga_ke_atas"].items()}
 Path("src/shared/skill/Resep.luau").write_text(
-    "--!strict\n-- Dibuat oleh scripts/buat-resep-skill.py dari rancangan sihir. ARENA: berdiri+pemicu. DUA dan TIGA: elemen menurut abjad.\nlocal Resep = {}\n\n"
+    "--!strict\n-- Dibuat oleh scripts/buat-resep-skill.py dari rancangan sihir. ARENA: berdiri+pemicu. DUA, TIGA, dan BESAR (empat dan lima): elemen menurut abjad.\nlocal Resep = {}\n\n"
     "Resep.ARENA = {\n" + "\n".join(arena) + "\n} :: { [string]: { nama: string, status: { string }, wujud: { [string]: string } } }\n\n"
     "Resep.DUA = {\n" + "\n".join(dua) + "\n} :: { [string]: { status: { string }, cara: { [string]: string } } }\n\n"
     "Resep.TIGA = {\n" + "\n".join(tiga) + "\n} :: { [string]: { nama: string, status: { string } } }\n"
+    "Resep.BESAR = {\n" + "\n".join(besar) + "\n} :: { [string]: { nama: string, status: { string } } }\n"
     f"Resep.CARA_TIGA = {peta(cara, CARA)} :: {{ [string]: string }}\n\nreturn Resep\n")
-print(len(arena), "combo arena,", len(dua), "racikan dua,", len(tiga), "racikan tiga")
+print(len(arena), "combo arena,", len(dua), "racikan dua,", len(tiga), "racikan tiga,", len(besar), "racikan besar")

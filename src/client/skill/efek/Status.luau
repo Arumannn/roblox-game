@@ -6,7 +6,7 @@ local PUTAR = CFrame.Angles
 
 local Status = {}
 -- lama tampilnya di HP, sama dengan aturan server
-Status.LAMA = { Terbakar = 3, Lambat = 1.5, Beku = 1.2, Licin = 1, Retak = 4, Tertarik = 0.5, Terangkat = 0.8, Kabur = 1.5, Basah = 4, Gesit = 3, Perisai = 6, Tersetrum = 0.7, Terikat = 2.2, Berat = 4, Diam = 1.5, Tertahan = 0.45, Kukuh = 3 } :: { [string]: number }
+Status.LAMA = { Terbakar = 3, Lambat = 1.5, Beku = 1.2, Licin = 1, Retak = 4, Tertarik = 0.5, Terangkat = 0.8, Kabur = 1.5, Basah = 4, Gesit = 3, Perisai = 6, Tersetrum = 0.7, Terikat = 2.2, Berat = 4, Diam = 1.5, Tertahan = 0.45, Kukuh = 3, Sunyi = 0.6, Teguh = 0.8, Menunggang = 8 } :: { [string]: number }
 
 function Status.punya(b: any, nama: string, kini: number): boolean
 	local s = b.status[nama]
@@ -216,6 +216,21 @@ function Status.gambar(kit: any, b: any, tegak: CFrame, dasar: Vector3, s: numbe
 		kit:sembur("status" .. id .. "tindih", "gores", atas * PUTAR(3.1416, 0, 0), V(3.4, 0.4, 3.4) * s, 14, 0.8)
 		Hiasan.alas(kit, "rengkah", dasar, 2.6 * s, acak, 0.9, 0.2)
 		kit:sembur("status" .. id .. "berat", "kerikil", cf * CFrame.new(0, 0.2, 0), V(2, 0.2, 2) * s, 6, 0.6)
+	end
+	if punya(b, "Sunyi", kini) then
+		-- mulutnya dibungkam: pita perak melingkar di kepala, dan satu cincin yang tidak pernah selesai di atasnya
+		kit:utuh("gelang", "awan_putih", tegak * CFrame.new(0, 4.55 * s, 0) * PUTAR(0.08, kini * 2, 0), V(1.0, 1.5, 1.0) * s)
+		local atas = tegak * CFrame.new(0, 7.0 * s, 0)
+		kit:utuh("alas", "lingkar_angin", atas * PUTAR(1.571, 0, 0), V(1.15, 4, 1.15) * s)
+		kit:utuh("bola", "awan_putih", atas * PUTAR(0, 0, 0.785), V(1.15, 0.12, 0.12) * s)
+	end
+	if punya(b, "Teguh", kini) then
+		-- akar batu kecil mencengkeram tanah di sekeliling kakinya
+		for i = 1, 5 do
+			local a = i * 1.257 + acak
+			kit:utuh("lempeng", "batu", cf * CFrame.new(math.cos(a) * 1.5 * s, 0.1, math.sin(a) * 1.5 * s) * PUTAR(0, -a + 1.571, 0) * PUTAR(-0.45, 0, 0), V(0.55, 0.42, 0.5) * s)
+		end
+		Hiasan.alas(kit, "lingkar_tanah", dasar, 2.2 * s, kini, 1, 0.2)
 	end
 	if b.tanda then
 		Status.gambarTanda(kit, b, tegak, s, kini)

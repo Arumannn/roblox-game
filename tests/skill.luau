@@ -58,7 +58,7 @@ do
 	for a, x in Data.SKILL do
 		for b, y in Data.SKILL do
 			local h, lama = Racik.temu(Racik.dasar(a), Racik.dasar(b))
-			local boleh = x.elemen ~= y.elemen and (Data.TINGGAL[x.bentuk] or Data.TINGGAL[y.bentuk])
+			local boleh = x.elemen ~= y.elemen and not x.utuh and not y.utuh and (Data.TINGGAL[x.bentuk] or Data.TINGGAL[y.bentuk])
 			if not boleh then
 				assert(not h, a .. " dan " .. b .. " seharusnya tidak bergabung")
 			elseif h then

@@ -59,7 +59,7 @@ end
 -- Menyeret badan ke satu titik. Boneka digeser Dunia, petarung digerakkan HP-nya atau badan botnya.
 function Ilmu.seret(self: any, s: any, ke: Vector3, laju: number, kini: number)
 	local d = datar(ke - letak(s)).Magnitude
-	if d < 0.5 or s.jatuh then
+	if d < 0.5 or s.jatuh or (s.teguh and kini < s.teguh.sampai) then
 		return
 	end
 	local q = self.medan.batasi(ke, 2)

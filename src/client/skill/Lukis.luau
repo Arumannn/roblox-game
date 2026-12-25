@@ -127,13 +127,14 @@ function Lukis.baru(kendali: any, minta: (string, string?, string?) -> (), waktu
 			end
 		end)
 	end
-	for i = 1, Data.BEKAL do
+	-- keping ketujuh selalu Bintang, dibayar dengan Gema
+	for i = 1, Data.BEKAL + 1 do
 		local t = buat("TextButton", { Name = "simbol" .. i, Size = UDim2.fromOffset(KEPING.X, KEPING.Y), BackgroundColor3 = GELAP, BackgroundTransparency = 0.35, AutoButtonColor = false, Text = "", ZIndex = 2 }, gui)
 		bulatkan(t, UDim.new(0, 10))
 		local garis = buat("UIStroke", { Color = PUTIH, Thickness = 1, Transparency = 0.8, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, t)
 		local nama = buat("TextLabel", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -3), Size = UDim2.new(1, -2, 0, 26), BackgroundTransparency = 1, Font = Enum.Font.GothamBold, TextSize = 11, TextWrapped = true, TextColor3 = PUTIH, Text = "", ZIndex = 3 }, t)
 		local gambar = pena(t, 3)
-		local k = { peran = Data.PERAN[i], t = t, garis = garis, nama = nama, gambar = gambar, menyala = -9 }
+		local k = { peran = if i > Data.BEKAL then Data.BINTANG else Data.PERAN[i], t = t, garis = garis, nama = nama, gambar = gambar, menyala = -9 }
 		self.keping[i] = k
 		-- mengetuk petunjuk menampilkan bentuknya samar di lingkaran, untuk ditiru
 		t.Activated:Connect(function()
@@ -167,9 +168,10 @@ end
 
 -- simbol yang dibawa: hanya ini yang dicari pengenalnya, jadi makin jarang tertukar
 function Lukis.bawa(self: any, daftar: { string })
-	self.bekal, self.tandaKeping, self.susun = daftar, nil, nil
+	self.bekal, self.tandaKeping, self.susun = table.clone(daftar), nil, nil
+	table.insert(self.bekal, Data.BINTANG)
 	for i, k in self.keping do
-		k.peran = daftar[i]
+		k.peran = self.bekal[i]
 	end
 end
 
@@ -408,6 +410,14 @@ local function gambarKeping(self: any, r: any, jam: number)
 		-- yang bisa diteruskan dari simbol tadi berbingkai kuning
 		k.garis.Color, k.garis.Thickness = if k.lanjut then EMAS else PUTIH, if k.lanjut then 2 else 1
 		k.garis.Transparency = if k.lanjut then 0 else 0.8 * u
+		if k.peran == Data.BINTANG then
+			-- redup sampai Gemanya cukup, lalu berbingkai emas
+			local cukup = (self.kendali.gema or 0) >= Data.ATURAN.GEMA.perlu.bintang
+			k.t.BackgroundTransparency = if cukup then 0.2 else 0.7
+			k.nama.TextTransparency = if cukup then 0 else 0.5
+			k.garis.Color, k.garis.Thickness = if cukup then EMAS else PUTIH, if cukup then 2 else 1
+			k.garis.Transparency = if cukup then 0.1 + 0.3 * (1 + math.sin(jam * 5)) / 2 else 0.85
+		end
 	end
 	self.tandaKeping = tanda
 end

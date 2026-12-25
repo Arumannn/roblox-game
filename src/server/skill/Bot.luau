@@ -23,7 +23,7 @@ local KABUR = 4 -- bidikan meleset sekian kali lipat saat pandangannya tertutup 
 local function pilihBekal(acak: any): { string }
 	local bawa, sisa = { "serang", "tahan", "area" }, {}
 	for _, peran in Data.PERAN do
-		if not table.find(bawa, peran) then
+		if not table.find(bawa, peran) and peran ~= Data.BINTANG then
 			table.insert(sisa, peran)
 		end
 	end

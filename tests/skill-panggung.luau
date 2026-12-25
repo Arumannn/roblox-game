@@ -19,6 +19,7 @@ function Panggung.baru(akar, pilihan)
 	P.Pose, P.Gaya, P.Partikel = M.butuh(M.client.Pose), M.butuh(M.client.Gaya), M.butuh(M.client.Partikel)
 	P.irama = M.butuh(M.client.Irama).baru()
 	P.tampil = P.t -- waktu gambar, ikut berhenti sekejap saat hantaman
+	P.Bab5 = M.butuh(M.server.Bab5)
 	P.ruang = M.butuh(M.server.Ruang).baru(0, pilihan.arena or "hutan", pilihan.latihan ~= false)
 	P.dunia, P.medan = P.ruang.dunia, P.ruang.medan
 
@@ -351,6 +352,14 @@ function Panggung.gerakPemain(P, dt)
 		local d = V(lama.X, 0, lama.Z):Lerp(V(arah.X, 0, arah.Z), 1 - math.exp(-dt * 14))
 		if d.Magnitude < 0.05 then
 			d = arah
+		end
+		-- duduk di pundak Raksasa Penjaga
+		local b = P.petarung[q.id]
+		if b and P.Status.punya(b, "Menunggang", P.tampil) then
+			q.tunggang = math.min(11, (q.tunggang or 0) + 16 * dt)
+			p = V(p.X, P:lantai(p.X, p.Z) + 3 + q.tunggang, p.Z)
+		else
+			q.tunggang = nil
 		end
 		q.cf = CF.lookAt(p, p + V(d.X, 0, d.Z))
 		q.langkah += q.kecepatan * dt

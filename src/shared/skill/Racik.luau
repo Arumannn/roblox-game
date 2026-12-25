@@ -365,6 +365,11 @@ local ANAK: { [string]: any } = {
 	bomwaktu = { nama = "Bom Waktu", bentuk = "lantai", angka = { jarak = 0, laju = 0, lama = 1, tunda = 0.05, r = 11, tinggi = 14, luka = 12, status = { { "Terbakar", 3, 1 }, { "Terpental", 0.3 } } } },
 	-- Bab 4
 	ledaksumbu = { nama = "Sumbu Api", bentuk = "lantai", angka = { jarak = 0, laju = 0, lama = 0.9, tunda = 0.05, r = 9, tinggi = 12, luka = 8, status = { { "Terbakar", 3, 1 }, { "Terpental", 0.3 } } } },
+	-- Bab 5
+	mahkota = { nama = "Bara Mahkota", bentuk = "bola", angka = { jarak = 95, laju = 78, lama = 1.2, r = 0.9, ledak = 2, kejar = 4, luka = 1.25, status = { { "Terbakar", 2, 0 } } } },
+	bulu = { nama = "Bulu Angin", bentuk = "bola", angka = { jarak = 100, laju = 95, lama = 1.05, r = 0.9, ledak = 1.8, kejar = 5, luka = 2, status = {} } },
+	kristalputar = { nama = "Kristal Mengitar", bentuk = "bola", pemicu = "sapuan", angka = { jarak = 100, laju = 108, lama = 0.93, r = 1, ledak = 1.8, kejar = 2.5, luka = 1.7, status = { { "Lambat", 1 } } } },
+	tembokgempa = { nama = "Tembok Gempa", bentuk = "tembok", angka = { jarak = 0, laju = 0, lama = 4.5, lebar = 11, tinggi = 9, luka = 0, tahan = 50, padat = { { 11, 9, 3, 0 } }, status = {} } },
 	-- bilah besi yang dilepas Badai Besi
 	bilah = { nama = "Bilah Besi", bentuk = "bola", pemicu = "sapuan", angka = { jarak = 90, laju = 105, lama = 0.9, r = 1.3, ledak = 2.5, luka = 34 / 8, status = {} } },
 	-- batu yang dilepas Batu Melayang
@@ -399,6 +404,19 @@ TIGA["angin+es+petir"] = { bentuk = "lantai", angka = { jarak = 85, laju = 0, la
 TIGA["angin+petir+tanah"] = { bentuk = "badan", angka = { jarak = 0, laju = 0, lama = 5, r = 3, luka = 0, perisai = { 20, 5 }, serap = 10, lontar = { 8, 1, 0.42, 75, "bilah" }, nilai = 34, status = {} } }
 TIGA["es+petir+tanah"] = { bentuk = "tugu", angka = { jarak = 60, laju = 0, lama = 4.8, tunda = 0.5, r = 4, tinggi = 12, luka = 0, kutub = { 11, 20, 0.8, 34 / 5, 5 }, nilai = 34, status = { { "Tersetrum", 0.4 } } } } -- setengah jarak tugu, jangkauan, tiap, luka, berapa kali
 
+-- Empat dan lima elemen: jurus sebesar arena, dibayar dengan Gema, dan tidak bergabung dengan apa pun lagi.
+TIGA["angin+api+es+tanah"] = { bentuk = "jatuh", angka = { jarak = 85, laju = 0, lama = 4.2, tunda = 1.9, r = 15, luka = 22, remuk = true, belah = { jeda = 1, geser = 16, r = 18, luka = 24 }, nilai = 46, status = { { "Terpental", 0.3 } } } }
+TIGA["angin+api+petir+tanah"] = { bentuk = "badan", angka = { jarak = 0, laju = 0, lama = 6.4, r = 3, luka = 0, hujan = { banyak = 12, mulai = 1, jeda = 0.38, tunda = 0.95, r = 8, luka = 9.2, maks = 5, pola = "tuju", sebar = 13 }, nilai = 46, status = { { "Terpental", 0.3 }, { "Terbakar", 2, 0 } } } }
+TIGA["angin+api+es+petir"] = { bentuk = "penjaga", angka = { jarak = 75, laju = 20, lama = 5.4, tunda = 0.9, r = 6, tinggi = 90, luka = 0, kemudi = 0, tiang = { tiap = 0.4, luka = 5.1, kali = 9 }, nilai = 46, status = { { "Terbakar", 1, 0 }, { "Tersetrum", 0.3 } } } }
+TIGA["angin+es+petir+tanah"] = { bentuk = "lantai", angka = { jarak = 80, laju = 0, lama = 4.8, tunda = 0.4, r = 26, tinggi = 14, luka = 0, pedang = { gelombang = 5, isi = 9, mulai = 1.3, jeda = 0.6, r = 5.6, luka = 9.2, sebar = 25 }, nilai = 46, status = { { "Retak", 4 }, { "Lambat", 1 } } } }
+TIGA["api+es+petir+tanah"] = { bentuk = "badan", angka = { jarak = 0, laju = 0, lama = 8.4, r = 5, luka = 0, perisai = { 30, 8.4 }, tunggang = { tiap = 1.55, mulai = 1.2, kali = 5, luka = 11.5, r = 11, jauh = 10 }, nilai = 46, status = { { "Terangkat", 0.8, 44 } } } }
+TIGA["angin+api+es+petir+tanah"] = { bentuk = "badan", angka = { jarak = 0, laju = 0, lama = 8, r = 3, luka = 0, lindung = { 25, 7.5 }, hujan = { banyak = 22, mulai = 1.3, jeda = 0.24, tunda = 0.9, r = 8, luka = 8.7, maks = 5, pola = "arena", sebar = 60, puncak = { r = 18, luka = 14.5 } }, nilai = 58, status = { { "Terpental", 0.3 }, { "Terbakar", 2, 0 } } } }
+for kunci, x in TIGA do
+	if #string.split(kunci, "+") > 3 then
+		x.angka.utuh = true
+	end
+end
+
 -- Sifat dari simbol terakhir, berlaku untuk jurus apa pun
 local function kali(a: any, k: number, nama: { string })
 	for _, n in nama do
@@ -426,6 +444,16 @@ local SIFAT: { [string]: (any) -> () } = {
 		elseif a.kutub then
 			a.kutub[4] += 8 / a.kutub[5]
 		end
+		local b = a.hujan or a.tiang or a.pedang or a.tunggang or a.belah
+		if b then
+			b.luka += 8 / (b.maks or b.kali or b.gelombang or 1)
+			if b.r then
+				b.r *= 0.85
+			end
+			if a.belah then
+				a.luka -= 8 -- tambahannya sudah di belahannya
+			end
+		end
 	end,
 	tahan = function(a) -- Terjaga: perisai untuk yang meracik
 		a.perisai = { 15 + (if a.perisai then a.perisai[1] else 0), 6 }
@@ -443,6 +471,7 @@ local SIFAT: { [string]: (any) -> () } = {
 		elseif a.kutub then
 			a.kutub[2] *= 1.25
 		end
+		kali(a.hujan or a.pedang or a.tunggang or a.belah or {}, 1.25, { "r", "sebar", "geser" })
 	end,
 	gerak = function(a) -- Lincah
 		a.gesit = 5
@@ -507,7 +536,7 @@ function Racik.tangan(cara: string, elemen: { string }): Hasil?
 		end
 		hasil = { kode = kode, nama = nama, bentuk = if kerangka == "tongkat" then "badan" else kerangka, elemen = table.clone(elemen), angka = a, cara = cara }
 	else
-		local r, t = Resep.TIGA[kunci], TIGA[kunci]
+		local r, t = Resep.TIGA[kunci] or Resep.BESAR[kunci], TIGA[kunci]
 		if not r or not t or not SIFAT[cara] then
 			return nil
 		end
@@ -566,9 +595,18 @@ function Racik.pemicu(h: Hasil): string?
 	return if h.cara then Data.PEMICU[h.cara] else nil
 end
 
+-- Gema yang dibayar saat jurus ini dilepas dari tangan
+function Racik.harga(h: Hasil): number
+	local perlu = Data.ATURAN.GEMA.perlu
+	return perlu[#h.elemen] or (if #h.elemen == 1 and Data.SKILL[h.kode].kelas == "J" then perlu.bintang else 0)
+end
+
 -- Dua jurus bertemu di arena; "lama" lebih dulu ada. Yang berdiri jadi bahannya, yang mengenai menentukan wujudnya, dan pusaran
 -- tetap pusaran. Hasil: jurus baru, dan apakah "lama" yang jadi benda berdirinya. nil kalau tidak bergabung.
 function Racik.temu(lama: Hasil, baru: Hasil): (Hasil?, boolean)
+	if lama.angka.utuh or baru.angka.utuh then
+		return nil, false
+	end
 	local bl, bb = Racik.berdiri(lama), Racik.berdiri(baru)
 	local lamaBerdiri: boolean
 	if bl and bb then
@@ -593,13 +631,14 @@ function Racik.temu(lama: Hasil, baru: Hasil): (Hasil?, boolean)
 			table.insert(elemen, e)
 		end
 	end
-	if #elemen == #berdiri.elemen or #elemen > Data.ATURAN.MAKS_ELEMEN then
+	-- di atas tiga elemen, yang berdiri harus sudah tiga elemen dan disusul satu skill biasa: satu tembok saja tidak cukup
+	if #elemen == #berdiri.elemen or #elemen > Data.ATURAN.MAKS_ELEMEN or (#elemen > 3 and #kena.elemen > 1) then
 		return nil, false
 	end
 	if #elemen == 2 then
 		return Racik.arena(if berdiri.bentuk == "tornado" then "pusaran" else wujud, elemen[1], elemen[2]), lamaBerdiri
 	end
-	-- elemen ketiga: keluar sebagai racikan tiga elemen itu
+	-- elemen ketiga dan seterusnya: keluar sebagai racikan sebanyak elemen itu
 	local cara = kena.cara or Data.KELUARGA[string.match(kena.kode, ":([%a%d]+)$") or ""] or "serang"
 	return Racik.tangan(cara, elemen), lamaBerdiri
 end

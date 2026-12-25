@@ -171,13 +171,13 @@ function Sifat.rantai(self: any, e: any, kini: number, temu: (any, any, Vector3,
 		n, sudut = a.cabang[1], math.rad(a.cabang[2])
 	end
 	for i = 1, n do
-		local q = (i - (n + 1) / 2) * sudut
+		local q = (i - (n + 1) / 2) * sudut + math.rad(a.cabang and a.cabang[3] or 0)
 		local c, s = math.cos(q), math.sin(q)
 		local arah = V(e.arah.X * c - e.arah.Z * s, e.arah.Y, e.arah.X * s + e.arah.Z * c)
 		local ujung, kena, titik = nil, nil, { e.asal }
 		for d = 1.5, a.jarak, 1.5 do
 			local p = e.asal + arah * d
-			if n == 1 and temu(self, e, p, kini) then
+			if (n == 1 or a.keliling) and temu(self, e, p, kini) then
 				Sifat.kilat(self, e, { e.asal, p })
 				return true
 			end

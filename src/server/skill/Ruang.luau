@@ -10,6 +10,9 @@ local Racik = require(bersama:WaitForChild("Racik")) :: any
 local Cast = require(script.Parent.Cast) :: any
 local Ilmu = require(script.Parent.Ilmu) :: any
 local Dunia = require(script.Parent.Dunia) :: any
+local Bab5 = require(script.Parent.Bab5) :: any
+
+local A = Data.ATURAN
 
 local Ruang = {}
 Ruang.__index = Ruang
@@ -105,15 +108,21 @@ function Ruang.tekan(self: any, id: number, elemen: string, peran: string, tuju:
 		self.dunia:lepas(Racik.dasar(g.kunci), id, a.letak, tuju, a.hadap or Vector3.new(0, 0, -1), kini)
 		return nil
 	end
-	if self.laga and a.bekal and not a.bekal[peran] then
+	if self.laga and a.bekal and not a.bekal[peran] and peran ~= Data.BINTANG then
 		return { j = "tolak", e = elemen, s = "tidak dibawa" }
 	end
+	local diri = self.dunia:cari(id)
+	local dulu = a.cast.racik
+	if dulu and diri and diri.status.Sunyi and diri.status.Sunyi.sampai > kini and (dulu.elemen[#dulu.elemen] ~= elemen or Data.INDUK[peran]) then
+		return { j = "tolak", e = elemen, s = "sunyi" } -- di atas Segel Sunyi tidak bisa mencampur atau menumpuk
+	end
+	a.cast.gema = self.dunia.gema[id]
 	local jadi, alasan = a.cast:tekan(elemen, peran, kini)
 	if not jadi then
 		return { j = "tolak", e = elemen, s = alasan, u = a.cast.siap[elemen] }
 	end
 	local r = a.cast.racik
-	local diri = self.dunia:cari(id)
+	Bab5.menggambar(self.dunia, id, kini)
 	if diri and #r.elemen > 1 and Ilmu.tanda(diri, "kunci", kini) then
 		-- gembok Kunci Es menutup begitu ia mulai mencampur
 		Ilmu.pakaiTanda(self.dunia, diri, "kunci")
@@ -154,6 +163,16 @@ function Ruang.langkah(self: any, dt: number, kini: number)
 			dunia:kirim({ j = "putus", s = id })
 		end
 		local isi = a.cast.racik
+		if isi and diri then
+			-- racikan panjang bisa digagalkan dengan melukai peraciknya
+			isi.darah = isi.darah or diri.darah
+			local batas = A.BATAL_LUKA[#isi.elemen]
+			if batas and isi.darah - diri.darah >= batas and not (diri.kebalPutus and diri.kebalPutus > kini) then
+				self:batal(id)
+				dunia:kirim({ j = "putus", s = id, l = true })
+				isi = nil
+			end
+		end
 		local hasil = a.cast:maju(kini)
 		if hasil then
 			local siap = {}
@@ -162,6 +181,10 @@ function Ruang.langkah(self: any, dt: number, kini: number)
 			end
 			local hadap = a.hadap or Vector3.new(0, 0, -1)
 			dunia:kirim({ j = "lepas", p = id, k = hasil.kode, siap = siap })
+			local harga = Racik.harga(hasil)
+			if harga > 0 then
+				dunia:isiGema(id, -harga)
+			end
 			local r = a.cast.racik
 			if r then
 				-- skill yang menunggu giliran mulai diracik
@@ -171,6 +194,15 @@ function Ruang.langkah(self: any, dt: number, kini: number)
 		end
 	end
 	dunia:maju(dt, kini)
+	if self.latihan and kini - (self.gemaLalu or -9) >= 1 then
+		-- di latihan Gema terisi sendiri, supaya jurus terbesar bisa dicoba kapan saja
+		self.gemaLalu = kini
+		for id in self.anggota do
+			if (dunia.gema[id] or 0) < A.GEMA.maks then
+				dunia:isiGema(id, A.GEMA.latihan)
+			end
+		end
+	end
 	-- Cakar Kilat dan sejenisnya: isi ulang satu elemen dipercepat
 	for _, q in dunia.percepat do
 		local a = self.anggota[q[1]]

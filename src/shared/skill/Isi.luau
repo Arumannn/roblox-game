@@ -50,5 +50,10 @@ local isi: { [string]: Mesh } = {
 	golem = { ukuran = { 4.1845, 3.2662, 2.3161 }, tengah = { 0.0475, 0.0877, -0.0546 }, segitiga = 2772 },
 	lengan = { ukuran = { 1.4309, 3.3278, 1.2224 }, tengah = { 0.1197, -1.3181, -0.0417 }, segitiga = 1640 },
 	kesatria = { ukuran = { 3.5254, 5.9758, 3.2361 }, tengah = { 0.0, 2.9921, -0.238 }, segitiga = 3396 },
+	kepalanaga = { ukuran = { 2.04, 1.5716, 3.888 }, tengah = { 0.0, 0.2258, 0.2785 }, segitiga = 2447 },
+	rahangnaga = { ukuran = { 0.84, 0.77, 2.0013 }, tengah = { 0.0, -0.115, -0.4406 }, segitiga = 567 },
+	badannaga = { ukuran = { 1.32, 1.4577, 1.18 }, tengah = { 0.0, 0.2912, 0.03 }, segitiga = 708 },
+	kompas = { ukuran = { 2.0, 0.1, 2.0 }, tengah = { 0.0, 0.05, 0.0 }, segitiga = 1184 },
+	bintang5 = { ukuran = { 1.9021, 0.68, 1.809 }, tengah = { -0.0, 0.0, 0.0955 }, segitiga = 100 },
 }
 return isi

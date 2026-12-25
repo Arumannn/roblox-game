@@ -8,7 +8,7 @@ Papan.__index = Papan
 
 local GELAP, PUTIH, EMAS = Color3.fromRGB(12, 20, 28), Color3.new(1, 1, 1), Color3.fromRGB(255, 216, 90)
 local ANGKA = 14
-local TULISAN = { Terbakar = "terbakar", Lambat = "lambat", Beku = "beku", Licin = "licin", Retak = "retak", Kabur = "kabur", Basah = "basah", Gesit = "gesit", Perisai = "perisai" }
+local TULISAN = { Terbakar = "terbakar", Lambat = "lambat", Beku = "beku", Licin = "licin", Retak = "retak", Kabur = "kabur", Basah = "basah", Sunyi = "bungkam", Teguh = "teguh", Gesit = "gesit", Perisai = "perisai" }
 
 function Papan.buat(kelas: string, sifat: { [string]: any }, induk: Instance?): any
 	local x = Instance.new(kelas) :: any
@@ -71,6 +71,8 @@ function Papan.baru(): any
 	buat("UICorner", { CornerRadius = UDim.new(1, 0) }, g)
 	local gi = buat("Frame", { Size = UDim2.fromScale(0, 1), BackgroundColor3 = EMAS, BorderSizePixel = 0 }, g)
 	buat("UICorner", { CornerRadius = UDim.new(1, 0) }, gi)
+	-- dua garis: 60 untuk Bintang dan empat elemen, ujungnya untuk lima elemen
+	buat("Frame", { Name = "Batas", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.6, 0.5), Size = UDim2.new(0, 2, 1, 4), BackgroundColor3 = PUTIH, BorderSizePixel = 0, ZIndex = 2 }, g)
 	self.gema = { dasar = g, isi = gi, nilai = 0, tampil = 0, sejak = -9 }
 	-- uap Kabut Panas yang menutup pandangan, di bawah semua tombol
 	local layarUap = buat("ScreenGui", { Name = "SkillUap", ResetOnSpawn = false, DisplayOrder = 1, IgnoreGuiInset = true, Enabled = false }, layar)
@@ -100,7 +102,7 @@ end
 
 local function statusnya(b: any, kini: number): string
 	local teks = {}
-	for _, nama in { "Perisai", "Beku", "Terbakar", "Lambat", "Retak", "Licin", "Kabur", "Basah", "Gesit" } do
+	for _, nama in { "Perisai", "Beku", "Terbakar", "Lambat", "Retak", "Licin", "Kabur", "Basah", "Sunyi", "Teguh", "Gesit" } do
 		if (b.status[nama] or 0) > kini then
 			table.insert(teks, TULISAN[nama])
 		end
@@ -143,7 +145,9 @@ function Papan.gambar(self: any, kini: number, sasaran: { any }, saya: any)
 	g.dasar.Visible = saya ~= nil
 	g.tampil += (g.nilai - g.tampil) * 0.12
 	g.isi.Size = UDim2.fromScale(math.clamp(g.tampil / 100, 0, 1), 1)
-	g.isi.BackgroundColor3 = EMAS:Lerp(PUTIH, math.clamp(1 - (kini - g.sejak) / 0.6, 0, 1))
+	-- berdenyut selama cukup untuk jurus besar
+	local cukup = if g.nilai >= 60 then 0.25 + 0.25 * math.sin(kini * 5) else 0
+	g.isi.BackgroundColor3 = EMAS:Lerp(PUTIH, math.max(cukup, math.clamp(1 - (kini - g.sejak) / 0.6, 0, 1)))
 	-- uapnya menebal dan menipis perlahan
 	local tebal = if saya and not saya.jatuh and (saya.status.Kabur or 0) > kini then 0.72 + 0.06 * math.sin(kini * 2.3) else 0
 	self.kabut += (tebal - self.kabut) * 0.08

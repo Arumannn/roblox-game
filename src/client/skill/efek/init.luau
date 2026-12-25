@@ -113,6 +113,17 @@ function Efek.lahir(self: any, k: any, kini: number): any?
 	return e
 end
 
+-- Apakah pemain ini sedang mengemudikan sesuatu, jadi bidikannya harus terus dikirim
+function Efek.dikemudikan(self: any, saya: number): boolean
+	for _, e in self.urut do
+		local a = e.angka
+		if e.pemilik == saya and not e.tutup and (a.kemudi or a.hujan or a.tunggang or a.taliAngin or a.gempa) then
+			return true
+		end
+	end
+	return false
+end
+
 -- Tarikan tornado lawan pada badan di titik p
 function Efek.tarikan(self: any, p: Vector3, saya: number, kini: number): Vector3?
 	for _, e in self.urut do
@@ -274,6 +285,13 @@ function Efek.cermin(self: any, k: any, kini: number)
 		self.kit:getar(0.4, k.a)
 		self.kit:jeda(0.09, k.a)
 		return
+	elseif k.w == "bara" then
+		-- keluar dari Kubah Bara: pelurunya dijilat api
+		self.kit:partikel("kilat", k.a, 1, V(0, 1, 0), 1)
+		self.kit:partikel("bara", k.a, 14, V(0, 1, 0), 1.1)
+		self.sisa:tambah("cincin", kini, { p = k.a, r = 4.5, arah = V(0, 0, 1), rupa = "api_pusar" })
+		self.kit:bunyi("api", k.a, 0.6)
+		return
 	elseif k.w == "serap" then
 		self.kit:partikel("kilat_petir", k.a, 1, V(0, 1, 0), 0.8)
 		self.kit:partikel("kerikil", k.a, 8, V(0, 1, 0), 0.8)
@@ -420,6 +438,7 @@ function Efek.tinggal(self: any, k: any)
 	local e = self.jurus[k.id]
 	if e then
 		e.isi = k.n
+		e.sisaDi = if k.a then { a = k.a, t = self.kit.kini, n = k.n } else nil -- tempat benda yang baru terpakai
 	end
 end
 

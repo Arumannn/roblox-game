@@ -1,5 +1,5 @@
 --!strict
--- Dibuat oleh scripts/buat-resep-skill.py dari rancangan sihir. ARENA: berdiri+pemicu. DUA dan TIGA: elemen menurut abjad.
+-- Dibuat oleh scripts/buat-resep-skill.py dari rancangan sihir. ARENA: berdiri+pemicu. DUA, TIGA, dan BESAR (empat dan lima): elemen menurut abjad.
 local Resep = {}
 
 Resep.ARENA = {
@@ -49,6 +49,14 @@ Resep.TIGA = {
 	["angin+es+petir"] = { nama = "Hujan Jarum", status = { "Tersetrum", "Lambat" } },
 	["angin+petir+tanah"] = { nama = "Badai Besi", status = { "Perisai" } },
 	["es+petir+tanah"] = { nama = "Tugu Kutub", status = { "Tertarik", "Terpental" } },
+} :: { [string]: { nama: string, status: { string } } }
+Resep.BESAR = {
+	["angin+api+es+tanah"] = { nama = "Bulan Pecah", status = { "Terbakar", "Beku" } },
+	["angin+api+petir+tanah"] = { nama = "Hujan Meteor", status = { "Terpental", "Terbakar" } },
+	["angin+api+es+petir"] = { nama = "Tombak Langit", status = { "Terbakar", "Tersetrum" } },
+	["angin+es+petir+tanah"] = { nama = "Seribu Pedang", status = { "Retak", "Lambat" } },
+	["api+es+petir+tanah"] = { nama = "Raksasa Penjaga", status = { "Perisai", "Terangkat" } },
+	["angin+api+es+petir+tanah"] = { nama = "Hujan Bintang", status = { "Terpental", "Terbakar", "Beku" } },
 } :: { [string]: { nama: string, status: { string } } }
 Resep.CARA_TIGA = { serang = "Tajam", tahan = "Terjaga", area = "Luas", gerak = "Lincah", bantu = "Berbagi" } :: { [string]: string }
 

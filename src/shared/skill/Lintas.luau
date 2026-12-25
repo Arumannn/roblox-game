@@ -34,7 +34,7 @@ local TANAH = { slash = true, tornado = true, tembok = true, gelombang = true, a
 -- Kedua: apakah jurusnya sudah sampai di batas arena.
 function Lintas.letak(bentuk: string, angka: any, asal: Vector3, arah: Vector3, umur: number, medan: any): (Vector3, boolean)
 	local laju = angka.laju
-	if laju == 0 or bentuk == "terjang" or bentuk == "badan" or bentuk == "jalur" then
+	if laju == 0 or angka.keliling or bentuk == "terjang" or bentuk == "badan" or bentuk == "jalur" then
 		return asal, false
 	end
 	local jauh = laju * math.max(0, umur)
@@ -88,6 +88,26 @@ function Lintas.gelang(g: any, umur: number): number?
 	return if u < 0 or u > 1 then nil else g[2] + (g[3] - g[2]) * u
 end
 
+-- Letak pusaran kecil ke-i dari pusat jurusnya. gaya: "diam", "lingkar" (memutari pusat), "silang" (bolak-balik lewat pusat).
+-- Yang "buru" digerakkan server.
+function Lintas.pusar(q: any, umur: number, i: number): Vector3
+	local w = (i - 1) / q.banyak * 6.2832 + 0.5
+	local d = q.sebar
+	if q.gaya == "lingkar" then
+		w += umur * q.putar
+	elseif q.gaya == "silang" then
+		d *= math.cos(umur * q.putar + (i - 1) * 0.5)
+	end
+	return Vector3.new(math.cos(w) * d, 0, math.sin(w) * d)
+end
+
+-- Pedang ke-i di gelombang ke-n: tiap gelombang menutup celah gelombang sebelumnya
+function Lintas.pedang(q: any, n: number, i: number): Vector3
+	local w = (i - 1) * 2.399963 + n * 1.13
+	local d = q.sebar * math.sqrt((i - 0.45) / q.isi)
+	return Vector3.new(math.cos(w) * d, 0, math.sin(w) * d)
+end
+
 -- arah kanan mendatar dari arah hadap (jadi garis lebar slash dan tembok)
 function Lintas.kanan(arah: Vector3): Vector3
 	local x, z = arah.X, arah.Z
@@ -133,6 +153,9 @@ end
 
 -- jejak jurus di tanah sebagai ruas berjari-jari
 function Lintas.ruas(bentuk: string, angka: any, p: Vector3, arah: Vector3): Ruas
+	if angka.keliling then
+		return { p.X, p.Z, p.X, p.Z, if angka.jarak > 0 then angka.jarak * 0.7 else angka.r } -- ke segala arah
+	end
 	if bentuk == "kipas" then
 		-- mukanya sedang di p; benda berdiri terkena kalau ada di sekitar muka itu
 		return { p.X, p.Z, p.X, p.Z, angka.jarak * 0.24 }

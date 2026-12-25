@@ -26,7 +26,7 @@ local function arahPilihan(tombol: number, i: number): Vector2
 	return Vector2.new(math.cos(a), -math.sin(a))
 end
 local KUNCI = { [Enum.KeyCode.One] = 1, [Enum.KeyCode.Two] = 2, [Enum.KeyCode.Three] = 3, [Enum.KeyCode.Four] = 4, [Enum.KeyCode.Five] = 5 }
-local PILIH = { [Enum.KeyCode.Q] = 2, [Enum.KeyCode.E] = 3, [Enum.KeyCode.R] = 4, [Enum.KeyCode.F] = 5, [Enum.KeyCode.G] = 6 }
+local PILIH = { [Enum.KeyCode.Q] = 2, [Enum.KeyCode.E] = 3, [Enum.KeyCode.R] = 4, [Enum.KeyCode.F] = 5, [Enum.KeyCode.G] = 6, [Enum.KeyCode.T] = 7 } -- T = Bintang
 
 local Kendali = {}
 Kendali.__index = Kendali
@@ -99,7 +99,7 @@ function Kendali.baru(tekan: (string, string) -> (), waktu: () -> number): any
 		elseif PILIH[input.KeyCode] and self.pegang and self.pegang.kunci then
 			local g = self.pegang
 			self.pegang = nil
-			self.tekan(self.tombol[g.i].e, self.bekal[PILIH[input.KeyCode]])
+			self.tekan(self.tombol[g.i].e, self.bekal[PILIH[input.KeyCode]] or Data.BINTANG)
 		end
 	end)
 	return self

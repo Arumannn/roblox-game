@@ -162,7 +162,7 @@ pakaiGambar(true)
 lapor = function(teks: string)
 	kendali:beriPesan(teks)
 end
-local ALASAN = { ["tidak dibawa"] = "tidak memakai simbol itu sekarang", ["tidak bisa"] = "tidak bisa sekarang", ["belum mulai"] = "menunggu ronde mulai", ["isi ulang"] = "masih mengisi ulang", ["sudah dipakai"] = "sudah ada di racikan", ["penuh"] = "racikan sudah penuh", ["tidak ada resep"] = "belum bisa digabung" }
+local ALASAN = { ["tidak dibawa"] = "tidak memakai simbol itu sekarang", ["tidak bisa"] = "tidak bisa sekarang", ["belum mulai"] = "menunggu ronde mulai", ["isi ulang"] = "masih mengisi ulang", ["sudah dipakai"] = "sudah ada di racikan", ["penuh"] = "racikan sudah penuh", ["tidak ada resep"] = "belum bisa digabung", ["gema"] = "butuh lebih banyak Gema", ["sunyi"] = "dibungkam Segel Sunyi" }
 
 local function nama(id: number): string
 	local p = Players:GetPlayerByUserId(id)
@@ -256,6 +256,7 @@ local function gantiRuang(k: any)
 	table.clear(kendali.siap)
 	laju:henti()
 	papan:isiGema(0, -9)
+	kendali.gema = 0
 	lagaPapan:kosong()
 	pentas:ganti(medan, k.r)
 end
@@ -428,6 +429,7 @@ end
 function Aksi.gema(k, kini)
 	if k.s == SAYA.UserId then
 		papan:isiGema(k.n, kini)
+		kendali.gema = k.n
 	end
 end
 
@@ -466,7 +468,7 @@ function Aksi.putus(k, kini)
 		efek:putus(akar.Position, kini)
 	end
 	if k.s == SAYA.UserId then
-		lapor("Mantramu putus tersetrum")
+		lapor(if k.l then "Racikanmu putus kena serangan" else "Mantramu putus tersetrum")
 	end
 end
 -- isi ulang yang dipercepat Cakar Kilat
@@ -701,7 +703,7 @@ RunService:BindToRenderStep("SkillGambar", Enum.RenderPriority.Camera.Value + 2,
 	local _, akar, h = Tokoh.badan(SAYA.UserId)
 	local milik = tokoh.isi[SAYA.UserId]
 	local r = milik and milik.racik
-	if r and tuju and kini - bidikLalu > 0.1 then
+	if tuju and kini - bidikLalu > 0.1 and (r or efek:dikemudikan(SAYA.UserId)) then
 		bidikLalu = kini
 		Bidik:FireServer(tuju)
 	end
@@ -718,6 +720,7 @@ RunService:BindToRenderStep("SkillGambar", Enum.RenderPriority.Camera.Value + 2,
 		licin = saya ~= nil and Status.punya(saya, "Licin", kini),
 		gesit = saya ~= nil and Status.punya(saya, "Gesit", kini),
 		melesat = saya ~= nil and Status.punya(saya, "Melesat", kini),
+		tunggang = saya ~= nil and Status.punya(saya, "Menunggang", kini) and saya.jatuh == nil,
 		terikat = saya ~= nil and Status.punya(saya, "Terikat", kini),
 		jatuh = saya ~= nil and saya.jatuh ~= nil,
 		tarik = if saya and akar and Status.punya(saya, "Tertarik", kini) then efek:tarikan(akar.Position, SAYA.UserId, kini) else nil,

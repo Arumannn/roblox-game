@@ -45,7 +45,7 @@ function Periksa.bekal(nilai: any): ({ number }?, { string })
 	local daftar, peran, ada = {}, {}, {}
 	for i = 1, Data.BEKAL do
 		local n = bulat(nilai[i], #Data.PERAN)
-		if not n or ada[n] then
+		if not n or ada[n] or Data.PERAN[n] == Data.BINTANG then
 			return nil, {}
 		end
 		ada[n] = true

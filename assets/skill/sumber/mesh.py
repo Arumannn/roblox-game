@@ -762,11 +762,72 @@ def kesatria():
     return gabung(*m)
 
 
+def kepalanaga():
+    """Kepala naga menghadap -Z tanpa rahang bawah: moncong panjang, alis tebal, dua tanduk besar menyapu ke belakang, surai duri di pipi."""
+    m = [kulit([(0, .02, 1.05, .05, .05), (0, .02, .92, .46, .44), (0, .08, .50, .50, .47), (0, .14, .10, .47, .43), (0, .10, -.30, .38, .33), (0, .02, -.72, .27, .22), (0, -.01, -1.12, .25, .20), (0, .00, -1.42, .23, .19), (0, -.03, -1.60, .14, .12), (0, -.05, -1.66, .02, .02)], 16, 26, (2, 2.2), .35)]
+    for x in (-1, 1):
+        m += [keluar(_bilah((x * .30, .36, -.02), (x * .16, .30, -.62), .13)), telur((x * .13, .13, -1.46), (.09, .08, .12), 8, 6), telur((x * .33, -.02, .22), (.19, .22, .34), 10, 7)]
+        m.append(kulit([(x * .27, .36, .18, .02, .02), (x * .28, .40, .26, .15, .15), (x * .38, .72, .72, .13, .13), (x * .52, .92, 1.30, .09, .09), (x * .60, .88, 1.86, .055, .055), (x * .56, .70, 2.22, .005, .005)], 9, 16, (1, 3)))
+        for a, b, r in (((x * .40, .14, .42), (x * .98, .34, 1.12), .15), ((x * .42, -.06, .40), (x * 1.02, -.12, 1.02), .15), ((x * .36, -.22, .42), (x * .80, -.56, .92), .13), ((x * .20, .44, .52), (x * .30, .84, 1.12), .10)): m.append(gimbal(a, b, r, .42, (0, 1, 0), 6))
+        for k in range(6): m.append(gimbal((x * (.20 - .012 * k), -.10, -.62 - .16 * k), (x * (.205 - .012 * k), -.30 - .09 * (k in (2, 5)), -.64 - .16 * k), .042, 1, (0, 0, 1), 5))
+    for k in range(5): m.append(gimbal((0, .30 + .10 * min(k, 2), -.44 + .30 * k), (0, .46 + .16 * min(k, 3), -.12 + .34 * k), .09, .4, (1, 0, 0), 5))
+    return gabung(*m)
+
+
+def rahangnaga():
+    """Rahang bawah naga, engselnya di titik nol, menjulur ke -Z, dengan janggut duri."""
+    m = [kulit([(0, .02, .18, .04, .04), (0, .00, .08, .33, .15), (0, -.04, -.40, .27, .12), (0, -.05, -.90, .20, .10), (0, -.03, -1.28, .16, .08), (0, -.02, -1.44, .02, .02)], 12, 14, (2, 2))]
+    for x in (-1, 1):
+        for k in range(5): m.append(gimbal((x * (.21 - .016 * k), .04, -.52 - .17 * k), (x * (.21 - .016 * k), .20 + .07 * (k == 4), -.55 - .17 * k), .038, 1, (0, 0, 1), 5))
+        m.append(gimbal((x * .20, -.08, .02), (x * .42, -.44, .56), .12, .45, (0, 1, 0), 6))
+    for k in range(3): m.append(gimbal((0, -.12, -1.10 + .34 * k), (0, -.40 - .05 * k, -.80 + .36 * k), .09, .5, (1, 0, 0), 5))
+    return gabung(*m)
+
+
+def badannaga():
+    """Satu ruas badan naga sepanjang Z: sisiknya bertumpuk mengembang ke belakang, sirip di punggung, perut rata berlapis."""
+    def f(u, v):
+        w = u * TAU; r = .40 + .13 * halus(v, 0, .86) - .10 * halus(v, .86, 1); s = 1 + .055 * np.cos(w * 9) * halus(v, .2, .8); y = np.sin(w) * r * s; y *= .80 if y < 0 else 1
+        return V(np.cos(w) * r * s, y, -.56 + 1.12 * v)
+    m = [keluar(kisi(36, 9, f, True))]
+    m.append(gimbal((0, .40, -.22), (0, 1.02, .62), .22, .22, (1, 0, 0), 8, .06))
+    for x in (-1, 1): m.append(gimbal((x * .34, .26, -.10), (x * .66, .56, .54), .14, .35, (0, 1, 0), 6))
+    return gabung(*m)
+
+
+def kompas():
+    """Ukiran segel rebah di lantai: dua gelang tipis, empat bilah panjang dan empat pendek. Jari-jari 1."""
+    def cincin(r, l, h): return keluar(kisi(48, 6, lambda u, v: V(np.cos(u * TAU) * (r + l * np.cos(v * TAU)), h * np.sin(v * TAU) + h, np.sin(u * TAU) * (r + l * np.cos(v * TAU))), True))
+    m = [cincin(.955, .045, .03), cincin(.50, .028, .025)]
+    for k in range(8):
+        a = k * TAU / 8; L, l = (.90, .115) if k % 2 == 0 else (.46, .075); c, s = np.cos(a), np.sin(a); d, n = V(c, 0, s), V(-s, 0, c)
+        q = [d * .06, d * L * .34 + n * l, d * L, d * L * .34 - n * l]; atas = d * L * .34 + V(0, .10, 0)
+        for i in range(4): m.append(Mesh([q[i], q[(i + 1) % 4], atas], [(0, 1, 2)], None, True))
+    return gabung(*m)
+
+
+def bintang5():
+    """Bintang lima ujung yang gembung, rebah menghadap Y. Jari-jari 1."""
+    n, p, f = 10, [V(0, .34, 0), V(0, -.34, 0)], []
+    for ring, (k, h) in enumerate(((.5, .25), (.88, .10), (1, 0))):
+        for i in range(n):
+            a = i * TAU / n; r = (1 if i % 2 == 0 else .46) * k; p.append(V(np.sin(a) * r, h, np.cos(a) * r))
+    for ring, (k, h) in enumerate(((.5, -.25), (.88, -.10))):
+        for i in range(n):
+            a = i * TAU / n; r = (1 if i % 2 == 0 else .46) * k; p.append(V(np.sin(a) * r, h, np.cos(a) * r))
+    at = lambda ring, i: 2 + ring * n + i % n
+    for i in range(n):
+        f += [(0, at(0, i), at(0, i + 1)), (1, at(3, i + 1), at(3, i))]
+        for a, b in ((0, 1), (1, 2)): f += [(at(a, i), at(b, i), at(b, i + 1)), (at(a, i), at(b, i + 1), at(a, i + 1))]
+        for a, b in ((4, 3), (2, 4)): f += [(at(a, i), at(b, i), at(b, i + 1)), (at(a, i), at(b, i + 1), at(a, i + 1))]
+    return keluar(Mesh(p, f))
+
+
 DAFTAR = dict(lidah=lidah, bola=bola, tebas=tebas, corong=corong, rok=rok, piring=piring, alas=alas, kristal=kristal, gugus=gugus, tombak=tombak,
               serpih=serpih, retak=retak, permata=permata, tirai=tirai, tiang=tiang, taring=taring, sabit=sabit, ruas=ruas, ombak=ombak, roda=roda, heliks=heliks, boneka=boneka, kayubakar=kayubakar,
               petir=petir, selubung=selubung, menara=menara, batu=batu, lempeng=lempeng, pilar=pilar, kepalan=kepalan, kubah=kubah, panggung=panggung, lembar=lembar,
               bongkah=bongkah, gelang=gelang, kait=kait, palu=palu, pedang=pedang, bor=bor, tungku=tungku, patung=patung,
-              serigala=serigala, kakihewan=kakihewan, elang=elang, sayap=sayap, golem=golem, lengan=lengan, kesatria=kesatria)
+              serigala=serigala, kakihewan=kakihewan, elang=elang, sayap=sayap, golem=golem, lengan=lengan, kesatria=kesatria, kepalanaga=kepalanaga, rahangnaga=rahangnaga, badannaga=badannaga, kompas=kompas, bintang5=bintang5)
 BATAS = 4000  # segitiga per mesh
 
 

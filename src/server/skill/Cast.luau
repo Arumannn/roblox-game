@@ -11,7 +11,8 @@ Cast.__index = Cast
 
 -- skill yang akan berdiri di arena tidak bisa ditambah elemen lain, jadi tidak perlu menunggu
 local function berdiri(kunci: string): boolean
-	return Data.TINGGAL[Data.SKILL[kunci].bentuk] == true
+	local s = Data.SKILL[kunci]
+	return s.kelas == "J" or Data.TINGGAL[s.bentuk] == true
 end
 
 function Cast.mulai(kunci: string, elemen: string, kini: number): any
@@ -27,6 +28,11 @@ function Cast.tekan(self: any, elemen: string, peran: string, kini: number): (st
 	local kunci = Data.kunci(elemen, peran)
 	if not Data.SKILL[kunci] then
 		return nil, "tidak ada"
+	end
+	-- gema diisi Ruang; tanpa itu (di tes) semuanya dianggap terbayar
+	local gema = self.gema or A.GEMA.maks
+	if peran == Data.BINTANG and gema < A.GEMA.perlu.bintang then
+		return nil, "gema"
 	end
 	local r = self.racik
 	if r and r.elemen[#r.elemen] == elemen and not r.cepat and Data.INDUK[peran] and r.skill[#r.skill] == Data.kunci(elemen, Data.INDUK[peran]) then
@@ -67,6 +73,9 @@ function Cast.tekan(self: any, elemen: string, peran: string, kini: number): (st
 		r.lanjut = { kunci = kunci, elemen = elemen }
 		r.keluar = math.max(kini, math.min(r.keluar, r.mulai + A.CAST_MIN[#r.elemen]))
 		return "sambung"
+	end
+	if gema < (A.GEMA.perlu[#coba] or 0) then
+		return nil, "gema"
 	end
 	r.skill = coba
 	table.insert(r.elemen, elemen)

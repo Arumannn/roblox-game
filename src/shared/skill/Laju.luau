@@ -10,6 +10,7 @@ Laju.__index = Laju
 Laju.JALAN = 16
 local PASIR, LAMBAT, GESIT, MELESAT = 11 / 16, 0.6, 1.25, 2.4
 local LICIN = 1.5 -- makin kecil makin lama berhenti di atas es
+Laju.TUNGGANGAN = 11 -- setinggi pundak Raksasa Penjaga
 local LONTAR = { laju = 46, naik = 24, lama = 0.32 }
 
 function Laju.baru(): any
@@ -95,7 +96,7 @@ function Laju.hitungLuncur(luncur: Vector3, mau: Vector3, dt: number): Vector3
 	return luncur + (mau - luncur) * (1 - math.exp(-dt * LICIN))
 end
 
--- keadaan: { medan, beku (juga saat diam di dalam peti), berat, lambat, tertahan, licin, gesit, melesat, jatuh, tarik (Vector3 atau nil) }
+-- keadaan: { medan, beku (juga saat diam di dalam peti), berat, lambat, tertahan, licin, gesit, melesat, tunggang, jatuh, tarik (Vector3 atau nil) }
 function Laju.maju(self: any, akar: BasePart?, h: Humanoid?, kini: number, keadaan: any)
 	local dt = math.clamp(kini - self.lalu, 0, 0.1)
 	self.lalu = kini
@@ -166,7 +167,17 @@ function Laju.maju(self: any, akar: BasePart?, h: Humanoid?, kini: number, keada
 	if h.WalkSpeed ~= laju then
 		h.WalkSpeed = laju
 	end
-	local tahanLompat = mati or keadaan.berat == true or keadaan.tertahan == true
+	-- menunggang raksasa: badannya terangkat ke pundaknya lewat tinggi pinggul, jadi tetap mengikuti naik turunnya tanah
+	if keadaan.tunggang and not self.pinggul then
+		self.pinggul = h.HipHeight
+	elseif not keadaan.tunggang and self.pinggul then
+		h.HipHeight, self.pinggul, self.naikTunggang = self.pinggul, nil, 0
+	end
+	if self.pinggul then
+		self.naikTunggang = math.min(Laju.TUNGGANGAN, (self.naikTunggang or 0) + 16 * dt)
+		h.HipHeight = self.pinggul + self.naikTunggang
+	end
+	local tahanLompat = mati or keadaan.berat == true or keadaan.tertahan == true or keadaan.tunggang == true
 	if self.beku ~= tahanLompat then
 		self.beku = tahanLompat
 		h:SetStateEnabled(Enum.HumanoidStateType.Jumping, not tahanLompat)

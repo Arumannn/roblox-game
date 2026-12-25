@@ -50,6 +50,9 @@ function Bekal.baru(induk: Instance, simpan: ({ string }) -> ()): any
 	buat("UIGridLayout", { CellSize = UDim2.fromOffset(UKURAN.X, UKURAN.Y), CellPadding = UDim2.fromOffset(7, 7), SortOrder = Enum.SortOrder.LayoutOrder, HorizontalAlignment = Enum.HorizontalAlignment.Center }, wadah)
 	buat("UIPadding", { PaddingTop = UDim.new(0, 3), PaddingBottom = UDim.new(0, 8), PaddingLeft = UDim.new(0, 3), PaddingRight = UDim.new(0, 9) }, wadah)
 	for i, peran in Data.PERAN do
+		if peran == Data.BINTANG then
+			continue -- selalu ada, tidak perlu dipilih
+		end
 		local t = buat("TextButton", { Name = peran, LayoutOrder = i, BackgroundColor3 = KARTU, AutoButtonColor = false, Text = "" }, wadah)
 		bulatkan(t, 10)
 		local garis = buat("UIStroke", { Color = EMAS, Thickness = 3, Transparency = 1, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, t)
@@ -97,7 +100,7 @@ end
 function Bekal.segarkan(self: any)
 	local e = self.elemen
 	local n = #self.isi
-	self.judul.Text = self.pesan or (if n < Data.BEKAL then `Pilih {Data.BEKAL - n} simbol lagi` else "Enam simbol siap dibawa")
+	self.judul.Text = self.pesan or (if n < Data.BEKAL then `Pilih {Data.BEKAL - n} simbol lagi` else "Enam simbol siap dibawa. Bintang selalu ikut.")
 	self.pakai.BackgroundTransparency = if n == Data.BEKAL then 0 else 0.6
 	for nama, t in self.tab do
 		t.BackgroundColor3 = if nama == e then self.warna[nama]:Lerp(GELAP, 0.35) else KARTU

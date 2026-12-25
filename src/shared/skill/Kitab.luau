@@ -143,4 +143,56 @@ s("es:gerbang", "Penjaga Es", "B", "tugu", { jarak = 11, lama = 8.3, tunda = 0.3
 s("petir:gerbang", "Bola Penjaga", "B", "badan", { lama = 7, r = 3, sengat = { jari = 12, luka = 1.5, jeda = 0.8, kali = 6 }, nilai = 9, status = { { "Tersetrum", 0.3 } } })
 s("tanah:gerbang", "Golem", "B", "tugu", { jarak = 9, laju = 7, lama = 8.4, tunda = 0.4, r = 3, tinggi = 10, tahan = 110, golem = { jari = 110, dekat = 7.5, luka = 4, r = 8.5, jeda = 1.8 }, nilai = 8, status = { PENTAL } })
 
+-- ================== Bab 5 ==================
+-- Kompas: segel di tanah
+s("api:salib", "Segel Pembakar", "S", "lantai", { jarak = 45, lama = 8, tunda = 0.4, r = 10, tinggi = 4, detak = { 1.2, 1, 6 }, segelApi = 2, nilai = 6, status = { { "Terbakar", 1, 0 } } })
+s("angin:salib", "Segel Sunyi", "S", "lantai", { jarak = 75, lama = 3.4, tunda = 0.4, r = 12, tinggi = 8, sunyi = 0.3 })
+s("es:salib", "Segel Beku", "S", "lantai", { jarak = 60, lama = 8.4, tunda = 0.4, r = 7, tinggi = 3, jerat = { banyak = 1, sebar = 0, jari = 7, luka = 3, tunda = 0.1 }, nilai = 3, status = { { "Beku", 1.3 } } })
+s("petir:salib", "Segel Petir", "S", "lantai", { jarak = 60, lama = 6.4, tunda = 0.4, r = 12, tinggi = 6, segelPetir = { jari = 16, luka = 3, jeda = 1.4, kali = 2 }, nilai = 6, status = { { "Tersetrum", 0.4 } } })
+s("tanah:salib", "Segel Bumi", "S", "lantai", { jarak = 20, lama = 6.4, tunda = 0.3, r = 10, tinggi = 7, teguh = 0.7 })
+-- Jendela: kubah untuk satu tim
+s("api:segienam", "Kubah Bara", "B", "kubah", { jarak = 0, lama = 5.4, tunda = 0.3, r = 10, tinggi = 10, kubahBara = 1.5, pagar = { luka = 2, jeda = 1.2 }, status = { BAKAR } })
+s("angin:segienam", "Kubah Angin", "B", "kubah", { jarak = 0, lama = 4.4, tunda = 0.2, r = 10, tinggi = 10, lemparBalik = 0.6, belok = true })
+s("es:segienam", "Kubah Kristal", "B", "kubah", { jarak = 0, lama = 5.4, tunda = 0.3, r = 10, tinggi = 10, tahan = 90 })
+s("petir:segienam", "Sangkar Petir", "B", "kubah", { jarak = 0, lama = 5.4, tunda = 0.3, r = 10, tinggi = 10, kebalPutus = true, pagar = { luka = 2, jeda = 1.2 }, status = { SETRUM } })
+s("tanah:segienam", "Kubah Batu", "B", "kubah", { jarak = 0, lama = 5.4, tunda = 0.3, r = 8.5, tinggi = 9, tahan = 200, rapat = true, padat = (function()
+	local isi = {}
+	for i = 0, 7 do
+		local w = i * math.pi / 4
+		isi[i + 1] = { 7.4, 8, 2, math.cos(w) * 8.2, math.sin(w) * 8.2, math.deg(w) }
+	end
+	return isi
+end)() })
+-- Pusar belah: tiga pusaran kecil. pusar = { banyak, sebar, r, tiap, luka, kali, gaya, putar }
+s("api:pusar3", "Tiga Pusar Api", "B", "lantai", { jarak = 70, lama = 4.4, tunda = 0.3, r = 15, tinggi = 9, pusar = { banyak = 3, sebar = 7, r = 4, tiap = 0.5, luka = 1.7, kali = 5, gaya = "buru", laju = 17 }, nilai = 11, status = { BAKAR } })
+s("angin:pusar3", "Tiga Tornado", "B", "tornado", { jarak = 70, lama = 4.4, tunda = 0.2, r = 16, tinggi = 18, pusar = { banyak = 3, sebar = 13, r = 5, tiap = 0.5, luka = 1.9, kali = 6, gaya = "silang", putar = 2.1 }, nilai = 11, status = { { "Tertarik", 0.5 } } })
+s("es:pusar3", "Tiga Pusar Salju", "B", "lantai", { jarak = 70, lama = 4.4, tunda = 0.3, r = 17, tinggi = 9, pusar = { banyak = 3, sebar = 10.5, r = 7, tiap = 0.5, luka = 1.35, kali = 6, gaya = "diam" }, nilai = 8, status = { { "Kabur", 1.2 }, { "Lambat", 1 } } })
+s("petir:pusar3", "Tiga Pusar Plasma", "B", "lantai", { jarak = 70, lama = 4.4, tunda = 0.3, r = 13, tinggi = 9, pusar = { banyak = 3, sebar = 10, r = 2.6, tiap = 0.6, luka = 2.2, kali = 5, gaya = "lingkar", putar = 1.5, busur = 1.6 }, nilai = 11, status = { { "Tersetrum", 0.4 } } })
+s("tanah:pusar3", "Tiga Pusar Pasir", "B", "lantai", { jarak = 70, lama = 4.4, tunda = 0.3, r = 16, tinggi = 9, pusar = { banyak = 3, sebar = 9, r = 6.5, tiap = 0.5, luka = 1.5, kali = 6, gaya = "lingkar", putar = 0.55, seret = 9 }, nilai = 9, status = { { "Kabur", 1.2 } } })
+-- Cincin segitiga: delapan benda mengitari badan. cincin = { isi, jaga }: tiap benda menghabiskan satu peluru
+s("api:cincin", "Mahkota Bara", "S", "badan", { lama = 7, r = 3, lontar = { 8, 0.7, 0.35, 70, "mahkota" }, nilai = 10 })
+s("angin:cincin", "Sayap Bilah", "S", "badan", { lama = 7, r = 3, cincin = { isi = 8, jaga = 6.5, balas = "bulu" }, nilai = 8 })
+s("es:cincin", "Kristal Mengitar", "S", "badan", { lama = 6, r = 3, kristal = { 8, "kristalputar", 0.075 }, nilai = 10 })
+s("petir:cincin", "Cincin Guntur", "S", "badan", { lama = 6, r = 3, cincin = { isi = 8, jaga = 11 }, sengat = { jari = 7, luka = 1.4, jeda = 0.9, kali = 3 }, nilai = 4, status = { { "Tersetrum", 0.3 } } })
+s("tanah:cincin", "Sabuk Batu", "S", "badan", { lama = 7, r = 3, cincin = { isi = 8, jaga = 6 }, gilas = { jari = 6.5, luka = 2, jeda = 0.8, kali = 4 }, nilai = 8, status = { PENTAL } })
+-- Enam sinar: ke segala arah. sinar = { banyak, lebar, luka, dari }
+s("api:sinar8", "Ledakan Fajar", "B", "kipas", { jarak = 20, laju = 72, lama = 0.7, sudut = 180, tinggi = 12, luka = 9, dorongan = 1.3, keliling = true, nilai = 12, status = { BAKAR, PENTAL } })
+s("angin:sinar8", "Letupan Angin", "S", "kipas", { jarak = 22, laju = 95, lama = 0.6, sudut = 180, tinggi = 12, luka = 4, dorongan = 2.2, keliling = true, status = { PENTAL } })
+s("es:sinar8", "Bunga Es", "B", "kipas", { jarak = 36, laju = 50, lama = 1.5, sudut = 180, tinggi = 6, keliling = true, sinar = { banyak = 8, lebar = 2.6, luka = 11, dari = 2 }, nilai = 11, status = { { "Lambat", 2 } } })
+s("petir:sinar8", "Bintang Listrik", "B", "rantai", { jarak = 44, lama = 0.7, r = 1.7, luka = 12, cabang = { 8, 45, 22.5 }, keliling = true, status = { SETRUM } })
+s("tanah:sinar8", "Duri Bumi", "B", "tugu", { jarak = 0, laju = 60, lama = 3.6, tunda = 0.1, r = 16, tinggi = 8, tahan = 70, keliling = true, sinar = { banyak = 8, lebar = 2.4, luka = 11, dari = 4 }, nilai = 11, status = { { "Terangkat", 0.8, 46 } }, padat = (function()
+	local isi = {}
+	for i = 0, 7 do
+		local w = i * math.pi / 4
+		isi[i + 1] = { 2.4, 6, 10, -math.cos(w) * 10, math.sin(w) * 10, -math.deg(w) }
+	end
+	return isi
+end)() })
+-- Bintang: jurus sebesar arena. utuh = tidak bergabung dengan apa pun; kemudi = arahnya mengikuti bidikan pemiliknya
+s("api:bintang", "Naga Api", "J", "penjaga", { jarak = 9, laju = 40, lama = 4.8, r = 5, tinggi = 14, utuh = true, kemudi = 2.7, naga = { luka = 11, jeda = 1.2, kali = 2, tebal = 5 }, nilai = 25, status = { BAKAR, PENTAL } })
+s("angin:bintang", "Topan Raksasa", "J", "tornado", { jarak = 60, laju = 13, lama = 5.6, r = 19, tinggi = 75, utuh = true, kemudi = 0, detak = { 0.8, 2.4, 6 }, akhir = 8, ledak = 23, dorongan = 1.7, nilai = 22, status = { { "Tertarik", 0.6 } }, statusAkhir = { PENTAL } })
+s("es:bintang", "Zaman Es", "J", "lantai", { jarak = 0, lama = 8.4, tunda = 0.3, r = 170, tinggi = 8, utuh = true, gelang = { { 0.3, 3, 165, 2.4, 12, 3 } }, detak = { 1.6, 1.6, 5 }, zaman = { tiap = 0.5, laju = 68 }, nilai = 20, status = { { "Lambat", 0.8 } } })
+s("petir:bintang", "Murka Langit", "J", "badan", { lama = 6.6, r = 3, utuh = true, hujan = { banyak = 14, mulai = 1, jeda = 0.36, tunda = 0.75, r = 5.5, luka = 6, maks = 4, pola = "buru", sebar = 24 }, nilai = 24, status = { SETRUM } })
+s("tanah:bintang", "Gempa", "J", "lantai", { jarak = 0, lama = 3.4, tunda = 0.8, r = 5.5, tinggi = 6, persegi = { 150, 5.5 }, utuh = true, luka = 12, gempa = { banyak = 6, mulai = 1.3, jeda = 0.2, r = 6, luka = 10, anak = "tembokgempa" }, nilai = 22, status = { { "Terangkat", 0.9, 52 }, { "Lambat", 1.5 } } })
+
 return Kitab

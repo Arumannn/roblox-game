@@ -68,6 +68,7 @@ for i, x in Simbol do
 	end
 end
 Data.BEKAL = 6 -- simbol yang dibawa ke pertandingan
+Data.BINTANG = "bintang" -- mantra terbesar: selalu ada di luar enam simbol yang dibawa, dibayar dengan Gema
 Data.PEMICU_KHUSUS = { ["angin:area"] = "pusaran" }
 
 Data.BERGERAK = { penjaga = true, slash = true, bola = true, tornado = true, terjang = true, gelombang = true, kipas = true, rantai = true }
@@ -178,6 +179,9 @@ Data.STATUS = {
 	Pulih = "Pulih",
 	Tertahan = "Tertahan",
 	Melesat = "Melesat",
+	Sunyi = "Sunyi", -- tidak bisa menumpuk atau meracik
+	Teguh = "Teguh", -- tidak bisa didorong, luka berkurang
+	Menunggang = "Menunggang", -- duduk di pundak Raksasa Penjaga
 	Kukuh = "Kukuh", -- berat karena zirahnya sendiri: tidak bisa lompat
 }
 
@@ -186,14 +190,15 @@ Data.PETARUNG = { DARAH = 100, R = 1.6, TINGGI = 5.2 } -- badan pemain dan bot
 Data.ATURAN = {
 	JENDELA = 1.2, -- waktu menambah elemen
 	GAMBAR = 1.7, -- waktu menggambar elemen berikutnya, dihitung sejak elemennya dipilih
-	CAST_MIN = { 0.4, 0.9, 1.8 },
+	CAST_MIN = { 0.4, 0.9, 1.8, 2.9, 3.9 },
 	SEGERA = 0.7, -- skill yang akan berdiri tidak menunggu elemen lain
 	KELAS = { R = 4, S = 6, B = 9, J = 15 }, -- isi ulang satu skill
-	ISI_ULANG = { [2] = 6, [3] = 8 }, -- isi ulang racikan
-	MAKS_ELEMEN = 3, -- empat dan lima elemen menyusul
+	ISI_ULANG = { [2] = 6, [3] = 8, [4] = 11, [5] = 15 }, -- isi ulang racikan
+	MAKS_ELEMEN = 5,
+	BATAL_LUKA = { [3] = 20, [4] = 15, [5] = 10 }, -- luka sebanyak ini selama meracik memutus racikannya
 	MAKS_BERDIRI = 3, -- benda berdiri per pemain
 	SEGEL = 0.7, -- detik benda lawan belum bisa dipakai combo
-	GEMA = { arena = 15, racik = { [2] = 10, [3] = 20 }, maks = 100 }, -- tenaga untuk mantra Bintang dan racikan besar
+	GEMA = { arena = 15, racik = { [2] = 10, [3] = 20 }, maks = 100, perlu = { bintang = 60, [4] = 60, [5] = 100 }, latihan = 12 }, -- tenaga untuk mantra Bintang dan racikan besar
 	LUKA_ARENA = 18,
 	LUKA_RACIK = 19,
 	MAKS_KONTROL = 1.5,
