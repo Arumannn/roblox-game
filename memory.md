@@ -11,7 +11,7 @@ Ingatan proyek: apa yang sudah berubah, kenapa, dan apa langkah berikutnya. Penj
 1. **Tes arena boneka latihan, mantra gambar, 18 skill, dan duel bot di HP Arman.** Kodenya sudah ada, belum pernah jalan di Roblox. Yang harus dilihat: gambar dan nyala skill muncul, tepi api dan kabut di tanah, tombol enak ditekan, pose tokoh, suara, dan FPS saat combo besar.
 2. **Unggah dan lihat tiga arena di HP.** Yang harus dilihat: gambar arena muncul, FPS di tiap arena, rasa licin dan pasir, dan kilau batas.
 3. **Pemain lawan pemain.** Duel bot 1 lawan 1 dan 2 lawan 2 sudah jalan di simulasi; tinggal mencari lawan dan mengisi tempat bot dengan pemain.
-4. **Kelompok berikutnya dari rancangan sihir lukis:** listrik dan tanah, mantra Bintang yang dibayar Gema, racikan 4 dan 5 elemen, lalu simbol sisanya. Bekal 6 simbol + Bintang dan pembukaan skill bertahap belum ada kodenya.
+4. **Kelompok 3 sampai 6 dari rancangan sihir lukis:** lihat tabel kelompok di bawah. Bekal 6 simbol + Bintang dan pembukaan skill bertahap belum ada kodenya.
 
 Di bawah ini ditunda sampai game bertarungnya jadi:
 
@@ -29,6 +29,26 @@ Di bawah ini ditunda sampai game bertarungnya jadi:
 - Isi bertanda **[USULAN]** di README, terutama sarang monster, penjaga biome, dan waktu yang berjalan.
 - Nama game.
 - Dua contoh video yang pernah ditawarkan dan belum dijawab: terbang dan black hole, serta tiga combo buatan Arman.
+
+## Kelompok pembuatan skill (25 Desember 2026)
+
+Arman: "Lanjutkan ke semua skillnya" (11.03) dan "Bereskan skill dan semua kombinasinya ya" (11.13). Enam kelompok, berurutan, tiap kelompok satu laporan dan satu klip. Hitungan yang jadi selalu di [SKILL.md](SKILL.md).
+
+| Kelompok | Isi | Keadaan |
+|---|---|---|
+| 1 | 6 simbol di api, angin, es | Di `main` sejak 25 Des 11.09, menunggu Arman menekan Run |
+| 2 | 6 simbol di listrik dan tanah, semua combo arena, semua racikan dua elemen, Meteor | Jadi di simulasi, belum dikirim |
+| 3 | Bab 2: 30 skill, 6 simbol bertumpuk, racikan bantu, racikan tiga elemen sisanya | Dikerjakan |
+| 4, 5, 6 | Bab 3, Bab 4, Bab 5 dengan mantra Bintang dan racikan 4 dan 5 elemen | Menunggu giliran |
+
+Kelompok 2:
+
+- Berubah: 12 skill listrik dan tanah, 14 pasangan combo arena baru, 28 racikan dua elemen baru, Meteor. Tiap jurus punya gambar sendiri di `efek/KhasListrik` dan `efek/KhasTanah`.
+- Berubah: Slash Serpihan dikuatkan jadi ombak kristal, karena sebelumnya kelihatan lemah.
+- Berubah: sifat jurus (meloncat, menarik, mengurung, menelan peluru, dan lainnya) dinyalakan satu angka di `Data` atau `Racik`, kodenya di `server/skill/Sifat`. Skill baru tinggal memakainya.
+- Berubah: bot menilai skill dari angkanya, jadi skill baru langsung dipakainya.
+- Berubah: SKILL.md dibuat dari kode, menggantikan tabel panjang di README.
+- Tes: simulasi saja, belum pernah jalan di Roblox.
 
 ## Arena fighting (25 Desember 2026)
 
@@ -59,7 +79,8 @@ Di bawah ini ditunda sampai game bertarungnya jadi:
 | Duel lawan bot, 1 lawan 1 dan 2 lawan 2 | Kode dan video simulasi jadi | Belum |
 | Skill di arena hutan, es, gurun | Kode, model, dan gambar simulasi jadi | Belum |
 | Mantra digambar dengan jari | Kode dan video simulasi jadi | Belum |
-| Skill listrik dan tanah, mantra Bintang, simbol lain | Rancangan dan data jadi | Belum |
+| Skill listrik dan tanah | Kode, aset, dan video simulasi jadi, belum di `main` | Belum |
+| 24 simbol lain, mantra Bintang, racikan 4 dan 5 elemen | Dikerjakan per kelompok | Belum |
 | Dunia tanpa ujung, monster, PvP, alat, simpan data | Belum dimulai | Belum |
 
 ### Hasil tes terakhir

@@ -25,11 +25,12 @@ Tanda yang dipakai di bawah:
 | Makhluk bentuk halus | | Es ada klipnya; hutan, langit, gurun baru modelnya | Laut belum dibuat |
 | 353 model dasar dan 41 model isi khas | | Ya, gambar dan sebagian video | |
 | Siang dan malam | | Ya, di video hutan dan makhluk | |
-| 18 skill api, angin, es, dengan 20 combo arena, 12 racikan dua elemen, 4 racikan tiga elemen, dan 7 boneka latihan | Belum pernah dijalankan | Ya, 93 tes dan video | |
+| 18 skill api, angin, es dengan combonya, dan 7 boneka latihan | Belum pernah dijalankan | Ya, tes dan video | |
+| 12 skill listrik dan tanah dengan semua combonya. Lengkapnya di [SKILL.md](SKILL.md) | Belum dikirim | Ya, tes dan video | |
 | Duel lawan bot, 1 lawan 1 dan 2 lawan 2 (tempat kosong diisi bot): ronde, skor, main lagi | Belum pernah dijalankan | Ya, 32 tes dan video | |
 | Arena hutan, es, dan gurun yang luas, dengan batas, danau licin, dan pasir | Belum pernah dijalankan | Ya, 73 tes, gambar, dan video | |
 | Mantra digambar dengan jari (6 simbol dan Bintang) | Belum pernah dijalankan | Ya, 26 tes dan video. Jempolnya buatan komputer | |
-| Skill listrik dan tanah, 24 simbol lain, mantra Bintang, racikan 4 dan 5 elemen | | | Ya, belum ada kode |
+| 24 simbol lain (120 skill), mantra Bintang, racikan 4 dan 5 elemen | | | Sedang dibuat per kelompok |
 | Dunia tanpa ujung, monster, PvP, alat, simpan data | | | Ya, belum dimulai |
 
 "Simulasi" artinya digambar atau dihitung di komputer dengan three.js atau Lune, **bukan** di Roblox. Warna, cahaya, dan kelancarannya bisa berbeda.
@@ -94,7 +95,7 @@ Ada empat sifat yang dipakai bergantian: pemalu, penasaran, cuek bergerombol, da
 
 ## Elemen dan combo: inti game
 
-**Rancangan yang dipakai sekarang** adalah sihir lukis: lima elemen dulu (api, angin, es, listrik, tanah), 30 simbol, 150 skill dasar, 64 combo arena, dan 130 racikan. Arman menyetujuinya 25 Desember 05.27. Yang sudah jadi kode baru kelompok pertama: api, angin, dan es. Rancangan tujuh elemen di bawah adalah versi sebelumnya; alam dan air menunggu.
+**Rancangan yang dipakai sekarang** adalah sihir lukis: lima elemen dulu (api, angin, es, listrik, tanah), 30 simbol, 150 skill dasar, 64 combo arena, dan 130 racikan. Arman menyetujuinya 25 Desember 05.27. Yang sudah jadi kode ada di [SKILL.md](SKILL.md), dengan hitungannya. Rancangan tujuh elemen di bawah adalah versi sebelumnya; alam dan air menunggu.
 
 ### Elemen
 
@@ -157,16 +158,9 @@ Ada dua cara mengeluarkan skill. Tombol **Mantra** di dalam **Menu** menukarnya,
 
 **1. Mantra digambar (bawaan, versi coba).** Pilih elemen, lalu gambar bentuknya di lingkaran kanan. Jempol kiri tetap menggerakkan tokoh.
 
-| Simbol | Peran | Api | Angin | Es |
-|---|---|---|---|---|
-| Garis | Serang | Bola Api | Slash Angin | Tombak Es |
-| Segitiga | Tahan | Tembok Api | Pelindung Angin | Dinding Es |
-| Lingkaran | Area | Hujan Api | Tornado | Duri Es |
-| Zigzag | Gerak | Lompatan Api | Terbang | Seluncur Es |
-| Puncak (^) | Muncul | Pilar Api | Angin Naik | Taring Es |
-| Lembah (V) | Tebas | Cambuk Bara | Tebas Ganda | Sabit Beku |
+Skill tiap simbol di tiap elemen, semua combo, dan hitungan yang sudah jadi ada di **[SKILL.md](SKILL.md)**. Daftarnya dibuat langsung dari kode.
 
-Yang khas dari enam skill baru:
+Yang khas:
 
 - **Pilar Api:** meletus setelah 0,6 detik, melempar, lalu berdiri dan menutup pandangan.
 - **Cambuk Bara:** ujungnya dua kali lebih sakit daripada pangkalnya.
@@ -174,6 +168,8 @@ Yang khas dari enam skill baru:
 - **Tebas Ganda:** pergi, lalu kembali dan melukai lagi.
 - **Taring Es:** merambat di lantai ke arah musuh; lompat untuk menghindar.
 - **Sabit Beku:** kena tiga kali dalam 8 detik, musuh membeku.
+- **Listrik:** hampir seketika, meloncat ke lawan lain, dan memutus mantra yang sedang disusun. Menara Petir mengulang jurus listrik yang jatuh di dekatnya. Badan yang basah lebih sakit terkena listrik.
+- **Tanah:** berat dan mengubah medan. Tembok Tanah dan Panggung Batu bisa dipijak, Pilar Naik mengangkatmu, Tinju Batu merobohkan tembok lawan sekali pukul.
 
 - Bentuk simbol dibaca dari data rancangan (`Simbol.luau`), contohnya tampil sebagai garis tipis persis seperti digambar.
 - Arah goresan, ukuran, dan titik mulai menggambar bebas. Hanya Puncak dan Lembah yang harus tegak, karena bedanya cuma terbalik. Satu bentuk digambar dengan satu goresan.
@@ -181,14 +177,14 @@ Yang khas dari enam skill baru:
 - Gambar yang tidak jelas tidak mengeluarkan apa pun dan tidak kena isi ulang. Alasannya ditulis, dan bentuk terdekatnya muncul samar.
 - Lupa bentuknya: ketuk gambar kecil di atas lingkaran untuk memunculkan contohnya.
 - Bintang sudah dikenali tapi disimpan untuk mantra besar.
-- Di komputer: 1, 2, 3 memilih elemen, lalu gambar dengan tetikus.
+- Di komputer: 1 sampai 5 memilih elemen, lalu gambar dengan tetikus.
 
 **2. Tombol tahan-geser.**
 
 | Mau apa | Di HP | Di komputer |
 |---|---|---|
-| Menyerang | Ketuk Api, Angin, atau Es | 1, 2, atau 3 |
-| Skill tahan, area, gerak | Tahan tombolnya, geser ke pilihan, lepas | Tahan angkanya, lalu Q, E, atau R |
+| Menyerang | Ketuk elemennya | 1 sampai 5 |
+| Lima skill lainnya | Tahan tombolnya, geser ke pilihan, lepas | Tahan angkanya, lalu Q, E, R, F, atau G |
 | Combo di tangan | Ketuk elemen lain sebelum 1,2 detik habis | Sama |
 | Keluar lebih cepat | Ketuk lagi elemen terakhir | Sama |
 | Combo di arena | Pasang tembok atau tornado, lalu kenai dengan elemen lain. Punya teman juga bisa | Sama |
@@ -197,26 +193,11 @@ Yang khas dari enam skill baru:
 
 - **Di tangan (racikan):** skill yang akan berdiri hanya boleh jadi simbol terakhir. **Simbol terakhir menentukan wujudnya:**
 
-| Elemen | Garis, Lembah | Segitiga | Lingkaran, Puncak | Zigzag |
-|---|---|---|---|---|
-| Api + Angin | Roda Api | Gapura Kobar | Hujan Percik | Sayap Bara |
-| Api + Es | Retak Suhu | Cermin Suhu | Dua Musim | Langkah Kontras |
-| Angin + Es | Kipas Salju | Tirai Salju | Pusar Salju | Luncur Angin |
-
-  Tiga elemen jadi Tornado Aurora, dengan sifat Tajam, Terjaga, Luas, atau Lincah menurut simbol terakhirnya.
+  Garis menembakkannya, Segitiga membuatnya berdiri, Lingkaran menjatuhkannya di satu area, Zigzag menaruhnya di badanmu. Api lalu Tanah, misalnya, jadi Bom Lava, Tungku Lava, Kolam Lava, atau Selancar Lava. Tiga elemen punya satu jurus besar sendiri, dan simbol terakhir memberi sifat: Tajam, Terjaga, Luas, atau Lincah.
 
 - **Di arena:** tembok, lantai, tornado, dan pilar harus berdiri dulu, lalu dikenai skill elemen lain, punya sendiri, teman, atau lawan. Kalau keduanya digambar beruntun, yang pertama berdiri dulu lalu yang kedua menyusul.
 
-| Yang berdiri | Dikenai | Jadi |
-|---|---|---|
-| Tembok Api | Slash Angin | Slash Api |
-| Tembok Api | Duri Es | Kabut Panas, lawan di dalamnya kabur pandangannya |
-| Tornado | Bola Api | Tornado Api |
-| Tornado | Tombak Es | Tornado Beku |
-| Dinding Es | Bola Api | Air Bah, ombak besar yang membuat basah |
-| Dinding Es | Slash Angin | Slash Serpihan |
-
-  Itu enam induknya. Simbol pemicunya mengubah wujudnya: tebasan, ledakan, terjangan, atau pusaran, seluruhnya 20 jurus.
+  Contohnya Tembok Api ditebas Slash Angin jadi Slash Api, Dinding Es ditembak api jadi Air Bah, Tornado kena petir jadi Badai Petir. Simbol pemicunya mengubah wujudnya: tebasan, ledakan, terjangan, atau pusaran. Seluruhnya 64 jurus, daftarnya di [SKILL.md](SKILL.md).
 
 Aturan lain dari rancangan **[PUTUSAN]** (disetujui Arman 25 Desember, 05.27):
 
@@ -235,50 +216,12 @@ Arah bidikan mengikuti kamera dan membantu ke boneka terdekat. Server yang memut
 - **Api:** gumpalan api bergerak 16 gambar, inti kuning putih dan pinggir merah, bara, asap, tanah gosong yang masih membara, dan cahaya oranye di sekitarnya.
 - **Angin:** kulit berlapis yang berputar dengan laju berbeda, goresan cepat, debu, dan daun yang ikut tersedot.
 - **Es:** kristal dengan pecahan di dalamnya, embun beku yang menjalar di tanah, kabut, dan keping saat pecah.
+- **Listrik:** batang kilat patah-patah yang bentuknya berganti 20 kali per detik, selubung kuning, dan bekas sambaran di tanah.
+- **Tanah:** bongkah, lempeng, dan pilar batu bertekstur, debu, kerikil, dan retakan yang menyala sebentar. Bersama api jadi lava.
 - **Tahapnya sama untuk semua:** lingkaran sihir dan tenaga terkumpul, kilat saat lepas, hantaman (jeda sekejap, getar, gelombang, tanda di tanah), lalu memudar. Combo lebih besar dan punya cincin tenaga yang naik.
 - Tombol **Getar** di Menu mematikan getar kamera dan jeda hantaman sekaligus.
 
-Beban paling banyak dalam satu bingkai, dihitung dari kode (`lune run skill-hitung tabel` di folder `tests`). Arenanya sendiri 55 sampai 125 ribu segitiga.
-
-| Skill | Potongan | Segitiga | Partikel hidup | Partikel per detik | Lampu |
-|---|---|---|---|---|---|
-| Bola Api | 10 | 6996 | 91 | 91 | 1 |
-| Tembok Api | 18 | 9720 | 106 | 88 | 1 |
-| Hujan Api | 21 | 11592 | 258 | 196 | 2 |
-| Lompatan Api | 17 | 8268 | 97 | 94 | 1 |
-| Pilar Api | 28 | 19768 | 113 | 101 | 2 |
-| Cambuk Bara | 45 | 20012 | 140 | 213 | 2 |
-| Slash Angin | 6 | 1900 | 50 | 73 | 1 |
-| Pelindung Angin | 8 | 3148 | 34 | 73 | 1 |
-| Tornado | 18 | 8764 | 75 | 73 | 1 |
-| Terbang | 8 | 4416 | 25 | 73 | 1 |
-| Angin Naik | 12 | 4988 | 103 | 122 | 1 |
-| Tebas Ganda | 10 | 4456 | 77 | 73 | 1 |
-| Tombak Es | 15 | 1228 | 79 | 80 | 1 |
-| Dinding Es | 42 | 2252 | 91 | 78 | 1 |
-| Duri Es | 49 | 7868 | 80 | 78 | 2 |
-| Seluncur Es | 15 | 2252 | 64 | 78 | 1 |
-| Taring Es | 50 | 7398 | 244 | 82 | 1 |
-| Sabit Beku | 21 | 3752 | 91 | 154 | 1 |
-| Slash Api | 32 | 15600 | 192 | 227 | 2 |
-| Kabut Panas | 37 | 17588 | 235 | 166 | 2 |
-| Tornado Api | 42 | 24532 | 278 | 186 | 2 |
-| Tornado Beku | 75 | 9784 | 182 | 160 | 2 |
-| Air Bah | 42 | 10596 | 242 | 249 | 2 |
-| Slash Serpihan | 54 | 3900 | 234 | 208 | 2 |
-| Roda Api | 24 | 12840 | 177 | 128 | 2 |
-| Gapura Kobar | 37 | 27428 | 134 | 107 | 2 |
-| Hujan Percik | 28 | 14892 | 277 | 205 | 3 |
-| Sayap Bara | 38 | 23072 | 141 | 115 | 2 |
-| Retak Suhu | 28 | 9000 | 173 | 112 | 2 |
-| Cermin Suhu | 40 | 18640 | 151 | 112 | 2 |
-| Dua Musim | 60 | 14636 | 297 | 187 | 3 |
-| Langkah Kontras | 61 | 13780 | 194 | 112 | 2 |
-| Kipas Salju | 36 | 5840 | 198 | 128 | 2 |
-| Tirai Salju | 30 | 7372 | 192 | 103 | 2 |
-| Pusar Salju | 48 | 8976 | 151 | 103 | 3 |
-| Luncur Angin | 15 | 3784 | 100 | 103 | 2 |
-| Tornado Aurora | 76 | 28888 | 344 | 234 | 3 |
+Beban tiap jurus dalam satu bingkai ada di [SKILL.md](SKILL.md). Batas untuk satu jurus: 160 potongan, 90.000 segitiga, 420 partikel per detik. Arenanya sendiri 55 sampai 125 ribu segitiga.
 
 Semua pemancar bersama dibatasi 420 partikel per detik, lampu paling banyak 3. Berapa FPS-nya di HP **belum diketahui**.
 
@@ -329,6 +272,7 @@ Panduan lengkap, palet warna, dan jadwal nyala: [PANDUAN-GAYA.md](arsip/referens
 | `scripts/` | Pengunggah aset, penyusun bahan, dan pengirim ke Roblox |
 | `tests/` | Tes di luar Roblox |
 | `.github/workflows/publish.yml` | Alur "Kirim ke Roblox", hanya jalan kalau ditekan |
+| `SKILL.md` | Daftar semua skill dan combo yang sudah jadi, dibuat `tests/skill-daftar.luau` |
 | `arsip/` | Model, tekstur, generator, gambar, video, panduan gaya, rancangan skill. Tidak ikut dikirim ke Roblox |
 | `memory.md` | Riwayat, putusan, dan langkah berikutnya |
 
@@ -347,6 +291,8 @@ python3 scripts/susun-arena.py assets/arena susunan
 rojo build -o game.rbxl
 lune run tests/skill
 lune run tests/skill-aturan
+lune run tests/skill-listrik-tanah
+lune run tests/skill-beban
 lune run tests/skill-arena
 lune run tests/skill-laga
 lune run tests/arena

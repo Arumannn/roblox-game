@@ -67,6 +67,11 @@ local function dua(id, judul, lama, a, b, jeda, kam)
 	end
 	return { id = id, judul = judul, lama = lama, pemain = { { 1, 0, 32, 0 } }, aksi = aksi, kamera = kam or PEMAIN }
 end
+local function tiga(id, judul, lama, a, b, c)
+	local x = dua(id, judul, lama, { a, "serang", 0, 4 }, { b, "serang", 0, 4 }, 0.6, kamera({ 4, 12, 52 }, { 0, 11, 8 }, 66))
+	table.insert(x.aksi, tekan(1.4, 1, c, "serang", 0, 4))
+	return x
+end
 -- kamera yang mengikuti pemain dari belakang, untuk jurus gerak
 local function ikut(P, t)
 	local q = P.pemain[1].cf.Position
@@ -129,6 +134,33 @@ return {
 	dua("tangan-tirai-salju", "Angin lalu Es, segitiga", 6.0, { "angin", "serang", 0, 16 }, { "es", "tahan", 0, 16 }, 0.6, LUAS),
 	dua("tangan-pusar-salju", "Angin lalu Es, lingkaran", 7.6, { "angin", "serang", 0, 6 }, { "es", "area", 0, 6 }, 0.6, LUAS),
 	dua("tangan-luncur", "Es lalu Angin, zigzag", 5.2, { "es", "serang", 0, -10 }, { "angin", "gerak", 0, -10 }, 0.6, ikut),
+	-- listrik dan tanah
+	baru("k2-tombak-petir", "Listrik: serang", 1.7, "petir", "serang", 0, 7),
+	baru("k2-pagar-petir", "Listrik: tahan", 2.4, "petir", "tahan", 0, 14, LUAS),
+	baru("k2-sambaran", "Listrik: area", 2.6, "petir", "area", 0, 4, LUAS),
+	baru("k2-kedip", "Listrik: gerak", 1.8, "petir", "gerak", 0, -10, ikut),
+	baru("k2-menara", "Listrik: puncak", 3.2, "petir", "puncak", 0, 10, kamera({ 15, 6, 29 }, { 0, 6, 10 }, 62)),
+	baru("k2-cakar", "Listrik: lembah", 1.9, "petir", "silang", 0, 10),
+	baru("k2-bola-batu", "Tanah: serang", 2.0, "tanah", "serang", 0, 6),
+	baru("k2-tembok-tanah", "Tanah: tahan", 2.4, "tanah", "tahan", 0, 16, kamera({ 17, 7, 34 }, { 0, 4, 16 }, 62)),
+	baru("k2-hentakan", "Tanah: area", 2.8, "tanah", "area", 0, 6, LUAS),
+	baru("k2-pilar-naik", "Tanah: gerak", 2.6, "tanah", "gerak", 0, 6, kamera({ 15, 7, 47 }, { 0, 9, 30 }, 66)),
+	baru("k2-panggung", "Tanah: puncak", 2.6, "tanah", "puncak", 0, 8, LUAS),
+	baru("k2-tinju", "Tanah: lembah", 1.9, "tanah", "silang", 0, 10, kamera({ 14, 5, 32 }, { 0, 3, 18 }, 62)),
+	dua("k2-api-biru", "Tembok Api disambar Sambaran", 4.6, { "api", "tahan", 0, 8 }, { "petir", "area", 0, 7 }, 1.0, LUAS),
+	dua("k2-bola-lava", "Tembok Api ditembus Bola Batu", 4.2, { "api", "tahan", 0, 20 }, { "tanah", "serang", 0, 2 }, 1.0, LUAS),
+	dua("k2-badai-petir", "Tornado kena Tombak Petir", 5.6, { "angin", "area", 0, 8 }, { "petir", "serang", 0, 4 }, 0.6, LUAS),
+	dua("k2-badai-pasir", "Tornado kena Bola Batu", 5.2, { "angin", "area", 0, 8 }, { "tanah", "serang", 0, 4 }, 0.6, LUAS),
+	dua("k2-prisma", "Dinding Es kena Tombak Petir", 3.4, { "es", "tahan", 0, 18 }, { "petir", "serang", 0, 4 }, 1.0, LUAS),
+	dua("k2-jaring", "Pagar Petir kena Slash Angin", 4.0, { "petir", "tahan", 0, 18 }, { "angin", "serang", 0, 4 }, 1.0, LUAS),
+	dua("k2-duri", "Tembok Tanah kena Duri Es", 4.2, { "tanah", "tahan", 0, 14 }, { "es", "area", 0, 12 }, 1.0, kamera({ 19, 8, 34 }, { 0, 4, 12 }, 62)),
+	dua("k2-letusan", "Tembok Tanah kena Hujan Api", 4.8, { "tanah", "tahan", 0, 8 }, { "api", "area", 0, 7 }, 1.0, LUAS),
+	dua("k2-kilat-surya", "Api lalu Listrik, garis", 3.0, { "api", "serang", 0, 6 }, { "petir", "serang", 0, 6 }, 0.6, LUAS),
+	dua("k2-sangkar", "Angin lalu Listrik, segitiga", 5.4, { "angin", "serang", 0, 6 }, { "petir", "tahan", 0, 6 }, 0.6, LUAS),
+	dua("k2-kolam", "Api lalu Tanah, lingkaran", 5.0, { "api", "serang", 0, 6 }, { "tanah", "area", 0, 6 }, 0.6, LUAS),
+	dua("k2-benteng", "Es lalu Tanah, segitiga", 4.6, { "es", "serang", 0, 24 }, { "tanah", "tahan", 0, 24 }, 0.6, kamera({ 20, 10, 48 }, { 0, 4, 24 }, 62)),
+	dua("k2-kereta", "Listrik lalu Tanah, zigzag", 3.6, { "petir", "serang", 0, -10 }, { "tanah", "gerak", 0, -10 }, 0.6, ikut),
+	malamnya(tiga("k2-meteor", "Malam: Api, Angin, Tanah", 7.4, "api", "angin", "tanah")),
 	malamnya(baru("pilar-api-malam", "Malam: Api, puncak", 4.0, "api", "puncak", 0, 6)),
 	malamnya(dua("air-bah-malam", "Malam: Dinding Es kena Bola Api", 5.2, { "es", "tahan", 0, 18 }, { "api", "serang", 0, 6 }, 1.0, LUAS)),
 	malamnya(dua("sayap-bara-malam", "Malam: Api lalu Angin, zigzag", 4.6, { "api", "serang", 0, -10 }, { "angin", "gerak", 0, -10 }, 0.6, ikut)),

@@ -15,7 +15,12 @@ local BERKAS = {}
 local NOMOR
 do
 	local gambar, suara, n = {}, {}, 0
+	local urut = {}
 	for berkas in serde.decode("json", fs.readFile(AKAR .. "/assets/skill/daftar.json")).berkas do
+		table.insert(urut, berkas)
+	end
+	table.sort(urut)
+	for _, berkas in urut do
 		n += 1
 		local nama, jenis = string.match(berkas, "^(.+)%.(%a+)$")
 		if jenis == "png" then
