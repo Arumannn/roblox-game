@@ -33,7 +33,7 @@ Tanda yang dipakai di bawah:
 | Duel lawan bot, 1 lawan 1 dan 2 lawan 2 (tempat kosong diisi bot): ronde, skor, main lagi | Belum pernah dijalankan | Ya, 32 tes dan video | |
 | Arena hutan, es, dan gurun yang luas, dengan batas, danau licin, dan pasir | Belum pernah dijalankan | Ya, 73 tes, gambar, dan video | |
 | Mantra digambar dengan jari: 11 goresan dasar dan tumpukannya | Belum pernah dijalankan | Ya, 31 tes. Jempolnya buatan komputer | |
-| 6 simbol lain (30 skill), mantra Bintang, racikan 4 dan 5 elemen | | | Sedang dibuat per kelompok |
+| 30 skill Bab 5: segel, kubah, pusaran kembar, gelang bara, pancaran delapan arah, dan 5 mantra Bintang; 30 racikan 4 dan 5 elemen | Belum dikirim | Ya, tes dan video | |
 | Dunia tanpa ujung, monster, PvP, alat, simpan data | | | Ya, belum dimulai |
 
 "Simulasi" artinya digambar atau dihitung di komputer dengan three.js atau Lune, **bukan** di Roblox. Warna, cahaya, dan kelancarannya bisa berbeda.
@@ -179,6 +179,9 @@ Yang khas:
 
 - **Bab 3:** Perisai menempelkan zirah di badan, Panah menguatkan, Spiral menyedot, Trisula melepas tiga sekaligus, Segitiga ganda membuat benteng berlapis, Jam mempermainkan waktu.
 - **Bab 4:** Daun memulihkan, Dua puncak melompat tinggi, Simpul menyambungkan dua hal, Lingkaran ganda membuat gelang yang menyempit atau melebar, Gada menghantam dari langit, Gerbang memanggil penjaga (serigala bara, elang angin, kesatria es, bola petir, golem) yang bertarung sendiri.
+- **Bab 5:** Kompas menaruh segel di tanah, Jendela membuat kubah untuk satu tim, Pusar Belah melepas tiga pusaran, Cincin Segitiga membuat benda yang mengitarimu, Enam Sinar menyembur ke segala arah.
+- **Bintang, jurus terbesar:** Naga Api, Topan Raksasa, Zaman Es, Murka Langit, dan Gempa. Selalu dibawa sebagai simbol ketujuh (tombol T di komputer) dan dibayar 60 Gema.
+- **Campuran 4 elemen:** Bulan Pecah, Hujan Meteor, Tombak Langit, Seribu Pedang, Raksasa Penjaga. Lima elemen: Hujan Bintang. Empat elemen dibayar 60 Gema, lima elemen 100.
 - **Skill dua babak:** Kumparan, Batu Pijak, Tiga Bilah, Lompat Awan, dan Palu Matahari punya babak kedua. Tombolnya bertuliskan "Lagi", dan mengetuknya tidak memakai isi ulang.
 
 **Enam simbol dibawa.** Menu > Pilih simbol. Satu simbol berlaku untuk kelima elemen, jadi enam simbol berarti 30 skill. Di latihan bebas diganti kapan saja, di pertandingan tidak. Bot juga membawa enam.
@@ -213,7 +216,7 @@ Yang khas:
 
 Aturan lain dari rancangan **[PUTUSAN]** (disetujui Arman 25 Desember, 05.27):
 
-- **Gema:** tenaga yang terisi tiap combo (arena 15, racikan dua elemen 10, tiga elemen 20, penuh di 100). Combo berdua mengisi dua-duanya. Belum bisa dipakai; nanti membayar mantra Bintang.
+- **Gema:** tenaga yang terisi tiap combo (arena 15, racikan dua elemen 10, tiga elemen 20, penuh di 100). Combo berdua mengisi dua-duanya. Dipakai membayar mantra Bintang dan campuran 4 dan 5 elemen. Di latihan bebas terisi sendiri.
 - **Segel:** benda lawan yang baru berdiri belum bisa dicuri selama 0,7 detik.
 - **Paling banyak 3 benda berdiri** per pemain. Yang keempat memadamkan yang paling lama.
 
@@ -234,6 +237,8 @@ Arah bidikan mengikuti kamera dan membantu ke boneka terdekat. Server yang memut
 - Tombol **Getar** di Menu mematikan getar kamera dan jeda hantaman sekaligus.
 
 Beban tiap jurus dalam satu bingkai ada di [SKILL.md](SKILL.md). Batas untuk satu jurus: 160 potongan, 90.000 segitiga, 420 partikel per detik. Arenanya sendiri 55 sampai 125 ribu segitiga.
+
+Empat jurus terbesar yang dilepas hampir bersamaan memuncak di 402 potongan dan 220 ribu segitiga, rata-rata 123 ribu selama 8 detik. Pertarungan biasa jauh di bawahnya: empat combo 61 ribu. Angkanya dari `tests/skill-ramai`, hanya hitungan, bukan FPS.
 
 Semua pemancar bersama dibatasi 420 partikel per detik, lampu paling banyak 3. Berapa FPS-nya di HP **belum diketahui**.
 
@@ -307,7 +312,8 @@ lune run tests/skill-listrik-tanah
 lune run tests/skill-bab2
 lune run tests/skill-bab3
 lune run tests/skill-bab4
-lune run tests/goresan
+lune run tests/skill-bab5
+lune run tests/skill-ramai
 lune run tests/skill-beban
 lune run tests/skill-arena
 lune run tests/skill-laga

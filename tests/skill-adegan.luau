@@ -464,8 +464,8 @@ for _, q in {
 end
 -- yang siluetnya diperjelas: serigala berlari jauh dulu, golem dilihat dari kamera pemain
 do
-	local a = baru("k6-ulang-serigala", "Api: gerbang", 4.6, "api", "gerbang", 26, 2, kamera({ 3, 8, 45 }, { 8, 2.5, 14 }, 64))
-	table.insert(a.aksi, 2, mendekat(26, 2))
+	local a = baru("k6-ulang-serigala", "Api: gerbang", 4.6, "api", "gerbang", 30, 16, kamera({ 6, 7, 47 }, { 12, 2.5, 20 }, 62))
+	table.insert(a.aksi, 2, mendekat(30, 16))
 	table.insert(daftar, a)
 	a = baru("k6-ulang-golem", "Tanah: gerbang", 6.2, "tanah", "gerbang", 0, 6, kamera({ 4, 9.5, 47 }, { 0, 6, 12 }, 60))
 	table.insert(a.aksi, 2, mendekat(0, 2))

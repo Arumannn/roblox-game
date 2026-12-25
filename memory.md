@@ -11,7 +11,7 @@ Ingatan proyek: apa yang sudah berubah, kenapa, dan apa langkah berikutnya. Penj
 1. **Tes arena boneka latihan, mantra gambar, 18 skill, dan duel bot di HP Arman.** Kodenya sudah ada, belum pernah jalan di Roblox. Yang harus dilihat: gambar dan nyala skill muncul, tepi api dan kabut di tanah, tombol enak ditekan, pose tokoh, suara, dan FPS saat combo besar.
 2. **Unggah dan lihat tiga arena di HP.** Yang harus dilihat: gambar arena muncul, FPS di tiap arena, rasa licin dan pasir, dan kilau batas.
 3. **Pemain lawan pemain.** Duel bot 1 lawan 1 dan 2 lawan 2 sudah jalan di simulasi; tinggal mencari lawan dan mengisi tempat bot dengan pemain.
-4. **Kelompok 4 sampai 6 dari rancangan sihir lukis:** lihat tabel kelompok di bawah. Pembukaan skill bertahap belum ada kodenya, dan enam simbol yang dipilih belum disimpan antar permainan.
+4. **Mengirim kelompok 2 sampai 6 ke `main`** setelah Arman setuju. Semua 150 skill dan 194 combo sudah jadi di simulasi. Pembukaan skill bertahap belum ada kodenya, dan enam simbol yang dipilih belum disimpan antar permainan.
 
 Di bawah ini ditunda sampai game bertarungnya jadi:
 
@@ -41,7 +41,7 @@ Arman: "Lanjutkan ke semua skillnya" (11.03) dan "Bereskan skill dan semua kombi
 | 3 | Bab 2: 30 skill, 6 simbol bertumpuk, racikan bantu, racikan tiga elemen sisanya | Jadi di simulasi, belum dikirim |
 | 4 | Bab 3: 30 skill | Jadi di simulasi, belum dikirim |
 | 5 | Bab 4: 30 skill | Jadi di simulasi, belum dikirim |
-| 6 | Bab 5 dengan mantra Bintang dan racikan 4 dan 5 elemen | Dikerjakan |
+| 6 | Bab 5 dengan mantra Bintang dan racikan 4 dan 5 elemen | Jadi di simulasi, belum dikirim |
 
 Kelompok 2:
 
@@ -77,6 +77,19 @@ Kelompok 5:
 - Berubah: tujuh bentuk makhluk baru di `skill.glb` (serigala dan kakinya, elang dan sayapnya, golem dan lengannya, kesatria), sekitar 15 ribu segitiga. Semuanya halus, dibuat di `assets/skill/sumber/mesh.py`.
 - Tes: `tests/skill-bab4` 57 dan semua tes lama lulus di simulasi. Belum pernah jalan di Roblox.
 - Selanjutnya: Bab 5 dengan mantra Bintang dan racikan 4 dan 5 elemen, lalu pemain lawan pemain.
+
+Kelompok 6 (terakhir, 150 skill, 64 combo arena, 130 racikan; namanya dicocokkan satu per satu dengan `mantra-elemen.json`, tidak ada yang beda):
+
+- Berubah: 30 skill Bab 5. Sifatnya di `server/skill/Bab5`, gambarnya di `efek/KhasBab5`, `efek/KhasBab5b`, dan `efek/KhasBesar`.
+- Berubah: Gema sekarang bisa dipakai. Bintang selalu dibawa sebagai simbol ketujuh. Racikan menunggu sampai lima elemen.
+- Berubah: jurus yang keluar dari dalam kubah sendiri tidak lagi ditelan kubah itu. Pancaran ke segala arah tidak bergabung dengan obor arena.
+- Berubah: bot dengan Gema cukup kadang memakai Bintang atau campuran 4 elemen.
+- Berubah: Golem diberi lengan lebar dan kepala yang jelas, Serigala Bara diperbesar dan larinya lebih lama terlihat.
+- Berat: empat jurus terbesar bersamaan memuncak di 220 ribu segitiga (`tests/skill-ramai`). Ditambah arena 125 ribu jadi sekitar 345 ribu, di atas hutan tes yang jalan 60 FPS di Poco X5 (279 ribu). Empat combo biasa plus arena sekitar 186 ribu. Lapisan bening yang bertumpuk tidak bisa diukur di sini.
+- Aset: Run pertama mengunggah 87 berkas (4 model, 72 gambar, 11 suara). Dibanding kelompok 1 ada 14 berkas baru dan `skill.glb` berubah. Panduan Open Cloud Roblox menulis batas suara 10 per bulan untuk akun yang belum verifikasi ID dan 100 kalau sudah; halaman audionya menulis 100 dan 2.000. Kalau suara ke-11 ditolak, pengirimnya hanya memberi peringatan dan suara itu diam.
+- Tes: `tests/skill-bab5` 65, `tests/goresan` 32, dan semua tes lama lulus di simulasi. Belum pernah jalan di Roblox.
+- Harus dilihat di Roblox: tokoh yang menunggang naga atau topan setinggi 11 stud, penjaga dan jurus Bintang di HP, FPS saat ramai.
+- Selanjutnya: kirim ke `main` setelah Arman setuju, tes di HP, lalu pemain lawan pemain.
 
 ## Arena fighting (25 Desember 2026)
 

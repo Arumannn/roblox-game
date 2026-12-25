@@ -186,10 +186,17 @@ do
 	U.lukis(a, { V2(0, 0), V2(4, 3), V2(8, 5) })
 	U.maju(0.1)
 	cek("gambar kekecilan diberi tahu", #minta == n and string.find(gui.Ket.Text, "Kekecilan"), gui.Ket.Text)
-	U.lukis(a, jempol("bintang", 3, "rapi"))
+	U.lukis(a, jempol("sabit", 3, "rapi"))
 	U.maju(0.1)
 	cek("simbol yang tidak dibawa tidak mengeluarkan apa pun", #minta == n and string.find(gui.Ket.Text, "Belum jelas"), gui.Ket.Text)
-	U.maju(3)
+	U.maju(6)
+	-- Bintang selalu dibawa dan dibayar Gema, yang terisi sendiri di latihan
+	U.pilih(a, "api")
+	U.lukis(a, jempol("bintang", 3))
+	U.maju(0.2)
+	local k = terakhir()
+	cek("menggambar bintang mengirim mantra Bintang", #minta > n and k[1] == "tekan" and Data.PERAN[k[3]] == Data.BINTANG, `{k[1]} {k[2]} {k[3]} {gui.Ket.Text}`)
+	U.maju(12)
 end
 do
 	-- simbol bertumpuk: goresan kedua di atas yang pertama mengganti skill yang sedang disusun
@@ -318,7 +325,13 @@ do
 	c:tekan("angin", "serang", 2)
 	c:tahan(2.1)
 	c:tekan("es", "serang", 3)
-	cek("elemen ketiga langsung menutup racikan", c:tahan(3.1) == false and c:maju(4.2).nama == "Tornado Aurora")
+	c:tahan(3.1)
+	c:tekan("petir", "serang", 4)
+	c:tahan(4.1)
+	c:tekan("tanah", "serang", 5)
+	local habis = c:tahan(5.1)
+	local h = c:maju(6.2)
+	cek("elemen kelima langsung menutup racikan", habis == false and h ~= nil and h.nama == "Hujan Bintang", h and h.nama)
 	T.siapa = a
 	local remote = U.RS.SkillSaluran.Minta
 	for _ = 1, 100 do
