@@ -26,14 +26,14 @@ Tanda yang dipakai di bawah:
 | 353 model dasar dan 41 model isi khas | | Ya, gambar dan sebagian video | |
 | Siang dan malam | | Ya, di video hutan dan makhluk | |
 | 18 skill api, angin, es dengan combonya, dan 7 boneka latihan | Belum pernah dijalankan | Ya, tes dan video | |
-| 12 skill listrik dan tanah dengan semua combonya. Lengkapnya di [SKILL.md](SKILL.md) | Belum dikirim | Ya, tes dan video | |
-| 30 skill Bab 2 (simbol bertumpuk), 10 pukulan tongkat, 8 jurus tiga elemen, layar pilih 6 simbol | Belum dikirim | Ya, tes dan video | |
-| 30 skill Bab 3: zirah, penguat, pusaran, tiga serentak, benteng, waktu | Belum dikirim | Ya, tes dan video | |
-| 30 skill Bab 4: pemulih, lompatan, penyambung, gelang, hantaman dari langit, penjaga | Belum dikirim | Ya, tes dan video | |
+| 12 skill listrik dan tanah dengan semua combonya. Lengkapnya di [SKILL.md](SKILL.md) | Belum pernah dijalankan | Ya, tes dan video | |
+| 30 skill Bab 2 (simbol bertumpuk), 10 pukulan tongkat, 8 jurus tiga elemen, layar pilih 6 simbol | Belum pernah dijalankan | Ya, tes dan video | |
+| 30 skill Bab 3: zirah, penguat, pusaran, tiga serentak, benteng, waktu | Belum pernah dijalankan | Ya, tes dan video | |
+| 30 skill Bab 4: pemulih, lompatan, penyambung, gelang, hantaman dari langit, penjaga | Belum pernah dijalankan | Ya, tes dan video | |
 | Duel lawan bot, 1 lawan 1 dan 2 lawan 2 (tempat kosong diisi bot): ronde, skor, main lagi | Belum pernah dijalankan | Ya, 32 tes dan video | |
 | Arena hutan, es, dan gurun yang luas, dengan batas, danau licin, dan pasir | Belum pernah dijalankan | Ya, 73 tes, gambar, dan video | |
 | Mantra digambar dengan jari: 11 goresan dasar dan tumpukannya | Belum pernah dijalankan | Ya, 31 tes. Jempolnya buatan komputer | |
-| 30 skill Bab 5: segel, kubah, pusaran kembar, gelang bara, pancaran delapan arah, dan 5 mantra Bintang; 30 racikan 4 dan 5 elemen | Belum dikirim | Ya, tes dan video | |
+| 30 skill Bab 5: segel, kubah, pusaran kembar, gelang bara, pancaran delapan arah, dan 5 mantra Bintang; 30 racikan 4 dan 5 elemen | Belum pernah dijalankan | Ya, tes dan video | |
 | Dunia tanpa ujung, monster, PvP, alat, simpan data | | | Ya, belum dimulai |
 
 "Simulasi" artinya digambar atau dihitung di komputer dengan three.js atau Lune, **bukan** di Roblox. Warna, cahaya, dan kelancarannya bisa berbeda.

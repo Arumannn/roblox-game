@@ -8,10 +8,10 @@ Ingatan proyek: apa yang sudah berubah, kenapa, dan apa langkah berikutnya. Penj
 
 ## Lanjut dari sini
 
-1. **Tes arena boneka latihan, mantra gambar, 18 skill, dan duel bot di HP Arman.** Kodenya sudah ada, belum pernah jalan di Roblox. Yang harus dilihat: gambar dan nyala skill muncul, tepi api dan kabut di tanah, tombol enak ditekan, pose tokoh, suara, dan FPS saat combo besar.
+1. **Tes semua skill di HP Arman.** Isi `main`: 150 skill, 194 combo, mantra gambar, tiga arena, boneka latihan, dan duel bot. Belum pernah jalan di Roblox. Urutan tesnya: label versi, gambar dan suara muncul, FPS saat diam, satu skill tiap elemen, satu combo, ganti simbol di Menu > Pilih simbol, mantra Bintang (Naga Api dan Topan mengangkat tokoh), lalu duel bot sambil melihat FPS.
 2. **Unggah dan lihat tiga arena di HP.** Yang harus dilihat: gambar arena muncul, FPS di tiap arena, rasa licin dan pasir, dan kilau batas.
 3. **Pemain lawan pemain.** Duel bot 1 lawan 1 dan 2 lawan 2 sudah jalan di simulasi; tinggal mencari lawan dan mengisi tempat bot dengan pemain.
-4. **Mengirim kelompok 2 sampai 6 ke `main`** setelah Arman setuju. Semua 150 skill dan 194 combo sudah jadi di simulasi. Pembukaan skill bertahap belum ada kodenya, dan enam simbol yang dipilih belum disimpan antar permainan.
+4. **Belum ada kodenya:** pembukaan skill bertahap, dan menyimpan enam simbol pilihan antar permainan.
 
 Di bawah ini ditunda sampai game bertarungnya jadi:
 
@@ -37,11 +37,11 @@ Arman: "Lanjutkan ke semua skillnya" (11.03) dan "Bereskan skill dan semua kombi
 | Kelompok | Isi | Keadaan |
 |---|---|---|
 | 1 | 6 simbol di api, angin, es | Di `main` sejak 25 Des 11.09, menunggu Arman menekan Run |
-| 2 | 6 simbol di listrik dan tanah, semua combo arena, semua racikan dua elemen, Meteor | Jadi di simulasi, belum dikirim |
-| 3 | Bab 2: 30 skill, 6 simbol bertumpuk, racikan bantu, racikan tiga elemen sisanya | Jadi di simulasi, belum dikirim |
-| 4 | Bab 3: 30 skill | Jadi di simulasi, belum dikirim |
-| 5 | Bab 4: 30 skill | Jadi di simulasi, belum dikirim |
-| 6 | Bab 5 dengan mantra Bintang dan racikan 4 dan 5 elemen | Jadi di simulasi, belum dikirim |
+| 2 | 6 simbol di listrik dan tanah, semua combo arena, semua racikan dua elemen, Meteor | Di `main` sejak 25 Des 16.01, menunggu Arman menekan Run |
+| 3 | Bab 2: 30 skill, 6 simbol bertumpuk, racikan bantu, racikan tiga elemen sisanya | Di `main` sejak 25 Des 16.01, menunggu Arman menekan Run |
+| 4 | Bab 3: 30 skill | Di `main` sejak 25 Des 16.01, menunggu Arman menekan Run |
+| 5 | Bab 4: 30 skill | Di `main` sejak 25 Des 16.01, menunggu Arman menekan Run |
+| 6 | Bab 5 dengan mantra Bintang dan racikan 4 dan 5 elemen | Di `main` sejak 25 Des 16.01, menunggu Arman menekan Run |
 
 Kelompok 2:
 
@@ -89,7 +89,8 @@ Kelompok 6 (terakhir, 150 skill, 64 combo arena, 130 racikan; namanya dicocokkan
 - Aset: Run pertama mengunggah 87 berkas (4 model, 72 gambar, 11 suara). Dibanding kelompok 1 ada 14 berkas baru dan `skill.glb` berubah. Panduan Open Cloud Roblox menulis batas suara 10 per bulan untuk akun yang belum verifikasi ID dan 100 kalau sudah; halaman audionya menulis 100 dan 2.000. Kalau suara ke-11 ditolak, pengirimnya hanya memberi peringatan dan suara itu diam.
 - Tes: `tests/skill-bab5` 65, `tests/goresan` 32, dan semua tes lama lulus di simulasi. Belum pernah jalan di Roblox.
 - Harus dilihat di Roblox: tokoh yang menunggang naga atau topan setinggi 11 stud, penjaga dan jurus Bintang di HP, FPS saat ramai.
-- Selanjutnya: kirim ke `main` setelah Arman setuju, tes di HP, lalu pemain lawan pemain.
+- Arman 25 Des 15.59: "Kirim ke main". Dikirim sekaligus dengan kelompok 2 sampai 5. Aset baru terunggah saat ia menekan Run.
+- Selanjutnya: tes di HP. Pemain lawan pemain menunggu hasil tes itu.
 
 ## Arena fighting (25 Desember 2026)
 
