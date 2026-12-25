@@ -29,10 +29,11 @@ Tanda yang dipakai di bawah:
 | 12 skill listrik dan tanah dengan semua combonya. Lengkapnya di [SKILL.md](SKILL.md) | Belum dikirim | Ya, tes dan video | |
 | 30 skill Bab 2 (simbol bertumpuk), 10 pukulan tongkat, 8 jurus tiga elemen, layar pilih 6 simbol | Belum dikirim | Ya, tes dan video | |
 | 30 skill Bab 3: zirah, penguat, pusaran, tiga serentak, benteng, waktu | Belum dikirim | Ya, tes dan video | |
+| 30 skill Bab 4: pemulih, lompatan, penyambung, gelang, hantaman dari langit, penjaga | Belum dikirim | Ya, tes dan video | |
 | Duel lawan bot, 1 lawan 1 dan 2 lawan 2 (tempat kosong diisi bot): ronde, skor, main lagi | Belum pernah dijalankan | Ya, 32 tes dan video | |
 | Arena hutan, es, dan gurun yang luas, dengan batas, danau licin, dan pasir | Belum pernah dijalankan | Ya, 73 tes, gambar, dan video | |
 | Mantra digambar dengan jari: 11 goresan dasar dan tumpukannya | Belum pernah dijalankan | Ya, 31 tes. Jempolnya buatan komputer | |
-| 12 simbol lain (60 skill), mantra Bintang, racikan 4 dan 5 elemen | | | Sedang dibuat per kelompok |
+| 6 simbol lain (30 skill), mantra Bintang, racikan 4 dan 5 elemen | | | Sedang dibuat per kelompok |
 | Dunia tanpa ujung, monster, PvP, alat, simpan data | | | Ya, belum dimulai |
 
 "Simulasi" artinya digambar atau dihitung di komputer dengan three.js atau Lune, **bukan** di Roblox. Warna, cahaya, dan kelancarannya bisa berbeda.
@@ -177,7 +178,8 @@ Yang khas:
 - **Racikan dengan Bidikan sebagai simbol terakhir** jadi senjata di tangan: tiga pukulan beruntun dari dekat, misalnya Palu Guntur atau Kipas Api.
 
 - **Bab 3:** Perisai menempelkan zirah di badan, Panah menguatkan, Spiral menyedot, Trisula melepas tiga sekaligus, Segitiga ganda membuat benteng berlapis, Jam mempermainkan waktu.
-- **Skill dua babak:** Kumparan, Batu Pijak, dan Tiga Bilah punya babak kedua. Tombolnya bertuliskan "Lagi", dan mengetuknya tidak memakai isi ulang.
+- **Bab 4:** Daun memulihkan, Dua puncak melompat tinggi, Simpul menyambungkan dua hal, Lingkaran ganda membuat gelang yang menyempit atau melebar, Gada menghantam dari langit, Gerbang memanggil penjaga (serigala bara, elang angin, kesatria es, bola petir, golem) yang bertarung sendiri.
+- **Skill dua babak:** Kumparan, Batu Pijak, Tiga Bilah, Lompat Awan, dan Palu Matahari punya babak kedua. Tombolnya bertuliskan "Lagi", dan mengetuknya tidak memakai isi ulang.
 
 **Enam simbol dibawa.** Menu > Pilih simbol. Satu simbol berlaku untuk kelima elemen, jadi enam simbol berarti 30 skill. Di latihan bebas diganti kapan saja, di pertandingan tidak. Bot juga membawa enam.
 
@@ -304,6 +306,7 @@ lune run tests/skill-aturan
 lune run tests/skill-listrik-tanah
 lune run tests/skill-bab2
 lune run tests/skill-bab3
+lune run tests/skill-bab4
 lune run tests/goresan
 lune run tests/skill-beban
 lune run tests/skill-arena

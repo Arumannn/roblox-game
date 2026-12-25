@@ -40,8 +40,8 @@ Arman: "Lanjutkan ke semua skillnya" (11.03) dan "Bereskan skill dan semua kombi
 | 2 | 6 simbol di listrik dan tanah, semua combo arena, semua racikan dua elemen, Meteor | Jadi di simulasi, belum dikirim |
 | 3 | Bab 2: 30 skill, 6 simbol bertumpuk, racikan bantu, racikan tiga elemen sisanya | Jadi di simulasi, belum dikirim |
 | 4 | Bab 3: 30 skill | Jadi di simulasi, belum dikirim |
-| 5 | Bab 4: 30 skill | Dikerjakan |
-| 6 | Bab 5 dengan mantra Bintang dan racikan 4 dan 5 elemen | Menunggu giliran |
+| 5 | Bab 4: 30 skill | Jadi di simulasi, belum dikirim |
+| 6 | Bab 5 dengan mantra Bintang dan racikan 4 dan 5 elemen | Dikerjakan |
 
 Kelompok 2:
 
@@ -69,6 +69,14 @@ Kelompok 4:
 - Berubah: semua skill angin dipertegas karena hampir tidak terlihat di lantai terang siang hari. Penyebabnya gambar anginnya terlalu bening. Ada gambar baru `t_angin.png`, jadi satu aset lagi akan diunggah.
 - Tes: `tests/skill-bab3` 49 dan semua tes lama lulus di simulasi. Belum pernah jalan di Roblox.
 - Selanjutnya: Bab 4, lalu Bab 5 dengan mantra Bintang dan racikan 4 dan 5 elemen. Mengirim ke main menunggu izin Arman.
+
+Kelompok 5:
+
+- Berubah: 30 skill Bab 4. Angkanya di `shared/skill/Kitab`, sifatnya di `server/skill/Bab4`, gambarnya di `efek/KhasBab4` dan `efek/KhasBab4b`.
+- Berubah: bentuk skill baru "penjaga", yang digerakkan server dan arahnya dikirim ke HP beberapa kali per detik. Golem memakai `tugu` yang boleh berjalan.
+- Berubah: tujuh bentuk makhluk baru di `skill.glb` (serigala dan kakinya, elang dan sayapnya, golem dan lengannya, kesatria), sekitar 15 ribu segitiga. Semuanya halus, dibuat di `assets/skill/sumber/mesh.py`.
+- Tes: `tests/skill-bab4` 57 dan semua tes lama lulus di simulasi. Belum pernah jalan di Roblox.
+- Selanjutnya: Bab 5 dengan mantra Bintang dan racikan 4 dan 5 elemen, lalu pemain lawan pemain.
 
 ## Arena fighting (25 Desember 2026)
 
