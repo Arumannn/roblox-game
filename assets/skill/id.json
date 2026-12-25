@@ -1,0 +1,262 @@
+{
+  "angin.ogg": {
+    "id": 114456115813390,
+    "moderasi": "Reviewing",
+    "sha256": "e5d07c1bc1760965e424b86c6f5e53f25675073afe1599d39b8efc58dcb31aee"
+  },
+  "api.ogg": {
+    "id": 106104038171451,
+    "moderasi": "Reviewing",
+    "sha256": "f22112455a4535d5f9afb77888bbc48875dbcd0dadc2f6067f2e079d62bf2420"
+  },
+  "buku_api.png": {
+    "id": 131098276090556,
+    "moderasi": "Reviewing",
+    "sha256": "4ff55335d6f1fa127eb7bbabe100b4211abce44be2edd2cc70cdbe10c2b1d203"
+  },
+  "buku_asap.png": {
+    "id": 77898365051039,
+    "moderasi": "Reviewing",
+    "sha256": "e070afeb06b7ac41b019f6e76423ff2c347c71be5a548af1a09df792d1c22677"
+  },
+  "buku_ledak.png": {
+    "id": 98835460312417,
+    "moderasi": "Reviewing",
+    "sha256": "0b4060e1208d1ae8da25f56360e946f4c04949319dfc03c6c5d9cd9c23f3e90c"
+  },
+  "busur.png": {
+    "id": 106595490081349,
+    "moderasi": "Reviewing",
+    "sha256": "bc80139616f60938c6ad731ceca86c73c732ab872fe930a5eef52e6c402e3730"
+  },
+  "coret.png": {
+    "id": 98615888777886,
+    "moderasi": "Reviewing",
+    "sha256": "20e6039fb399e46de73e5a0239a0d6b3da76432dfc0f06e84becb32facb88b50"
+  },
+  "daun.png": {
+    "id": 121603418990263,
+    "moderasi": "Approved",
+    "sha256": "a514792a5336a529e12f93e3cafe7c8bd46c2fab25adc1ca7d0573ac3129ff37"
+  },
+  "es.ogg": {
+    "id": 109704148511219,
+    "moderasi": "Reviewing",
+    "sha256": "ab3e0625e89d8bbc7f153b62cc197992d89c81970d681b4c2d9cad2c0a248a3a"
+  },
+  "gabung.ogg": {
+    "id": 101518545279153,
+    "moderasi": "Reviewing",
+    "sha256": "3c25ed5413e731472abaf7d013467072ca190eab3ab76ba4144e15c62e8ff78b"
+  },
+  "gelombang.png": {
+    "id": 105890319271559,
+    "moderasi": "Reviewing",
+    "sha256": "53ccebdce8552510a9f087cf28976acfe6f15a8d88f2c1b0ccf5cc409a2ed357"
+  },
+  "ikon_angin.png": {
+    "id": 85668200775250,
+    "moderasi": "Approved",
+    "sha256": "d23c92c44e0e409582a28f9ff17ae8037a47c4cff18d45bae64687bea0198701"
+  },
+  "ikon_api.png": {
+    "id": 126548681474310,
+    "moderasi": "Reviewing",
+    "sha256": "6448c9e9465a8ce7dad51277d250885115c967a8b8401bc617ce20a4138fc906"
+  },
+  "ikon_es.png": {
+    "id": 131119069792373,
+    "moderasi": "Reviewing",
+    "sha256": "327cd680d9f081dd3bf974cd10383a3ca7c1f18174141df563fff530de01f64c"
+  },
+  "ikon_petir.png": {
+    "id": 81582860238116,
+    "moderasi": "Reviewing",
+    "sha256": "e95e23c56eb91ada5c9a0200533472744387001dd96bef91370a1530e42d7aae"
+  },
+  "ikon_tanah.png": {
+    "id": 136285506958843,
+    "moderasi": "Reviewing",
+    "sha256": "c8e17fd6639f87efcdf424774ebe5dcc93b72ce7845a3fe4619819c881229843"
+  },
+  "kena.ogg": {
+    "id": 105899008137630,
+    "moderasi": "Reviewing",
+    "sha256": "d876f71e3a222ae73b1ab7df61155ae8c3706d0184400c915bb2788cc913f9bd"
+  },
+  "keping.png": {
+    "id": 75539293254633,
+    "moderasi": "Reviewing",
+    "sha256": "761841cf959d0811a6833ed8642c5edfc37cde24ab39fddc88a03348cb0da3ee"
+  },
+  "kerikil.png": {
+    "id": 119398372166560,
+    "moderasi": "Approved",
+    "sha256": "f2396fb39f1843b410e4efe2d634472fd6e63f0b2dd2f1cfd13a321452371f12"
+  },
+  "kilat.png": {
+    "id": 129211587678184,
+    "moderasi": "Reviewing",
+    "sha256": "5022739a3293661cea02bf5c60ea69b5dd8ae951e81ef3bce4b639011af38d7b"
+  },
+  "ledak.ogg": {
+    "id": 127916276789963,
+    "moderasi": "Reviewing",
+    "sha256": "06ac78007bc84fda9d66335804426aa84e80cd44b51dad7e77208105d3ebf21c"
+  },
+  "licin.png": {
+    "id": 94914600189164,
+    "moderasi": "Approved",
+    "sha256": "f96f6165c7f8cef42a28bba9c05fff3e51560cc14ec9037fda86eb16e2354249"
+  },
+  "pecah.ogg": {
+    "id": 105989692428928,
+    "moderasi": "Reviewing",
+    "sha256": "84c0899c3997a968da1dde4e92b50e41903d21219fd834530ecf58dffcb0b43d"
+  },
+  "percik.png": {
+    "id": 75150032203390,
+    "moderasi": "Approved",
+    "sha256": "d4b71dcb49ce3d4fdbc06f565e5e1fa6ac0b6d3325af1064ef16ec872e4f7770"
+  },
+  "petir.ogg": {
+    "id": 70422745699703,
+    "moderasi": "Reviewing",
+    "sha256": "aec9b24115b8dc38445217b8bd3c855ec434426c7f902b958e338b9b0504f661"
+  },
+  "pusar.ogg": {
+    "id": 118543148406334,
+    "moderasi": "Reviewing",
+    "sha256": "b050ce0a35ce5e8ca4f9450e4802561161ca9cb0b2218878e929bccf71266d90"
+  },
+  "putih.png": {
+    "id": 89250032581883,
+    "moderasi": "Approved",
+    "sha256": "c7f0b7c956e090617f3809ea27c4bba36377b5f30cddbb47066de1656ea3075f"
+  },
+  "racik.ogg": {
+    "id": 137182402176348,
+    "moderasi": "Reviewing",
+    "sha256": "45a6026e2cc75d997703ef332e19a8e9db8308e20b63cc7f780211f14683d443"
+  },
+  "skill.glb": {
+    "id": 87487880407289,
+    "moderasi": "Approved",
+    "sha256": "5fd16aa10ab00d86559fbd737e8918a93c64b12826876a576199db5cd2585029"
+  },
+  "t_air.png": {
+    "id": 93238919714210,
+    "moderasi": "Reviewing",
+    "sha256": "bd6840085e0119e123b6811e804f1e60c43b13da0a74b74804f3ba8e97b09701"
+  },
+  "t_angin.png": {
+    "id": 124420225116410,
+    "moderasi": "Reviewing",
+    "sha256": "590125397749f11caeb2607d9905311eec7e53b8ceb24c9d4d5ec33c7cc6eeff"
+  },
+  "t_api.png": {
+    "id": 111765935122858,
+    "moderasi": "Reviewing",
+    "sha256": "e63a2a1626db39a542eb345b699a9900dae2a08a8b1119c17db5c521f92c5b9d"
+  },
+  "t_arus.png": {
+    "id": 112123756552040,
+    "moderasi": "Reviewing",
+    "sha256": "f1230befc218eddfc1fe01ccb30494c7452ff48bac3ed0de9ca16b74bce9bdab"
+  },
+  "t_aurora.png": {
+    "id": 77004714652584,
+    "moderasi": "Reviewing",
+    "sha256": "8f6674f81f20aef1d8eed8594e2c09973cb65e9b661bc986446d6a7c48cda5d4"
+  },
+  "t_batu.png": {
+    "id": 84556299705328,
+    "moderasi": "Reviewing",
+    "sha256": "441109fbb193f71836cfd53ad030e3327d66117e5c208666bafc9c04030f8c3a"
+  },
+  "t_beku.png": {
+    "id": 111410043155082,
+    "moderasi": "Reviewing",
+    "sha256": "608a2bfdb0a5c0cd7809ef9b63d467e59b89e6da94ec9fc598eadd6ce6541d3d"
+  },
+  "t_bola.png": {
+    "id": 122655524839942,
+    "moderasi": "Approved",
+    "sha256": "33cc550ff89ee8741a866cfd7edb066f580fc35f80df59447cca8367b1698857"
+  },
+  "t_cahaya.png": {
+    "id": 107178926329627,
+    "moderasi": "Approved",
+    "sha256": "c361400200ae202b2c6257e52441297032e92814d2daafb27e1f1ac01297249c"
+  },
+  "t_es.png": {
+    "id": 130784548970511,
+    "moderasi": "Reviewing",
+    "sha256": "c5dd8f28011b4cc7a1727bca4cc5a1d402271f5bb8a084f4d0c7b84bea4fbc26"
+  },
+  "t_gosong.png": {
+    "id": 75195023375237,
+    "moderasi": "Reviewing",
+    "sha256": "8ee2b9b4ad877839b05bb80607f6ed646e7314a82033931bfaee9a2f2a49bf2a"
+  },
+  "t_kolam.png": {
+    "id": 133833955132502,
+    "moderasi": "Reviewing",
+    "sha256": "6afe447d92e065922c9a215e28e22ed964f45be8109827bac079d6b54ba7b37e"
+  },
+  "t_lava.png": {
+    "id": 124777167941943,
+    "moderasi": "Reviewing",
+    "sha256": "bb95d3a09b893d96c02e49b53c50ddc2a832dd11f04c9aadd96cb6b3429ebb40"
+  },
+  "t_lingkar.png": {
+    "id": 80780208326940,
+    "moderasi": "Reviewing",
+    "sha256": "78946e0998b24485fae81abe78ed53be3f8c5271831dfbe6d2e43d4510ab4bec"
+  },
+  "t_nyala.png": {
+    "id": 75972453850644,
+    "moderasi": "Reviewing",
+    "sha256": "8952c370b9c9e561d1dda2cc76d939cf3c23646fde4a0b64f1a34f400a689ab3"
+  },
+  "t_piring.png": {
+    "id": 95913914308210,
+    "moderasi": "Reviewing",
+    "sha256": "cdadffcd1ae2e12e0e98a34ce5f7df4581df4375e016068a9c2834bd8aeb8954"
+  },
+  "t_pusar.png": {
+    "id": 112802591187513,
+    "moderasi": "Reviewing",
+    "sha256": "ff93d49aaa822c369f0a5e7eb6ea52b406338ccfdd40ecbe589827e828ec08b5"
+  },
+  "t_rengkah.png": {
+    "id": 92537156886814,
+    "moderasi": "Reviewing",
+    "sha256": "934d800b1b786a62fe96b26c0a1076168b9b91da2e909d3590b70f476a9acd10"
+  },
+  "t_sambar.png": {
+    "id": 121806059321976,
+    "moderasi": "Reviewing",
+    "sha256": "e6b4efba244fb8b314f04e61957e3cea09516c68823de66cd112933efd11dac3"
+  },
+  "t_tebas_angin.png": {
+    "id": 114233202289315,
+    "moderasi": "Reviewing",
+    "sha256": "02650c1f6dec4e8318afa27f754b6bf2dd07eb21e6eda1cbd2efcf05d4535811"
+  },
+  "t_tebas_api.png": {
+    "id": 72573598156900,
+    "moderasi": "Reviewing",
+    "sha256": "d1a8ee0106af4eafe6c12e6f6f0f8776989f9d913e6874968b3391f6e1d8eec1"
+  },
+  "t_uap.png": {
+    "id": 130636698276234,
+    "moderasi": "Reviewing",
+    "sha256": "630b0e08c079b3102583519ead88f15bc568f33a207741ceed4144767b3a90a8"
+  },
+  "tanah.ogg": {
+    "id": 125919428022689,
+    "moderasi": "Reviewing",
+    "sha256": "078641676ce3902a55b795b44f43f50b1cd47ae8bfa02bb62727b2825d30ba6f"
+  }
+}
